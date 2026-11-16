@@ -61,6 +61,11 @@
           <text class="grid-label">我的分销</text>
         </view>
 
+        <view class="service-grid-item" @click="navigateTo('/pages/promotion/lottery/index')">
+          <image class="grid-icon" src="/static/mine/lottery.png" mode="aspectFit"></image>
+          <text class="grid-label">抽奖活动</text>
+        </view>
+
         <view class="service-grid-item" @click="navigateTo('/pages/cart/gift-card/myGiftCards')">
           <image class="grid-icon" src="/static/mine/pointgift.png" mode="aspectFit"></image>
           <text class="grid-label">礼品卡</text>

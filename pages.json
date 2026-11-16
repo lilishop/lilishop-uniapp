@@ -804,6 +804,12 @@
 						"navigationBarTitleText": "砍价记录"
 					}
 				},{
+					"path": "lottery/index",
+					"style": {
+						"navigationBarTitleText": "抽奖活动",
+						"navigationStyle": "default"
+					}
+				},{
 					"path": "point/detail",
 					"style": {
 						"navigationStyle": "custom",
