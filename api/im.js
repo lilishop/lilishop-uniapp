@@ -80,3 +80,17 @@ export function clearmeaager() {
   });
 }
 
+/**
+ * 上传客服会话图片
+ * @param {string} talkId 会话ID
+ * @param {string} filePath 本地图片临时路径
+ * @returns {Promise} 上传结果
+ */
+export function uploadImImage(talkId, filePath) {
+  return http.upload(`${api.im}/message/image`, {
+    filePath,
+    name: "file",
+    formData: { talkId },
+  });
+}
+

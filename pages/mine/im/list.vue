@@ -43,6 +43,7 @@
                 </view>
                 <view class="talk-message">
                   <span v-if="item.lastMessageType == 'MESSAGE'">{{ item.lastTalkMessage }}</span>
+                  <span v-if="item.lastMessageType == 'PICTURE'">[图片]</span>
                   <span v-if="item.lastMessageType == 'GOODS'">[商品链接]</span>
                   <span v-if="item.lastMessageType == 'ORDER'">[订单信息]</span>
                 </view>
