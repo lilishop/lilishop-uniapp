@@ -15,8 +15,8 @@
 					</div>
 					<view class="price-box" @click="navigateToDetailPage(item)">
 						<div class="price" v-if="item.price!=undefined">
-							¥<span class="price-int">{{ goodsFormatPrice(item.price )[0] }} </span>.{{
-	            goodsFormatPrice(item.price )[1]
+							¥<span class="price-int">{{ goodsFormatPrice(goodsDisplayPrice(item))[0] }} </span>.{{
+	            goodsFormatPrice(goodsDisplayPrice(item))[1]
 	          }}
 						</div>
 					</view>
@@ -24,8 +24,9 @@
 					<div class="promotion" @click="navigateToDetailPage(item)">
 						<div v-for="(promotionItem,promotionIndex) in  getPromotion(item)" :key="promotionIndex">
 							<span class="promotion-tag" v-if="promotionItem.indexOf('COUPON') != -1">劵</span>
-							<span class="promotion-tag" v-if="promotionItem.indexOf('FULL_DISCOUNT') != -1">满减</span>
-							<span class="promotion-tag" v-if="promotionItem.indexOf('SECKILL') != -1">秒杀</span>
+							<span class="promotion-tag" v-if="promotionItem.indexOf('FULL_DISCOUNT') != -1">满优惠</span>
+							<span class="promotion-tag" v-if="promotionItem.indexOf('SINGLE_REDUCTION') != -1">单品立减</span>
+                            <span class="promotion-tag" v-if="promotionItem.indexOf('SECKILL') != -1">秒杀</span>
 						</div>
 					</div>
 					<div class="count-config" @click="navigateToDetailPage(item)">
@@ -62,8 +63,9 @@
 						<div class="promotion" v-if="flag('tags')" @click="navigateToDetailPage(item)">
 							<div v-for="(promotionItem,promotionIndex) in getPromotion(item)" :key="promotionIndex">
 								<span class="promotion-tag" v-if="promotionItem.indexOf('COUPON') != -1">劵</span>
-								<span class="promotion-tag" v-if="promotionItem.indexOf('FULL_DISCOUNT') != -1">满减</span>
-								<span class="promotion-tag" v-if="promotionItem.indexOf('SECKILL') != -1">秒杀</span>
+								<span class="promotion-tag" v-if="promotionItem.indexOf('FULL_DISCOUNT') != -1">满优惠</span>
+								<span class="promotion-tag" v-if="promotionItem.indexOf('SINGLE_REDUCTION') != -1">单品立减</span>
+                            <span class="promotion-tag" v-if="promotionItem.indexOf('SECKILL') != -1">秒杀</span>
 							</div>
 						</div>
 						<div style="overflow: hidden" v-if="flag('sales')" @click="navigateToDetailPage(item)" class="count-config">
@@ -72,8 +74,8 @@
 						</div>
 						<view class="price-box" @click="navigateToDetailPage(item)">
 							<div class="price" v-if="flag('price') && item.price!=undefined">
-								¥<span class="price-int">{{ goodsFormatPrice(item.price )[0] }} </span>.{{
-			            goodsFormatPrice(item.price )[1]
+								¥<span class="price-int">{{ goodsFormatPrice(goodsDisplayPrice(item))[0] }} </span>.{{
+			            goodsFormatPrice(goodsDisplayPrice(item))[1]
 			          }}
 							</div>
 							<div class="market-price" v-if="extra('linePrice') && hasMarketPrice(item)">¥{{ item.marketPrice }}</div>
@@ -105,7 +107,7 @@ import { getPaidMemberQuotes } from '@/api/paid-member'
 import { isLogin } from '@/utils/filters'
 import { useStore } from '@/store'
 import { useGoodsListCommon } from './common'
-import { goodsFormatPrice } from '@/utils/filters.js'
+import { goodsFormatPrice, goodsDisplayPrice } from '@/utils/filters.js'
 
 const store = useStore()
 const mainColor = computed(() => (store && store.getters && store.getters.mainColor) || '#ff3c2a')

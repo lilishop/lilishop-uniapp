@@ -1,4 +1,5 @@
 const promotion = [
+  { title: "单品立减", value: "SINGLE_REDUCTION" },
   {
     title: "积分活动",
     value: "POINTS_GOODS",

@@ -21,6 +21,10 @@
         </view>
       </view>
 
+      <view v-if="getPromType(prom) == 'SINGLE_REDUCTION'" class="res_prom_item">
+        <view class="deg_tag">单品立减</view>
+        <text class="pro-text">每件立减{{ formatNumber(res[prom].fullMinus) }}元，可与满足条件的满额/多件优惠及优惠券叠加</text>
+      </view>
       <view v-if="getPromType(prom) == 'PINTUAN'">
         <view class="res_prom_item" v-if="res[prom].requiredNum">
           <view class="deg_tag">拼团</view>
@@ -72,7 +76,7 @@ const props = defineProps<{
 const promotionKeys = computed(() => {
   if (!props.res || typeof props.res !== 'object') return []
   return Object.keys(props.res).filter((key) =>
-    ['FULL_DISCOUNT', 'PINTUAN', 'SECKILL', 'POINTS_GOODS', 'KANJIA'].includes(getPromType(key))
+    ['SINGLE_REDUCTION', 'FULL_DISCOUNT', 'PINTUAN', 'SECKILL', 'POINTS_GOODS', 'KANJIA'].includes(getPromType(key))
   )
 })
 
@@ -82,9 +86,17 @@ function getPromType(key: string) {
 
 function resolveFullDiscountTag(act: any): string {
   if (!act) return '满减'
+  if (act.activityType === 'FULL_COUNT_MINUS') return '多件优惠'
   if (act.activityType === 'FULL_RATE' || act.fullRateFlag) return '满折'
   if (act.activityType === 'FULL_GIFT' || (!act.fullMinusFlag && act.giftFlag)) return '满赠'
   return '满减'
+}
+
+function formatNumber(val: any): string {
+  if (val == null || val === '') return ''
+  const num = Number(val)
+  if (isNaN(num)) return String(val)
+  return String(parseFloat(num.toFixed(2)))
 }
 
 function formatFullDiscountTiers(act: any): string[] {
@@ -101,8 +113,11 @@ function formatFullDiscountTiers(act: any): string[] {
   if (rules.length) {
     return rules.map((r: any, i: number) => {
       const prefix = rules.length > 1 ? `阶梯${i + 1}：` : ''
+      const minus = formatNumber(r.fullMinus)
+      const money = formatNumber(r.fullMoney)
+      if (tag === '多件优惠') return `${prefix}满${r.fullNum}件，立减现金${minus}元`
       if (tag === '满折') {
-        return `${prefix}满${r.fullMoney}元，立享${r.fullRate}折优惠`
+        return `${prefix}满${money}元，立享${r.fullRate}折优惠`
       }
       if (tag === '满赠') {
         const gifts = Array.isArray(r.giftItems)
@@ -110,18 +125,18 @@ function formatFullDiscountTiers(act: any): string[] {
               .map((g: any) => `${g.goodsName || '赠品'}×${g.num || 1}`)
               .join('、')
           : '赠品'
-        return `${prefix}满${r.fullMoney}元，赠送[${gifts}]`
+        return `${prefix}满${money}元，赠送[${gifts}]`
       }
-      return `${prefix}满${r.fullMoney}元，立减现金${r.fullMinus}元`
+      return `${prefix}满${money}元，立减现金${minus}元`
     })
   }
   if (act.fullRateFlag && act.fullRate) {
-    return [`满${act.fullMoney}元，立享${act.fullRate}折优惠`]
+    return [`满${formatNumber(act.fullMoney)}元，立享${act.fullRate}折优惠`]
   }
   if (act.giftFlag) {
-    return [`满${act.fullMoney}元，赠送商品`]
+    return [`满${formatNumber(act.fullMoney)}元，赠送商品`]
   }
-  return [`满${act.fullMoney}元，立减现金${act.fullMinus || 0}元`]
+  return [`满${formatNumber(act.fullMoney)}元，立减现金${formatNumber(act.fullMinus) || 0}元`]
 }
 
 function handClickToJoinPromotion(val: string) {

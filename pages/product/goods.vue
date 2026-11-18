@@ -103,8 +103,8 @@
                     <span>
                       <span>
                         <span>¥</span><span class="price">{{
-                          goodsFormatPrice(goodsDetail.price)[0]
-                        }}</span>.{{ goodsFormatPrice(goodsDetail.price)[1] }}
+                          goodsFormatPrice(goodsDisplayPrice(goodsDetail, PromotionList))[0]
+                        }}</span>.{{ goodsFormatPrice(goodsDisplayPrice(goodsDetail, PromotionList))[1] }}
                       </span>
                     </span>
                   </view>
@@ -289,7 +289,7 @@ import storage from '@/utils/storage.js'
 /************工具函数***************/
 import { useStore } from '@/store'
 import { getThemeStyle } from '@/utils/theme'
-import { unitPrice, goodsFormatPrice, isLogin, parseGoodsImageUrl, clearStrComma, talkIm } from '@/utils/filters.js'
+import { unitPrice, goodsFormatPrice, goodsDisplayPrice, isLogin, parseGoodsImageUrl, clearStrComma, talkIm } from '@/utils/filters.js'
 import { isNonPhysicalGoods, isAppointmentGoods } from '@/utils/goodsType.js'
 
 /************组件***************/

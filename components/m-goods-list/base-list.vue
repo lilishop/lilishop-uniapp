@@ -23,9 +23,9 @@
             <div class="price" v-if="item.price != undefined">
               ¥<span
                 >{{
-                  goodsFormatPrice(item.price)[0]
+                  goodsFormatPrice(goodsDisplayPrice(item))[0]
                 }} </span
-              >.{{ goodsFormatPrice(item.price)[1] }}
+              >.{{ goodsFormatPrice(goodsDisplayPrice(item))[1] }}
             </div>
           </view>
           <div class="count-config" @click="navigateToDetailPage(item)">
@@ -57,7 +57,7 @@
     </view>
 	 <!-- 一行一列商品展示 -->
     <div v-if="type == 'oneColumns'">
-      div  v-for="(item, index) in res" :key="index" class="goods-row">
+      <div v-for="(item, index) in res" :key="index" class="goods-row">
         <div class="flex goods-col">
           <div class="goods-img" @click="navigateToDetailPage(item)">
             <u-image
@@ -77,8 +77,8 @@
             <view class="price-box" @click="navigateToDetailPage(item)">
               <div class="price" v-if="item.price != undefined">
                 ¥<span
-                  >{{ goodsFormatPrice(item.price)[0] }} </span
-                >.{{ goodsFormatPrice(item.price)[1] }}
+                  >{{ goodsFormatPrice(goodsDisplayPrice(item))[0] }} </span
+                >.{{ goodsFormatPrice(goodsDisplayPrice(item))[1] }}
               </div>
             </view>
             <div class="promotion" @click="navigateToDetailPage(item)">
@@ -88,8 +88,9 @@
               >
                 <span v-if="promotionItem.indexOf('COUPON') != -1">劵</span>
                 <span v-if="promotionItem.indexOf('FULL_DISCOUNT') != -1"
-                  >满减</span
+                  >满优惠</span
                 >
+                <span v-if="promotionItem.indexOf('SINGLE_REDUCTION') != -1">单品立减</span>
                 <span v-if="promotionItem.indexOf('SECKILL') != -1">秒杀</span>
               </div>
             </div>
@@ -114,7 +115,7 @@
 
 <script setup lang="ts">
 import { useGoodsListCommon } from './common'
-import { goodsFormatPrice } from '@/utils/filters.js'
+import { goodsFormatPrice, goodsDisplayPrice } from '@/utils/filters.js'
 
 const { lightSearchStr, getPromotion, navigateToDetailPage, navigateToStoreDetailPage } = useGoodsListCommon()
 

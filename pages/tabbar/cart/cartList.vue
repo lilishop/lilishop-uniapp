@@ -39,13 +39,11 @@
         </view>
         <view class="cart-item" v-for="(skuItem) in item.skuList" :key="skuItem.goodsSku.id"
           @longpress="changeActionTab(skuItem)">
-          <!-- 满优惠活动 -->
-          <div v-if="Object.keys(skuItem.promotionMap).length != 0" class="promotion-box">
-            <div v-if="getPromotion(skuItem).includes('FULL_DISCOUNT')">
-              <div class="promotion-notice" v-if="item.promotionNotice">
-                <span class="tips">{{ getFullDiscountTag(skuItem) }}</span>
-                <span class="notice-desc">{{item.promotionNotice}}</span>
-              </div>
+          <!-- 满优惠活动凑单提示（仅在该店铺首个命中满优惠的商品上方展示一次） -->
+          <div v-if="shouldShowPromotionNotice(item, skuItem)" class="promotion-box">
+            <div class="promotion-notice">
+              <span class="tips">{{ getFullDiscountTag(skuItem) }}</span>
+              <span class="notice-desc">{{ item.promotionNotice }}</span>
             </div>
           </div>
           <view class="goods-row" :class="{ invalid: isInvalid(skuItem) }">
@@ -69,16 +67,20 @@
               <view class="sp-number">
                 <view class="sp-price">
                   <div class="main-color">
-                    ￥<span>{{ goodsFormatPrice(skuItem.goodsSku.price)[0] }}</span>
-                    <span>.{{ goodsFormatPrice(skuItem.goodsSku.price)[1] }}</span>
+                    ￥<span>{{ goodsFormatPrice(getPromotion(skuItem).includes('SINGLE_REDUCTION') ? skuItem.purchasePrice : skuItem.goodsSku.price)[0] }}</span>
+                    <span>.{{ goodsFormatPrice(getPromotion(skuItem).includes('SINGLE_REDUCTION') ? skuItem.purchasePrice : skuItem.goodsSku.price)[1] }}</span>
                   </div>
                 </view>
                 <view class="sp-numbox">
                   <uni-number-box class="uNumber" :min="1" :max="999" @change="numChange(skuItem)" v-model="skuItem.num"></uni-number-box>
                 </view>
               </view>
-              <!-- 如果当有促销并且促销是 限时抢购 -->
-              <div class="promotions-list" v-if="Object.keys(skuItem.promotionMap).length != 0">
+              <!-- 商品专属促销标签（单品立减、秒杀等） -->
+              <div class="promotions-list" v-if="hasSkuPromotion(skuItem)">
+                <div class="promotions-item-single" v-if="getPromotion(skuItem).includes('SINGLE_REDUCTION')">
+                  <span class="single-tag">单品立减</span>
+                  <span class="single-desc" v-if="getSingleReduction(skuItem)">每件立减{{ formatNumber(getSingleReduction(skuItem).fullMinus) }}元</span>
+                </div>
                 <div class="promotions-item-seckill" v-if="getPromotion(skuItem).includes('SECKILL')">
                   距秒杀结束: <u-count-down show-border :hide-zero-day="true" :color="$mainColor" border-color="#ededed"
                     font-size="24" :timestamp="getCountDownTime(skuItem)">
@@ -464,19 +466,58 @@ function getPromotion(item: any) {
 }
 
 /**
- * 获取购物车商品绑定的满额活动类型标签（满减/满折/满赠）
+ * 获取购物车商品绑定的满额活动类型标签（满减/满折/满赠/多件优惠）
  */
 function getFullDiscountTag(item: any) {
   if (!item || !item.promotionMap) return "满优惠"
   const fdKey = Object.keys(item.promotionMap).find((child: string) => child.split("-")[0] === "FULL_DISCOUNT")
   if (!fdKey) return "满优惠"
   const fdObj = item.promotionMap[fdKey]
+  if (fdObj && fdObj.activityType === "FULL_COUNT_MINUS") return "多件优惠"
   if (fdObj && fdObj.activityType === "FULL_RATE") return "满折"
   if (fdObj && fdObj.activityType === "FULL_GIFT") return "满赠"
   if (fdObj && fdObj.activityType === "FULL_MINUS") return "满减"
   if (fdObj && fdObj.fullRateFlag) return "满折"
   if (fdObj && fdObj.giftFlag) return "满赠"
   return "满减"
+}
+
+/**
+ * 是否展示满优惠凑单提示栏（仅在店铺内首个命中满优惠的商品上方展示，避免同一个活动的凑单条重复显示）
+ */
+function shouldShowPromotionNotice(shop: any, skuItem: any): boolean {
+  if (!shop || !shop.promotionNotice || !skuItem || !skuItem.promotionMap) return false
+  if (!getPromotion(skuItem).includes("FULL_DISCOUNT")) return false
+  const firstMatch = (shop.skuList || []).find((s: any) => getPromotion(s).includes("FULL_DISCOUNT"))
+  return firstMatch && firstMatch.goodsSku && skuItem.goodsSku && firstMatch.goodsSku.id === skuItem.goodsSku.id
+}
+
+/**
+ * 判断 SKU 是否有专属促销标签
+ */
+function hasSkuPromotion(skuItem: any): boolean {
+  if (!skuItem || !skuItem.promotionMap) return false
+  const types = getPromotion(skuItem)
+  return types.includes("SINGLE_REDUCTION") || types.includes("SECKILL")
+}
+
+/**
+ * 获取商品绑定的单品立减活动
+ */
+function getSingleReduction(skuItem: any): any {
+  if (!skuItem || !skuItem.promotionMap) return null
+  const key = Object.keys(skuItem.promotionMap).find((k: string) => k.startsWith("SINGLE_REDUCTION-"))
+  return key ? skuItem.promotionMap[key] : null
+}
+
+/**
+ * 格式化数值文本，去除末尾无意义的零
+ */
+function formatNumber(val: any): string {
+  if (val == null || val === "") return ""
+  const num = Number(val)
+  if (isNaN(num)) return String(val)
+  return String(parseFloat(num.toFixed(2)))
 }
 
 /**
@@ -563,7 +604,7 @@ page {
   color: #333;
   font-weight: bold;
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   background: #fff;
 
   .tips {
@@ -582,8 +623,11 @@ page {
     flex: 1;
     min-width: 0;
     overflow: hidden;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
     text-overflow: ellipsis;
-    white-space: nowrap;
+    word-break: break-all;
   }
 }
 .default-color {
@@ -964,6 +1008,37 @@ page {
     display: inline;
     padding: 0rpx 10rpx;
     border-radius: 100px;
+  }
+
+  > .promotions-item-single {
+    display: flex;
+    align-items: center;
+    margin-top: 8rpx;
+
+    .single-tag {
+      flex-shrink: 0;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: $main-color;
+      border: 2rpx solid $main-color;
+      border-radius: 100px;
+      font-size: 20rpx;
+      line-height: 32rpx;
+      padding: 0 12rpx;
+      margin-right: 10rpx;
+    }
+
+    .single-desc {
+      font-size: 22rpx;
+      color: #666;
+      flex: 1;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
   }
 }
 </style>

@@ -8,12 +8,15 @@
 		<view v-for="(promotionItem, promotionIndex) in promotion" :key="promotionIndex" class="promotion_row" @click="shutMask(1)">
 			<view v-if="res != null" v-for="(item, index) in Object.keys(res)" :key="index">
 				<div class="promotion_col" v-if="item.split('-')[0] == promotionItem.value && item.split('-')[0] == 'FULL_DISCOUNT'">
-					<!-- 满减 / 满折 / 满赠 -->
+					<!-- 满减 / 满折 / 满赠 / 多件优惠 -->
 					<div class="flex">
 						<view class="deg_tag">{{ resolveFullDiscountTag(res[item]) }}</view>
 						<div class="text proText">{{ formatFullDiscountSummary(res[item]) }}</div>
 					</div>
 				</div>
+                <div class="promotion_col" v-if="item.split('-')[0] == promotionItem.value && item.split('-')[0] == 'SINGLE_REDUCTION'">
+                  <view class="flex"><view class="deg_tag">单品立减</view><view class="text proText">每件立减{{ formatNumber(res[item].fullMinus) }}元</view></view>
+                </div>
 				<div class="promotion_col" v-if="item.split('-')[0] == promotionItem.value && item.split('-')[0] == 'PINTUAN'">
 					<!-- 拼团 -->
 					<div class="flex">
@@ -92,35 +95,49 @@ watch(
 
 function resolveFullDiscountTag(act: any): string {
   if (!act) return '满减'
+  if (act.activityType === 'FULL_COUNT_MINUS') return '多件优惠'
   if (act.activityType === 'FULL_RATE' || act.fullRateFlag) return '满折'
   if (act.activityType === 'FULL_GIFT' || (!act.fullMinusFlag && act.giftFlag)) return '满赠'
   return '满减'
 }
 
+function formatNumber(val: any): string {
+  if (val == null || val === '') return ''
+  const num = Number(val)
+  if (isNaN(num)) return String(val)
+  return String(parseFloat(num.toFixed(2)))
+}
+
 function formatFullDiscountSummary(act: any): string {
   if (!act) return ''
-  if (act.title) return act.title
+  let rules: any[] = []
   if (act.rulesJson) {
     try {
-      const rules = JSON.parse(act.rulesJson)
-      if (Array.isArray(rules) && rules.length) {
-        return rules
-          .map((r: any) => {
-            if (act.activityType === 'FULL_RATE' || act.fullRateFlag) {
-              return `满${r.fullMoney}元打${r.fullRate}折`
-            }
-            if (act.activityType === 'FULL_GIFT' || act.giftFlag) {
-              return `满${r.fullMoney}元享好礼`
-            }
-            return `满${r.fullMoney}元减${r.fullMinus}元`
-          })
-          .join('；')
-      }
+      rules = typeof act.rulesJson === 'string' ? JSON.parse(act.rulesJson) : act.rulesJson
     } catch (e) {
-      // ignore
+      rules = []
     }
   }
-  return `满${act.fullMoney}元，立享优惠`
+  if (Array.isArray(rules) && rules.length) {
+    return rules
+      .map((r: any) => {
+        const minus = formatNumber(r.fullMinus)
+        const money = formatNumber(r.fullMoney)
+        if (act.activityType === 'FULL_COUNT_MINUS') return `满${r.fullNum}件减${minus}元`
+        if (act.activityType === 'FULL_RATE' || act.fullRateFlag) {
+          return `满${money}元打${r.fullRate}折`
+        }
+        if (act.activityType === 'FULL_GIFT' || act.giftFlag) {
+          return `满${money}元享好礼`
+        }
+        return `满${money}元减${minus}元`
+      })
+      .join('；')
+  }
+  if (act.title) {
+    return act.title.replace(/\.0+(?=[元折件])/g, '')
+  }
+  return `满${formatNumber(act.fullMoney)}元，立享优惠`
 }
 
 function shutMask(val: number) {
@@ -130,33 +147,46 @@ function shutMask(val: number) {
 
 <style lang="scss" scoped>
 .deg_tag {
-	color: $price-color;
-	padding: 0 4rpx;
-	border: 2rpx solid $price-color;
-	font-size: 22rpx;
+  flex-shrink: 0;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: $price-color;
+  padding: 2rpx 10rpx;
+  border: 2rpx solid $price-color;
+  border-radius: 4rpx;
+  font-size: 22rpx;
+  line-height: 1.4;
+  height: fit-content;
+  margin-top: 4rpx;
 }
 
 .promotion_col {
-	padding: 0 !important;
-	margin: 10rpx 0;
+  padding: 0 !important;
+  margin: 10rpx 0;
 }
 .promotion_row {
 }
 .flex {
-	display: flex;
+  display: flex;
+  align-items: flex-start;
 }
 .proText {
-	font-size: 26rpx;
-	font-family: PingFang SC, PingFang SC-Regular;
-	font-weight: 400;
-	text-align: left;
-	color: #333333;
-	margin-left: 20rpx;
+  flex: 1;
+  min-width: 0;
+  font-size: 26rpx;
+  font-family: PingFang SC, PingFang SC-Regular;
+  font-weight: 400;
+  text-align: left;
+  color: #333333;
+  margin-left: 16rpx;
+  line-height: 1.5;
 }
 ::v-deep .u-mode-light-error {
-	border: none;
+  border: none;
 }
-.coupon{
-	display: flex;
+.coupon {
+  display: flex;
 }
 </style>

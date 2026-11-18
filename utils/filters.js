@@ -596,3 +596,14 @@ export function orderStatusList (val) {
   };
   return orderStatusList[val];
 }
+
+/**
+ * 商品列表/详情的单品立减使用服务端活动价，其他玩法沿用当前售价展示。
+ * @param {object} goods 商品或SKU
+ * @param {object} promotions 可选的独立活动映射
+ * @returns {number|string} 展示单价（元）
+ */
+export function goodsDisplayPrice(goods, promotions = goods?.promotionMap) {
+  const hasSingle = promotions && Object.keys(promotions).some(key => key.startsWith('SINGLE_REDUCTION-'));
+  return hasSingle && Number(goods?.promotionPrice) > 0 ? goods.promotionPrice : goods?.price;
+}
