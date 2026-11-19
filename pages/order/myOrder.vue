@@ -104,6 +104,7 @@
 										v-if="order.allowOperationVO.rog && !isECouponOrder(order.orderType)" @click="onRog(order.sn)">
 										确认收货
 									</view>
+									<view class="pay-btn" v-if="canEvaluateOrder(order)" @click="onComment(order.sn)">评价商品</view>
 								</view>
 							</view>
 						</view>
@@ -145,6 +146,7 @@ import { ref, reactive, computed, watch, getCurrentInstance } from 'vue'
 import { onLoad, onShow, onPullDownRefresh, onBackPress } from '@dcloudio/uni-app'
 import { useStore } from '@/store'
 import { getThemeStyle } from '@/utils/theme'
+import { canEvaluateOrder } from '@/utils/orderEvaluation.js'
 import uniLoadMore from '@/components/uni-load-more/uni-load-more.vue'
 import { getOrderList, cancelOrder, confirmReceipt } from '@/api/order.js'
 import { getClearReason, getAfterSaleList, cancelAfterSale } from '@/api/after-sale.js'
@@ -232,9 +234,8 @@ onPullDownRefresh(() => {
 
 onShow(() => {
 	if (tipsToLogin()) {
-		if (!tabCurrentIndex.value) {
-			initData(0)
-		}
+		// 评价或确认收货后返回时刷新当前标签，及时移除已评价订单。
+		initData(tabCurrentIndex.value || 0)
 	}
 })
 
@@ -570,9 +571,10 @@ function confirmRog() {
 	})
 }
 
-function onComment(_sn: string) {
+/** 打开当前订单的待评价商品，避免跳转后混入其他订单。 */
+function onComment(sn: string) {
 	uni.navigateTo({
-		url: './evaluate/myEvaluate',
+		url: './evaluate/myEvaluate?orderSn=' + encodeURIComponent(sn),
 	})
 }
 

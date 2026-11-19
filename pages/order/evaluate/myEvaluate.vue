@@ -57,7 +57,7 @@
                 <view class="again-btn" @click="onDetail(order)" v-if="current == 2">
                   <u-tag text="评价详情" shape="circle" mode="plain" type="error" />
                 </view>
-                <view v-if="current == 1 && sku.commentStatus == 'UNFINISHED'">
+                <view v-if="current != 2 && canEvaluateOrder(order, [sku])">
                   <view class="evaluate">
                     <view @click="talkCommont(sku)">
                       <u-tag text="发表评价" shape="circle" mode="plain" type="error" />
@@ -81,7 +81,8 @@
 
 <script setup lang="ts">
 import { ref, reactive, computed, watch } from 'vue'
-import { onShow } from '@dcloudio/uni-app'
+import { onLoad, onShow } from '@dcloudio/uni-app'
+import { canEvaluateOrder } from '@/utils/orderEvaluation.js'
 import { useStore } from '@/store'
 import { getOrderList } from '@/api/order.js'
 import { getComments } from '@/api/members.js'
@@ -111,7 +112,7 @@ const groupCommentStatusWay: Record<string, string> = {
   FINISHED: '已经完成评论',
 }
 
-const current = ref(0)
+const current = ref(1)
 const orderList = ref<any[]>([])
 const params = reactive<Record<string, any>>({
   pageNumber: 1,
@@ -119,22 +120,23 @@ const params = reactive<Record<string, any>>({
   loadStatus: 'more',
 })
 
-onShow(() => {
-  orderList.value = []
-  params.pageNumber = 1
-  current.value = 0
-  loadData()
+onLoad((options) => {
+  if (options?.orderSn) params.orderSn = options.orderSn
 })
 
-watch(current, (val) => {
+onShow(refreshEvaluations)
+watch(current, refreshEvaluations)
+
+/** 保留当前标签，发表评价返回后刷新；订单入口传入的编号仅用于订单查询。 */
+function refreshEvaluations() {
   params.pageNumber = 1
   params.loadStatus = 'more'
   orderList.value = []
 
-  if (val == 0) {
+  if (current.value == 0) {
     delete params.commentStatus
     loadData()
-  } else if (val == 1) {
+  } else if (current.value == 1) {
     params.commentStatus = 'UNFINISHED'
     orderList.value = []
     loadData()
@@ -143,7 +145,7 @@ watch(current, (val) => {
     orderList.value = []
     loadComments()
   }
-})
+}
 
 function preview(urls: string[], index: number) {
   uni.previewImage({
@@ -207,7 +209,7 @@ function loadComments() {
 
 function renderData(index: number) {
   if (params.loadStatus == 'noMore') return
-  if (index == 0) {
+  if (index != 2) {
     loadData()
   } else {
     loadComments()

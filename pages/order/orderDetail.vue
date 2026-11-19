@@ -260,7 +260,7 @@
           >确认收货</view>
           <view
             class="rebuy-btn"
-            v-if="order.orderStatus == 'COMPLETE'"
+            v-if="canEvaluateOrder(order, orderGoodsList)"
             @click="onComment(order.sn)"
           >评价商品</view>
         </view>
@@ -298,7 +298,8 @@
 
 <script setup lang="ts">
 import { ref, computed } from 'vue'
-import { onLoad } from '@dcloudio/uni-app'
+import { onLoad, onShow } from '@dcloudio/uni-app'
+import { canEvaluateOrder } from '@/utils/orderEvaluation.js'
 import { useStore } from '@/store'
 import { getThemeStyle } from '@/utils/theme'
 import { getExpress, getPackage } from '@/api/trade.js'
@@ -501,7 +502,11 @@ function hideLoadingIfNeeded() {
 onLoad((options) => {
 	const orderSnParam = options?.sn || ''
 	sn.value = orderSnParam
-	loadData(orderSnParam)
+})
+
+onShow(() => {
+	// 发表评价后返回详情时重新读取商品评价状态。
+	if (sn.value) loadData(sn.value)
 })
 
 async function loadDelivery(orderData: Record<string, any>) {
@@ -754,9 +759,10 @@ function confirmRog() {
 	})
 }
 
-function onComment(_orderSnText: string) {
+/** 打开当前订单的待评价商品。 */
+function onComment(orderSnText: string) {
 	uni.navigateTo({
-		url: './evaluate/myEvaluate',
+		url: './evaluate/myEvaluate?orderSn=' + encodeURIComponent(orderSnText),
 	})
 }
 
