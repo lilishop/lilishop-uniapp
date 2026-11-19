@@ -108,7 +108,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, watch, onMounted } from 'vue'
+import { ref, computed, watch } from 'vue'
 import * as API_trade from '@/api/trade.js'
 import setup from './popup.js'
 import uniNumberBox from '@/components/uni-number-box.vue'
@@ -152,7 +152,6 @@ const buyType = ref('')
 const parentOrder = ref<any>('')
 const formatList = ref<any[]>([])
 const currentSelected = ref<string[]>([])
-const skuList = ref('')
 
 // E_COUPON 读 SKU quantity；预约商品 quantity 固定 0，库存走时段
 const availableStock = computed(() => {
@@ -354,7 +353,12 @@ const addToCartOrBuy = (val: string) => {
 	}
 }
 
+/** 同步规格与当前 SKU；无规格 SKU 也默认选中，缺失或不匹配的数据不放行购买。 */
 const formatSku = (list: any[]) => {
+	formatList.value = []
+	currentSelected.value = []
+	selectName.value = ''
+	selectSkuList.value = ''
 	// 格式化数据
 	let arr: any[] = [{}]
 
@@ -363,7 +367,8 @@ const formatSku = (list: any[]) => {
 	}
 	list.forEach((_item, _index) => {
 		let item = list[_index]
-		item.specValues.forEach((spec: any, specIndex: number) => {
+		const specValues = Array.isArray(item.specValues) ? item.specValues : []
+		specValues.forEach((spec: any, specIndex: number) => {
 			let name = spec.specName
 		let values = {
 			value: spec.specValue,
@@ -401,30 +406,24 @@ const formatSku = (list: any[]) => {
 	arr.shift()
 	formatList.value = arr
 
-	list.forEach(item => {
-		// 默认选中
-		if (item.skuId === props.goodsDetail.id) {
-			item.specValues
-				.filter(i => i.specName !== 'images')
-				.forEach((value, _index) => {
-					currentSelected.value[_index] = value.specValue
-
-					selectName.value = value.specValue
-
-					selectSkuList.value = {
-						spec: value,
-						data: props.goodsDetail
-					}
-				})
+	const currentSku = list.find(item => props.goodsDetail.id && String(item.skuId) === String(props.goodsDetail.id))
+	if (currentSku && Array.isArray(currentSku.specValues)) {
+		const values = currentSku.specValues.filter(i => i.specName !== 'images')
+		currentSelected.value = values.map(value => value.specValue)
+		selectName.value = values.length ? values.map(value => value.specValue).join('，') : '默认规格'
+		// 以接口返回且匹配当前 ID 的 SKU 为依据，不能依赖可选规格循环建立选中状态。
+		selectSkuList.value = {
+			spec: values[values.length - 1] || null,
+			data: props.goodsDetail
 		}
-	})
-
-	skuList.value = list
+	}
 }
 
-onMounted(() => {
-	formatSku(props.goodsSpec)
-})
+watch(
+	() => [props.goodsSpec, props.goodsDetail],
+	() => formatSku(props.goodsSpec),
+	{ immediate: true, deep: true }
+)
 
 defineExpose({
 	buy,
