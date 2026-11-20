@@ -6,7 +6,8 @@
   "scripts": {
     "postinstall": "patch-package && node scripts/patch-mqtt-abort.js",
     "test:mqtt-app-runtime": "node scripts/test-mqtt-app-runtime.js",
-    "test:lottery-wheel": "node scripts/test-lottery-wheel.mjs"
+    "test:lottery-wheel": "node scripts/test-lottery-wheel.mjs",
+    "test:payment-success": "node scripts/test-payment-success.mjs"
   },
   "repository": {
     "type": "git",

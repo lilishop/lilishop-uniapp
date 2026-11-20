@@ -134,8 +134,9 @@ class LiLiWXPay {
                 uni.redirectTo({
                   url:
                     "/pages/cart/payment/success?paymentMethod=WECHAT" +
-                    "&payPrice=" +
-                    payList[0].price,
+                    "&sn=" + encodeURIComponent(this.data.sn) +
+                    "&orderType=" + encodeURIComponent(this.data.orderType || "TRADE") +
+                    "&orderPromotionType=" + encodeURIComponent(this.data.orderPromotionType || ""),
                 });
               },
               { orderPromotionType: this.data.orderPromotionType }

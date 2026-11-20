@@ -1,169 +1,36 @@
-/** 配置楼层模块的跳转 */
+import { navigateDecorateLink } from '@/utils/decorate-link';
+
+/** 配置楼层模块的跳转，标准内容和固定入口与支付后推广共用内部导航。 */
 export function modelNavigateTo(item) {
-	let val = item.url || item;
-	//链接跳转到专题
-
-	if (val && val.id && val.pageType == "special") {
-		uni.navigateTo({
-			url: `/pages/tabbar/special/special?id=${val.id}`,
-		});
-	}
-	switch (val.___type || val.type) {
-		case "goods":
-			uni.navigateTo({
-				url: "/pages/product/goods?id=" + val.id + "&goodsId=" + val.goodsId,
-			});
-			break;
-		case "category":
-			if (val.id) {
-				uni.navigateTo({
-					url: `/pages/navigation/search/searchPage?category=${val.id}`,
-				});
-			} else {
-				uni.navigateTo({
-					url: `/pages/navigation/search/searchPage`,
-				});
-			}
-			break;
-		case "shops":
-			uni.navigateTo({
-				url: `/pages/product/shopPage?id=${val.id}`,
-			});
-			break;
-			// 活动
-		case "marketing":
-			switch (val.___promotion) {
-				// 积分商品
-				case "POINTS_GOODS":
-					uni.navigateTo({
-						url: `/pages/promotion/point/detail?id=${val.promotionId}`,
-					});
-					break;
-				// 砍价
-				case "KANJIA":
-					uni.navigateTo({
-						url: `/pages/promotion/bargain/detail?id=${val.promotionId}`,
-					});
-					break;
-				// 优惠券商品
-				case "COUPON":
-					uni.navigateTo({
-						url: "/pages/product/goods?id=" + val.skuId + "&goodsId=" + val.goodsId,
-					});
-					break;
-				// 满减/满折/满赠商品
-				case "FULL_DISCOUNT":
-				case "FULL_MINUS":
-				case "FULL_RATE":
-				case "FULL_GIFT":
-					uni.navigateTo({
-						url: "/pages/product/goods?id=" + val.skuId + "&goodsId=" + val.goodsId,
-					});
-					break;
-				// 秒杀频道
-				case "SECKILL":
-					uni.navigateTo({
-						url: "/pages/product/goods?id=" + val.skuId + "&goodsId=" + val.goodsId,
-					});
-					break;
-			}
-			break;
-		case "pages":
-			uni.navigateTo({
-				url: val.___path + "?id=" + val.id + "&title=" + val.title,
-			});
-			break;
-		case "other":
-			switch (val.title || item.title) {
-				case "首页":
-					uni.switchTab({
-						url: `/pages/tabbar/home/index`,
-					});
-					break;
-				case "购物车":
-					uni.switchTab({
-						url: `/pages/tabbar/cart/cartList`,
-					});
-					return;
-				case "个人中心":
-					uni.switchTab({
-						url: `/pages/tabbar/user/my`,
-					});
-					break;
-				case "收藏商品":
-					uni.navigateTo({
-						url: `/pages/mine/myCollect`,
-					});
-					break;
-				case "我的订单":
-					uni.navigateTo({
-						url: `/pages/order/myOrder?status=0`,
-					});
-					break;
-				case "领券中心":
-					uni.navigateTo({
-						url: `/pages/cart/coupon/couponCenter`,
-					});
-					break;
-				case "签到":
-					uni.navigateTo({
-						url: `/pages/mine/signIn`,
-					});
-					break;
-				case "秒杀频道":
-					uni.navigateTo({
-						url: `/pages/promotion/seckill`,
-					});
-					break;
-				case "拼团频道":
-					uni.navigateTo({
-						url: `/pages/promotion/joinGroup`,
-					});
-					break;
-				case "小程序直播":
-					// #ifndef MP-WEIXIN
-					uni.navigateTo({
-						url: `/pages/promotion/lives`,
-					});
-					// #endif
-					// #ifdef MP-WEIXIN
-					uni.showToast({
-						title: "小程序暂不支持直播",
-						icon: "none",
-					});
-					// #endif
-					break;
-				case "砍价":
-					uni.navigateTo({
-						url: `/pages/promotion/bargain/list`,
-					});
-					break;
-				case "积分商城":
-					uni.navigateTo({
-						url: `/pages/promotion/point/pointList`,
-					});
-					break;
-				case "店铺列表":
-					uni.navigateTo({
-						url: `/pages/product/shopList`,
-					});
-					break;
-				default:
-					// #ifdef H5
-					window.location.href = val.url || item.link;
-					// #endif
-					// #ifdef APP-PLUS
-					plus.runtime.openURL(val.url || item.link) //不需要拼接\
-					// #endif
-					break;
-			}
-
-			break;
-	}
+  if (navigateDecorateLink(item)) return;
+  const val = item?.url && typeof item.url === 'object' ? item.url : item || {};
+  if ((val.___type || val.type) === 'marketing') {
+    switch (val.___promotion) {
+      case 'POINTS_GOODS':
+        uni.navigateTo({ url: '/pages/promotion/point/detail?id=' + val.promotionId });
+        break;
+      case 'KANJIA':
+        uni.navigateTo({ url: '/pages/promotion/bargain/detail?id=' + val.promotionId });
+        break;
+      case 'COUPON':
+      case 'FULL_DISCOUNT':
+      case 'FULL_MINUS':
+      case 'FULL_RATE':
+      case 'FULL_GIFT':
+      case 'SECKILL':
+        uni.navigateTo({ url: '/pages/product/goods?id=' + val.skuId + '&goodsId=' + val.goodsId });
+        break;
+    }
+  } else if ((val.___type || val.type) === 'other') {
+    // 装修原有自定义链接继续沿用既有行为；支付后推广不接收此类任意URL。
+    // #ifdef H5
+    window.location.href = val.url || item.link;
+    // #endif
+    // #ifdef APP-PLUS
+    plus.runtime.openURL(val.url || item.link);
+    // #endif
+  }
 }
-
-
-	
 
 import config from "@/config/config";
 

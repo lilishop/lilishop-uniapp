@@ -72,6 +72,7 @@ import { onLoad, onBackPress, onUnload } from '@dcloudio/uni-app'
 import { useStore } from '@/store'
 import * as API_Trade from '@/api/trade'
 import { payCallback } from '@/api/members'
+import { paymentSuccessUrl, paymentReturnUrl } from '@/utils/payment-success'
 import { unitPrice } from '@/utils/filters.js'
 import { getThemeStyle } from '@/utils/theme'
 
@@ -129,6 +130,7 @@ function hideLoadingIfNeeded() {
   if (store.state.isShowToast) uni.hideLoading()
 }
 
+/** 支付客户端返回只传递上下文，成功页查询服务端确认结果和金额。 */
 function callback(paymentMethod: string) {
   if (orderType.value === 'PAID_MEMBER') {
     uni.redirectTo({ url: '/pages/mine/paidMember?payment_sn=' + encodeURIComponent(sn.value) })
@@ -136,15 +138,7 @@ function callback(paymentMethod: string) {
   }
   const goSuccess = () => {
     uni.redirectTo({
-      url:
-        '/pages/cart/payment/success?paymentMethod=' +
-        paymentMethod +
-        '&payPrice=' +
-        cashierParams.value.price +
-        '&orderType=' +
-        orderType.value +
-        '&orderPromotionType=' +
-        (cashierParams.value.orderPromotionType || ''),
+      url: paymentSuccessUrl({sn:sn.value,orderType:orderType.value,paymentMethod,orderPromotionType:cashierParams.value.orderPromotionType || ''}),
     })
   }
   goSuccess()
@@ -294,9 +288,10 @@ async function pay(payment: string) {
       } else {
         const paymentUrl = typeof response.result === 'string' && response.result.startsWith('http')
           ? response.result : JSON.parse(response.result).h5_url
-        const returnUrl = orderType.value === 'PAID_MEMBER'
-          ? window.location.href.split('#')[0] + '#/pages/mine/paidMember?payment_sn=' + encodeURIComponent(sn.value)
-          : window.location.href
+        const returnPath = orderType.value === 'PAID_MEMBER'
+          ? '/pages/mine/paidMember?payment_sn=' + encodeURIComponent(sn.value)
+          : paymentSuccessUrl({sn:sn.value,orderType:orderType.value,paymentMethod,orderPromotionType:cashierParams.value.orderPromotionType || ''})
+        const returnUrl = paymentReturnUrl(window.location.href, window.location.origin, returnPath)
         window.location.href = paymentUrl + (paymentUrl.includes('?') ? '&' : '?') + 'redirect_url=' + encodeURIComponent(returnUrl)
         const searchParams = { ...params, price: cashierParams.value }
         let attempts = 0
@@ -306,8 +301,7 @@ async function pay(payment: string) {
           payCallback(searchParams).then((cbRes) => {
             if (cbRes.data.result) {
               clearInterval(h5PollTimer)
-              if (orderType.value === 'PAID_MEMBER') callback(paymentMethod)
-              else uni.navigateTo({ url: '/pages/order/myOrder' })
+              callback(paymentMethod)
             }
           }).catch(() => {})
         }, 3000)
