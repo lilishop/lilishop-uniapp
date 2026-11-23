@@ -43,6 +43,12 @@ page {
 .detail-btn {
     display: flex;
     align-items: center;
+    // 组件按钮通过独立容器填满购买区，避免小程序自定义组件宿主按内容收缩。
+    > .arrival-action {
+        flex: 1;
+        min-width: 0;
+        margin: 0 5rpx;
+    }
     > .to-buy {
         background-image: linear-gradient(135deg, $main-color, $light-color);
     }

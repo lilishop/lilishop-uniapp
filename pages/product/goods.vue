@@ -217,10 +217,14 @@
         </div>
         <!-- 正常结算页面 -->
         <view class="detail-btn" v-if="!isGroup && !takeDownFromSale">
-          <view class="to-store-car to-store-btn" v-if="showAddToCart" @click="shutMask(4)">
+          <view v-if="showArrivalNotice" class="arrival-action">
+            <ArrivalNotice :sku="goodsDetail" block />
+          </view>
+          <view class="to-store-car to-store-btn" v-if="showAddToCart && !showArrivalNotice" @click="shutMask(4)">
             加入购物车</view>
           <view
             class="to-buy to-store-btn"
+            v-if="!showArrivalNotice"
             :class="{ 'to-buy-theme': isAppointmentGoodsType }"
             @click="handleBuyClick"
           >
@@ -306,6 +310,7 @@ import storeLayout from './product/shop/-shop'
 import Evaluation from './product/evaluation/-evaluation'
 import GoodsSwiper from './product/goods/-goods-swiper'
 import popupGoods from '@/components/m-buy/goods'
+import ArrivalNotice from '@/components/arrival-notice/index.vue'
 import shares from '@/components/m-share/index'
 import takeDownFormSaleGoods from '@/components/m-take-down-sale-goods/index'
 import setup from './product/popup/popup'
@@ -389,6 +394,8 @@ const showAddToCart = computed(() => {
   return !isNonPhysicalGoodsType.value
 })
 const isAppointmentGoodsType = computed(() => isAppointmentGoods(goodsDetail.value?.goodsType))
+const showArrivalNotice = computed(() => goodsDetail.value?.id && ['PHYSICAL_GOODS', 'VIRTUAL_GOODS'].includes(goodsDetail.value.goodsType)
+  && goodsDetail.value.authFlag === 'PASS' && goodsDetail.value.marketEnable === 'UPPER' && Number(goodsDetail.value.quantity) <= 0)
 
 // watch
 watch(isGroup, (val) => {

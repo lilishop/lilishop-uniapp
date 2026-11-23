@@ -91,6 +91,9 @@
 	})
 
 	function linkMsgDetail(v: any) {
+		if (v.businessType === 'GOODS_ARRIVAL' && v.businessId && v.messageId) {
+			uni.navigateTo({ url: `/pages/product/goods?id=${encodeURIComponent(v.businessId)}&goodsId=${encodeURIComponent(v.messageId)}` })
+		}
 		if (v.status == 'UN_READY') {
 			const editParams: any = {}
 			editParams.messageId = v.memberId

@@ -87,6 +87,7 @@
 						</view>
 					</view>
 					<div class="soldout" v-if="availableStock === 0">
+						<ArrivalNotice v-if="!isGroup && !pointDetail" :sku="goodsDetail" block />
 						<u-alert type="warning" title="商品已售罄" :description="'当前商品库存为0'"></u-alert>
 					</div>
 					<!-- 数量 -->
@@ -112,6 +113,7 @@ import { ref, computed, watch } from 'vue'
 import * as API_trade from '@/api/trade.js'
 import setup from './popup.js'
 import uniNumberBox from '@/components/uni-number-box.vue'
+import ArrivalNotice from '@/components/arrival-notice/index.vue'
 import { goodsFormatPrice } from '@/utils/filters.js'
 import {
 	isECoupon,
