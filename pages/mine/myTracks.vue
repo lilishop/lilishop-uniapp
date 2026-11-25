@@ -5,51 +5,56 @@
 			:fixed="true"
 			:placeholder="true"
 			:auto-back="true"
-		>
-			<template #right>
-        <view class="light-color edit" @click="isEdit = !isEdit">{{ !isEdit ? '编辑' : '完成'}}</view>
-      </template>
-		</u-navbar>
+		></u-navbar>
+		<view v-if="trackList.length" class="tracks-toolbar">
+			<text class="tracks-summary">{{ isEdit ? `已选 ${selectedCount} 件` : '最近浏览' }}</text>
+			<button class="edit" @click="toggleEdit">{{ isEdit ? '完成' : '管理' }}</button>
+		</view>
 		<u-empty text="暂无历史记录" style="margin-top:200rpx;" mode="history" v-if="isEmpty"></u-empty>
 		<view v-else class="tracks-list" :class="{ 'is-editing': isEdit }">
-			<u-swipe-action
-				v-for="(item, index) in trackList"
-				:key="item.id || index"
-				class="myTracks-swipe"
-			>
-				<u-swipe-action-item
-					:show="item.show"
-					:name="index"
-					@click="deleteTracks"
-					@open="openSwipe"
-					:options="swipeOptions"
+			<view class="tracks-card">
+				<u-swipe-action
+					v-for="(item, index) in trackList"
+					:key="item.id || index"
+					class="myTracks-swipe"
 				>
-					<view class="myTracks-item">
-						<u-checkbox-group v-if="isEdit" class="store-line-check">
-							<u-checkbox
-								usedAlone
-								shape="circle"
-								:active-color="lightColor"
-								v-model:checked="item.checked"
-								@change="onTrackCheckChange(item)"
-							></u-checkbox>
-						</u-checkbox-group>
-						<view class="myTracks-item-img" @click.stop="navigateToDetail(item)">
-							<image v-if="item.thumbnail" class="track-thumb-img" mode="aspectFill" :src="item.thumbnail"></image>
+					<u-swipe-action-item
+						:show="item.show"
+						:name="index"
+						@click="deleteTracks"
+						@open="openSwipe"
+						:options="swipeOptions"
+					>
+						<view class="myTracks-item" :class="{ 'is-last': index === trackList.length - 1 }">
+							<u-checkbox-group v-if="isEdit" class="store-line-check">
+								<u-checkbox
+									usedAlone
+									shape="circle"
+									:active-color="lightColor"
+									v-model:checked="item.checked"
+									@change="onTrackCheckChange(item)"
+								></u-checkbox>
+							</u-checkbox-group>
+							<view class="myTracks-item-img" @click.stop="navigateToDetail(item)">
+								<image v-if="item.thumbnail" class="track-thumb-img" mode="aspectFit" :src="item.thumbnail"></image>
+							</view>
+							<view class="myTracks-item-content" @click.stop="navigateToDetail(item)">
+								<view class="myTracks-item-title">{{ item.goodsName }}</view>
+								<view
+									v-if="getStoreName(item)"
+									class="myTracks-item-store"
+									@click.stop="navigateToStore(item)"
+								>{{ getStoreName(item) }}</view>
+								<view class="myTracks-item-price">￥{{ unitPrice(item.price) }}</view>
+							</view>
 						</view>
-						<view class="myTracks-item-content" @click.stop="navigateToDetail(item)">
-							<view class="myTracks-item-title">{{ item.goodsName }}</view>
-							<view
-								v-if="getStoreName(item)"
-								class="myTracks-item-store"
-								@click.stop="navigateToStore(item)"
-							>{{ getStoreName(item) }}</view>
-							<view class="myTracks-item-price">￥{{ unitPrice(item.price) }}</view>
-						</view>
-					</view>
-				</u-swipe-action-item>
-			</u-swipe-action>
-			<view v-if="isEdit" class="submit" @click="deleteSelectedTracks">删除所选</view>
+					</u-swipe-action-item>
+				</u-swipe-action>
+			</view>
+		</view>
+		<view v-if="isEdit && trackList.length" class="tracks-actions">
+			<u-checkbox usedAlone shape="circle" :active-color="lightColor" v-model:checked="allChecked" label="全选" :label-size="13" />
+			<button class="submit" :disabled="!selectedCount" @click="deleteSelectedTracks">删除{{ selectedCount ? `（${selectedCount}）` : '' }}</button>
 		</view>
 
 	</view>
@@ -79,6 +84,18 @@ const params = ref({
 const swipeOptions = [{ text: '删除', style: { backgroundColor: '#dd524d' } }]
 const trackList = ref<any[]>([])
 const storeNameMap = ref<Record<string, string>>({})
+// 全选只针对当前已加载足迹；后续分页新增的记录保持未选，防止误删未查看的商品。
+const selectedCount = computed(() => trackList.value.filter(item => item.checked).length)
+const allChecked = computed({
+	get: () => trackList.value.length > 0 && selectedCount.value === trackList.value.length,
+	set: (checked: boolean) => trackList.value.forEach(item => { item.checked = checked }),
+})
+
+/** 切换管理模式时清理勾选与侧滑状态，避免返回浏览后遗留删除选择。 */
+function toggleEdit() {
+	isEdit.value = !isEdit.value
+	trackList.value.forEach(item => { item.checked = false; item.show = false })
+}
 
 onReachBottom(() => {
 	params.value.pageNumber++
@@ -129,6 +146,7 @@ function onTrackCheckChange(_val: any) {
 	// 勾选状态由 v-model:checked 维护
 }
 
+/** 将当前勾选的商品交给统一删除入口，提交前仍需用户确认。 */
 function deleteSelectedTracks() {
 	const ids = trackList.value.filter((item) => item.checked).map((item) => item.goodsId)
 	if (!ids.length) {
@@ -180,148 +198,60 @@ function fetchTrackList() {
 	})
 }
 
+/** 侧滑单删和批量删除共用确认步骤；取消时不请求接口，也不丢失勾选记录。 */
 function deleteTracks(e: any, ids?: any) {
 	const index = typeof e === 'object' ? (e.name != null ? e.name : e.index) : e
 	const goodsId = ids || trackList.value[index]?.goodsId
 	if (!goodsId) return
-	deleteHistoryListId(goodsId).then((res) => {
-		if (res.data.code === 200) {
-			trackList.value = []
-			params.value.pageNumber = 1
-			fetchTrackList()
-		} else {
-			uni.showToast({
-				title: res.data.message,
-				duration: 2000,
-				icon: 'none',
+	uni.showModal({
+		title: '删除足迹',
+		content: '确认删除所选浏览记录？',
+		success: ({ confirm }) => {
+			if (!confirm) return
+			deleteHistoryListId(goodsId).then((res) => {
+				if (res.data.code === 200) {
+					trackList.value = []
+					params.value.pageNumber = 1
+					fetchTrackList()
+				} else {
+					uni.showToast({
+						title: res.data.message,
+						duration: 2000,
+						icon: 'none',
+					})
+				}
 			})
-		}
+		},
 	})
 }
 </script>
 
+<style>
+page { background: #f6f7fb; }
+</style>
 <style lang="scss" scoped>
-	.submit {
-		position: fixed;
-		bottom: calc(20rpx + constant(safe-area-inset-bottom));
-		bottom: calc(20rpx + env(safe-area-inset-bottom));
-		left: 10%;
-		width: 80%;
-		height: 80rpx;
-		color: #fff;
-		border-radius: 100px;
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		background: $light-color;
-		z-index: 99;
-	}
-
-	.myTracks {
-		width: 100%;
-		min-height: 100vh;
-		background: #f5f5f5;
-		padding-top: 2rpx;
-		box-sizing: border-box;
-	}
-
-	.tracks-list {
-		padding: 20rpx 24rpx 40rpx;
-		box-sizing: border-box;
-
-		&.is-editing {
-			padding-bottom: calc(140rpx + constant(safe-area-inset-bottom));
-			padding-bottom: calc(140rpx + env(safe-area-inset-bottom));
-		}
-	}
-
-	.myTracks-swipe {
-		display: block;
-		margin-bottom: 20rpx;
-		border-radius: 16rpx;
-		overflow: hidden;
-		background: #fff;
-	}
-
-	:deep(.u-swipe-action),
-	:deep(.u-swipe-action-item),
-	:deep(.u-swipe-action-item__content) {
-		width: 100%;
-	}
-
-	:deep(.u-swipe-action-item__content) {
-		overflow: hidden;
-		background: #fff;
-	}
-
-	.myTracks-item {
-		width: 100%;
-		padding: 24rpx;
-		background-color: #fff;
-		box-sizing: border-box;
-		display: flex;
-		align-items: center;
-	}
-
-	.store-line-check {
-		margin-right: 16rpx;
-		flex-shrink: 0;
-	}
-
-	.myTracks-item-img {
-		width: 160rpx;
-		height: 160rpx;
-		margin-right: 20rpx;
-		flex-shrink: 0;
-		border-radius: 12rpx;
-		background: #f3f4f6;
-		overflow: hidden;
-
-		.track-thumb-img {
-			width: 100%;
-			height: 100%;
-			display: block;
-		}
-	}
-
-	.myTracks-item-content {
-		flex: 1;
-		min-width: 0;
-		min-height: 160rpx;
-		display: flex;
-		flex-direction: column;
-		justify-content: space-between;
-	}
-
-	.myTracks-item-title {
-		font-size: 28rpx;
-		color: #333;
-		line-height: 1.4;
-		display: -webkit-box;
-		-webkit-box-orient: vertical;
-		-webkit-line-clamp: 2;
-		overflow: hidden;
-	}
-
-	.myTracks-item-store {
-		margin-top: 8rpx;
-		font-size: 24rpx;
-		color: #999;
-		line-height: 1.4;
-		overflow: hidden;
-		white-space: nowrap;
-		text-overflow: ellipsis;
-	}
-
-	.myTracks-item-price {
-		margin-top: 12rpx;
-		font-size: 32rpx;
-		font-weight: 600;
-		color: $light-color;
-		line-height: 1.2;
-	}
-
-	.edit {
-		padding-right: 32rpx;
-	}
+/* B 紧凑列表：共用白卡容器，管理入口避开微信胶囊。 */
+.myTracks { width: 100%; min-height: 100vh; background: #f6f7fb; box-sizing: border-box; }
+.tracks-toolbar { display: flex; align-items: center; justify-content: space-between; min-height: 112rpx; padding: 0 28rpx; }
+.tracks-summary { font-size: 26rpx; line-height: 40rpx; color: #687484; }
+.edit { margin: 0 -12rpx 0 0; padding: 0 16rpx; min-height: 88rpx; line-height: 88rpx; font-size: 28rpx; background: transparent; color: #4e5969; border: 0; }
+.edit::after, .submit::after { border: 0; }
+.tracks-list { padding: 0 20rpx 48rpx; box-sizing: border-box; }
+.tracks-list.is-editing { padding-bottom: calc(160rpx + env(safe-area-inset-bottom)); }
+.tracks-card { padding: 0 26rpx; border-radius: 24rpx; overflow: hidden; background: #fff; box-shadow: 0 4rpx 20rpx rgba(0, 0, 0, .02); }
+.myTracks-swipe { display: block; background: #fff; }
+:deep(.u-swipe-action), :deep(.u-swipe-action-item), :deep(.u-swipe-action-item__content) { width: 100%; }
+:deep(.u-swipe-action-item__content) { overflow: hidden; background: #fff; }
+.myTracks-item { width: 100%; padding: 28rpx 0; display: flex; align-items: center; box-sizing: border-box; background: #fff; border-bottom: 1rpx solid #eff0f3; }
+.myTracks-item.is-last { border-bottom: 0; }
+.store-line-check { flex-shrink: 0; margin-right: 16rpx; }
+.myTracks-item-img { width: 152rpx; height: 152rpx; margin-right: 24rpx; flex-shrink: 0; border-radius: 16rpx; overflow: hidden; background: #fafafa; }
+.track-thumb-img { display: block; width: 100%; height: 100%; }
+.myTracks-item-content { flex: 1; min-width: 0; min-height: 152rpx; display: flex; flex-direction: column; }
+.myTracks-item-title { font-size: 28rpx; color: #1d2129; font-weight: 500; line-height: 1.45; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.myTracks-item-store { margin-top: 10rpx; font-size: 24rpx; color: #7b8592; line-height: 36rpx; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.myTracks-item-price { margin-top: auto; padding-top: 14rpx; font-size: 36rpx; font-weight: 600; line-height: 44rpx; color: var(--theme-light, #ff6b35); }
+.tracks-actions { position: fixed; bottom: 0; left: 0; right: 0; z-index: 99; display: flex; justify-content: space-between; align-items: center; min-height: 120rpx; padding: 16rpx 32rpx calc(16rpx + env(safe-area-inset-bottom)); gap: 20rpx; box-sizing: border-box; background: #fff; border-top: 1rpx solid #eceef1; }
+.submit { margin: 0; padding: 0 44rpx; height: 84rpx; border: 0; border-radius: 42rpx; background: var(--theme-light, #ff6b35); color: #fff; font-size: 28rpx; line-height: 84rpx; }
+.submit[disabled] { background: #f4e6e0; color: #8c685b; }
 </style>

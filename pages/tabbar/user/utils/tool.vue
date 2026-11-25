@@ -8,42 +8,42 @@
 
       <view class="service-grid">
         <view class="service-grid-item" @click="navigateTo('/pages/cart/coupon/couponCenter')">
-          <image class="grid-icon" src="/static/mine/couponcenter.png" mode="aspectFit"></image>
+          <view class="grid-icon"><u-icon name="coupon" size="23" color="#555e6b" /></view>
           <text class="grid-label">领券中心</text>
         </view>
 
         <view class="service-grid-item" @click="navigateTo('/pages/mine/point/myPoint')">
-          <image class="grid-icon" src="/static/mine/mypoint.png" mode="aspectFit"></image>
+          <view class="grid-icon"><u-icon name="integral" size="23" color="#555e6b" /></view>
           <text class="grid-label">我的积分</text>
         </view>
 
         <view class="service-grid-item" @click="navigateTo('/pages/mine/signIn')">
-          <image class="grid-icon" src="/static/mine/sign.png" mode="aspectFit"></image>
+          <view class="grid-icon"><u-icon name="calendar" size="23" color="#555e6b" /></view>
           <text class="grid-label">每日签到</text>
         </view>
 
         <view class="service-grid-item" @click="navigateTo('/pages/cart/coupon/myCoupon')">
-          <image class="grid-icon" src="/static/mine/mycoupon.png" mode="aspectFit"></image>
+          <view class="grid-icon"><u-icon name="coupon" size="23" color="#555e6b" /></view>
           <text class="grid-label">优惠券</text>
         </view>
 
         <view class="service-grid-item" @click="navigateTo('/pages/mine/address/addressManage')">
-          <image class="grid-icon" src="/static/mine/myaddress.png" mode="aspectFit"></image>
+          <view class="grid-icon"><u-icon name="map" size="23" color="#555e6b" /></view>
           <text class="grid-label">地址管理</text>
         </view>
 
         <view class="service-grid-item" @click="navigateTo('/pages/mine/myTracks')">
-          <image class="grid-icon" src="/static/mine/logistics.png" mode="aspectFit"></image>
+          <view class="grid-icon"><u-icon name="clock" size="23" color="#555e6b" /></view>
           <text class="grid-label">我的足迹</text>
         </view>
 
         <view class="service-grid-item" @click="navigateTo('/pages/mine/myCollect')">
-          <image class="grid-icon" src="/static/mine/myfavorite.png" mode="aspectFit"></image>
+          <view class="grid-icon"><u-icon name="heart" size="23" color="#555e6b" /></view>
           <text class="grid-label">我的关注</text>
         </view>
 
         <view class="service-grid-item" @click="navigateTo('/pages/order/evaluate/myEvaluate')">
-          <image class="grid-icon" src="/static/mine/feedback.png" mode="aspectFit"></image>
+          <view class="grid-icon"><u-icon name="edit-pen" size="23" color="#555e6b" /></view>
           <text class="grid-label">我的评价</text>
         </view>
       </view>
@@ -57,52 +57,52 @@
 
       <view class="service-grid">
         <view class="service-grid-item" @click="distribution">
-          <image class="grid-icon" src="/static/mine/distribution.png" mode="aspectFit"></image>
+          <view class="grid-icon"><u-icon name="grid" size="23" color="#555e6b" /></view>
           <text class="grid-label">我的分销</text>
         </view>
 
         <view class="service-grid-item" @click="navigateTo('/pages/promotion/lottery/index')">
-          <image class="grid-icon" src="/static/mine/lottery.png" mode="aspectFit"></image>
+          <view class="grid-icon"><u-icon name="gift" size="23" color="#555e6b" /></view>
           <text class="grid-label">抽奖活动</text>
         </view>
 
         <view class="service-grid-item" @click="navigateTo('/pages/cart/gift-card/myGiftCards')">
-          <image class="grid-icon" src="/static/mine/pointgift.png" mode="aspectFit"></image>
+          <view class="grid-icon"><u-icon name="red-packet" size="23" color="#555e6b" /></view>
           <text class="grid-label">礼品卡</text>
         </view>
 
         <view class="service-grid-item" @click="navigateTo('/pages/promotion/bargain/log')">
-          <image class="grid-icon" src="/static/mine/kanjia.png" mode="aspectFit"></image>
+          <view class="grid-icon"><u-icon name="tags" size="23" color="#555e6b" /></view>
           <text class="grid-label">砍价记录</text>
         </view>
 
         <view class="service-grid-item" @click="navigateTo('/pages/passport/entry/seller/index')">
-          <image class="grid-icon" src="/static/mine/feedback.png" mode="aspectFit"></image>
+          <view class="grid-icon"><u-icon name="home" size="23" color="#555e6b" /></view>
           <text class="grid-label">店铺入驻</text>
         </view>
 
         <view v-if="hasMerchantPermission" class="service-grid-item" @click="toMerchantWorkbench">
-          <image class="grid-icon" src="/static/mine/setting.png" mode="aspectFit"></image>
+          <view class="grid-icon"><u-icon name="setting" size="23" color="#555e6b" /></view>
           <text class="grid-label">商家工作台</text>
         </view>
 
         <view class="service-grid-item" @click="linkMsgDetail()">
-          <image class="grid-icon" src="/static/mine/mycommit.png" mode="aspectFit"></image>
+          <view class="grid-icon"><u-icon name="chat" size="23" color="#555e6b" /></view>
           <text class="grid-label">我的消息</text>
         </view>
 
         <view class="service-grid-item" @click="navigateTo('/pages/order/complain/complainList')">
-          <image class="grid-icon" src="/static/mine/shensu.png" mode="aspectFit"></image>
+          <view class="grid-icon"><u-icon name="file-text" size="23" color="#555e6b" /></view>
           <text class="grid-label">我的投诉</text>
         </view>
 
         <view class="service-grid-item" @click="navigateTo('/pages/mine/set/feedBack')">
-          <image class="grid-icon" src="/static/mine/feedback.png" mode="aspectFit"></image>
+          <view class="grid-icon"><u-icon name="edit-pen" size="23" color="#555e6b" /></view>
           <text class="grid-label">意见反馈</text>
         </view>
 
         <view class="service-grid-item" @click="navigateTo('/pages/mine/set/setUp')">
-          <image class="grid-icon" src="/static/mine/setting.png" mode="aspectFit"></image>
+          <view class="grid-icon"><u-icon name="setting" size="23" color="#555e6b" /></view>
           <text class="grid-label">系统设置</text>
         </view>
       </view>
@@ -300,18 +300,17 @@ function distribution() {
 
 .service-card {
   background: #ffffff;
-  border-radius: 20rpx;
-  padding: 24rpx 16rpx 20rpx;
-  box-shadow: 0 4rpx 18rpx rgba(17, 30, 79, 0.04);
+  border-radius: 24rpx;
+  padding: 28rpx 20rpx 24rpx;
+  box-shadow: 0 4rpx 20rpx rgba(0, 0, 0, .02);
 
   .service-title-bar {
-    padding: 0 12rpx 20rpx;
-    border-bottom: 1rpx solid #f6f7fa;
+    padding: 0 8rpx 18rpx;
 
     .service-title-text {
-      font-size: 29rpx;
-      font-weight: 700;
-      color: #1a1a1a;
+      font-size: 32rpx;
+      font-weight: 600;
+      color: #1d2129;
       letter-spacing: 0.5rpx;
     }
   }
@@ -320,13 +319,13 @@ function distribution() {
     display: flex;
     align-items: center;
     flex-wrap: wrap;
-    padding-top: 14rpx;
+    padding-top: 0;
 
     .service-grid-item {
       width: 25%;
       flex: 0 0 25%;
       box-sizing: border-box;
-      height: 146rpx;
+      height: 154rpx;
       padding: 12rpx 4rpx;
       display: flex;
       flex-direction: column;
@@ -342,13 +341,17 @@ function distribution() {
       .grid-icon {
         width: 52rpx;
         height: 52rpx;
-        margin-bottom: 12rpx;
+        margin-bottom: 20rpx;
+        display: flex;
+        align-items: center;
+        justify-content: center;
       }
 
       .grid-label {
         font-size: 24rpx;
-        color: #444444;
-        line-height: 1.2;
+        color: #4e5969;
+        line-height: 40rpx;
+        white-space: nowrap;
       }
     }
   }

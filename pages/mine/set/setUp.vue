@@ -1,45 +1,35 @@
 <template>
   <view :style="themeStyle" class="set-up">
-    <view class="person" @click="checkUserInfo()">
-      <u-image
-        width="140rpx"
-        height="140rpx"
-        shape="circle"
-        :src="userInfo.face || userImage"
-        mode="aspectFill"
-      ></u-image>
-      <view class="user-name">
-        {{ userInfo.id ? userInfo.nickName || '' : '暂未登录' }}
-      </view>
-      <u-icon color="#ccc" name="arrow-right" size="16"></u-icon>
+    <!-- 设置页只承载设置项；身份和个人资料入口统一保留在会员中心。 -->
+    <view class="settings-card">
+      <u-cell-group class="cell-group" :border="false">
+        <!-- #ifdef APP-PLUS -->
+        <u-cell is-link title="清除缓存" :value="fileSizeString" @click="clearCache"></u-cell>
+        <!-- #endif -->
+        <!-- #ifndef MP-WEIXIN -->
+        <u-cell
+          is-link
+          title="安全中心"
+          @click="navigateTo('/pages/mine/set/securityCenter/securityCenter')"
+        ></u-cell>
+        <!-- #endif -->
+        <u-cell is-link title="用户注销" v-if="userInfo.id" @click="logoff"></u-cell>
+        <u-cell
+          is-link
+          title="消息通知"
+          @click="navigateTo('/pages/mine/set/messageNotice')"
+        ></u-cell>
+        <u-cell is-link title="意见反馈" @click="navigateTo('/pages/mine/set/feedBack')"></u-cell>
+        <u-cell
+          is-link
+          :border="false"
+          :title="`关于${config.name}`"
+          @click="navigateTo('/pages/mine/set/editionIntro')"
+        ></u-cell>
+      </u-cell-group>
     </view>
 
-    <u-cell-group class="cell-group" :border="false">
-      <!-- #ifdef APP-PLUS -->
-      <u-cell is-link title="清除缓存" :value="fileSizeString" @click="clearCache"></u-cell>
-      <!-- #endif -->
-      <!-- #ifndef MP-WEIXIN -->
-      <u-cell
-        is-link
-        title="安全中心"
-        @click="navigateTo('/pages/mine/set/securityCenter/securityCenter')"
-      ></u-cell>
-      <!-- #endif -->
-      <u-cell is-link title="用户注销" v-if="userInfo.id" @click="logoff"></u-cell>
-      <u-cell
-        is-link
-        title="消息通知"
-        @click="navigateTo('/pages/mine/set/messageNotice')"
-      ></u-cell>
-      <u-cell is-link title="意见反馈" @click="navigateTo('/pages/mine/set/feedBack')"></u-cell>
-      <u-cell
-        is-link
-        :title="`关于${config.name}`"
-        @click="navigateTo('/pages/mine/set/editionIntro')"
-      ></u-cell>
-    </u-cell-group>
-
-    <view class="submit" v-if="userInfo.id" @click="quiteLoginOut">退出登录</view>
+    <button class="submit" v-if="userInfo.id" @click="quiteLoginOut">退出登录</button>
   </view>
 </template>
 
@@ -47,13 +37,12 @@
 import { ref, computed } from 'vue'
 import { onShow } from '@dcloudio/uni-app'
 import config from '@/config/config'
-import { isLogin, tipsToLogin, quiteLoginOut, logoff } from '@/utils/filters.js'
+import { isLogin, quiteLoginOut, logoff } from '@/utils/filters.js'
 import { useStore } from '@/store'
 import { getThemeStyle } from '@/utils/theme'
 const store = useStore()
 const themeStyle = computed(() => getThemeStyle(store.state.theme))
 
-const userImage = config.defaultUserPhoto
 const userInfo = ref<Record<string, any>>({})
 const fileSizeString = ref('0B')
 
@@ -88,14 +77,6 @@ function getCacheSize() {
 		}
 	})
 	// #endif
-}
-
-function checkUserInfo() {
-	if (isLogin('auth')) {
-		navigateTo('/pages/mine/set/personMsg')
-	} else {
-		tipsToLogin()
-	}
 }
 
 function clearCache() {
@@ -138,80 +119,80 @@ function clearCache() {
 }
 </script>
 
-<style lang="scss" scoped>
+<style>
 page {
-  background: #f8f8f8 !important;
+  background: #f6f7fb;
 }
+</style>
 
+<style lang="scss" scoped>
+/* A 简洁列表：沿用商城浅灰底与 24rpx 白卡，不重复展示登录身份。 */
 .set-up {
   width: 100%;
-  min-height: 100vh;
+  min-height: calc(100vh - var(--window-top, 0px));
+  padding: 44rpx 20rpx;
   box-sizing: border-box;
-  background: #f8f8f8;
+  background: #f6f7fb;
 }
 
-.person {
-  display: flex;
-  align-items: center;
-  padding: 36rpx 30rpx;
-  background: #fff;
-  border-bottom: 1rpx solid #ededed;
-}
-
-.user-name {
-  flex: 1;
-  min-width: 0;
-  margin-left: 30rpx;
-  font-size: 34rpx;
-  color: #333;
+.settings-card {
+  padding: 0 32rpx;
   overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.cell-group {
-  width: 100%;
-  margin-top: 20rpx;
+  border-radius: 24rpx;
   background: #fff;
+  box-shadow: 0 4rpx 20rpx rgba(0, 0, 0, .02);
 }
 
-:deep(.u-cell-group) {
-  width: 100%;
-}
-
+.cell-group,
+:deep(.u-cell-group),
 :deep(.u-cell) {
   width: 100%;
 }
 
 :deep(.u-cell__body) {
-  padding: 28rpx 30rpx;
+  min-height: 120rpx;
+  box-sizing: border-box;
+  padding: 24rpx 0;
 }
 
 :deep(.u-cell__title-text) {
   font-size: 30rpx;
-  color: #333;
+  line-height: 44rpx;
+  color: #1d2129 !important;
 }
 
 :deep(.u-cell__value) {
-  color: #ccc !important;
+  font-size: 24rpx;
+  color: #7b8593 !important;
 }
 
-:deep(.u-cell__right-icon-wrap) {
-  color: #ccc !important;
+:deep(.u-cell__right-icon-wrap .u-icon__icon) {
+  font-size: 28rpx !important;
+  color: #9098a5 !important;
 }
 
 :deep(.u-line) {
   width: 100% !important;
   margin: 0 !important;
+  border-color: #eff0f3 !important;
 }
 
 .submit {
-  height: 90rpx;
-  line-height: 90rpx;
-  margin-top: 20rpx;
+  width: 100%;
+  height: 96rpx;
+  line-height: 96rpx;
+  margin: 40rpx 0 0;
+  padding: 0 24rpx;
+  border: 0;
+  border-radius: 24rpx;
   text-align: center;
   background: #fff;
-  color: $main-color;
+  color: var(--theme-primary, #ff3c2a);
   font-size: 30rpx;
+  box-shadow: 0 4rpx 20rpx rgba(0, 0, 0, .02);
+
+  &::after {
+    border: 0;
+  }
 }
 </style>

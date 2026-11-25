@@ -1,17 +1,18 @@
 <template>
   <div class="wrapper" :style="themeStyle">
     <u-navbar
-      class="cart-navbar"
-      :style="cartNavbarStyle"
       :auto-back="false"
       :fixed="true"
       :placeholder="true"
       :border="false"
       left-icon=""
       title="购物车"
-      :right-text="isEdit ? '完成' : '编辑'"
-      @rightClick="toggleEdit"
     ></u-navbar>
+    <!-- 编辑操作放在导航下方，避开微信胶囊，与足迹页保持相同位置。 -->
+    <view v-if="cartDetail && cartDetail.cartList && cartDetail.cartList.length" class="cart-toolbar">
+      <text class="cart-summary">已选 {{ selectedCount }} 件</text>
+      <button class="cart-edit" @click="toggleEdit">{{ isEdit ? '完成' : '编辑' }}</button>
+    </view>
     <!-- 空白页-->
     <view v-if="!loading && (cartDetail.cartList == '' || cartDetail.cartList == [] || !cartDetail)" class="empty">
       <image src="/static/emptyCart.png" mode="aspectFit"></image>
@@ -187,15 +188,23 @@ const isEdit = ref(false)
 const checkout = ref(false)
 const WEIXIN_num = ref("")
 const defaultGoodsImage = config.logo
-const capsuleInsetRight = ref(0)
 
-const cartNavbarStyle = computed(() => {
-  if (!capsuleInsetRight.value) {
-    return {}
-  }
-  return {
-    "--cart-capsule-inset": `${capsuleInsetRight.value}px`,
-  }
+/**
+ * 统计已选中的有效商品总件数
+ */
+const selectedCount = computed(() => {
+  if (!cartDetail.value || !cartDetail.value.cartList) return 0
+  let count = 0
+  cartDetail.value.cartList.forEach((store: any) => {
+    if (store.skuList) {
+      store.skuList.forEach((sku: any) => {
+        if (sku.checked && !isInvalid(sku)) {
+          count += (Number(sku.num) || 1)
+        }
+      })
+    }
+  })
+  return count
 })
 
 const modalConfirmStyle = computed(() => ({
@@ -203,7 +212,6 @@ const modalConfirmStyle = computed(() => ({
 }))
 
 onMounted(() => {
-  setCapsuleInset()
   // #ifdef MP-WEIXIN
   uni.showShareMenu({ withShareTicket: true })
   // #endif
@@ -218,18 +226,7 @@ onShow(() => {
   getCardData()
 })
 
-function setCapsuleInset() {
-  // #ifdef MP-WEIXIN
-  try {
-    const menuButton = uni.getMenuButtonBoundingClientRect()
-    const { windowWidth } = uni.getWindowInfo()
-    capsuleInsetRight.value = windowWidth - menuButton.left + uni.upx2px(8)
-  } catch (e) {
-    capsuleInsetRight.value = 90
-  }
-  // #endif
-}
-
+/** 切换购物车浏览与删除模式，保留当前商品勾选状态。 */
 function toggleEdit() {
   isEdit.value = !isEdit.value
 }
@@ -583,16 +580,35 @@ page {
   box-shadow: 0 4rpx 12rpx 0 rgba(0, 0, 0, 0.05);
 }
 
-.cart-navbar {
-  ::v-deep .u-navbar__content__right {
-    padding-right: var(--cart-capsule-inset, 13px);
-  }
+.cart-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 112rpx;
+  padding: 0 28rpx;
+}
 
-  ::v-deep .u-navbar__content__right__text {
-    color: $light-color;
-    font-size: 28rpx;
+.cart-summary {
+  font-size: 26rpx;
+  line-height: 40rpx;
+  color: #687484;
+}
+
+.cart-edit {
+  margin: 0 -12rpx 0 0;
+  padding: 0 16rpx;
+  min-height: 88rpx;
+  line-height: 88rpx;
+  background: transparent;
+  color: #4e5969;
+  font-size: 28rpx;
+  border: 0;
+
+  &::after {
+    border: 0;
   }
 }
+
 .promotion-box {
   background: #fff;
   padding-top: 16rpx;

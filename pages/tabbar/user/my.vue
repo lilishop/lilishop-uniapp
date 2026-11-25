@@ -44,7 +44,7 @@
         <view class="asset-col" @click="navigateTo('/pages/mine/deposit/operation')">
           <view class="asset-number-row">
             <text class="symbol">¥</text>
-            <text class="num money">{{ unitPrice(walletNum) }}</text>
+            <text class="num money" :style="{ fontSize: walletFontSize }">{{ walletDisplay }}</text>
           </view>
           <view class="asset-title">预存款</view>
         </view>
@@ -89,35 +89,35 @@
         <view class="order-action-row">
           <view class="order-action-item" @click="navigateTo('/pages/order/myOrder?status=1')">
             <view class="icon-wrap">
-              <u-icon name="bag-fill" size="27" color="#ff7a00"></u-icon>
+              <u-icon name="bag" size="25" :color="mainColor"></u-icon>
             </view>
             <text class="order-action-label">待支付</text>
           </view>
 
           <view class="order-action-item" @click="navigateTo('/pages/order/myOrder?status=2')">
             <view class="icon-wrap">
-              <u-icon name="gift-fill" size="27" color="#ff4d4f"></u-icon>
+              <u-icon name="gift" size="25" :color="mainColor"></u-icon>
             </view>
             <text class="order-action-label">待发货</text>
           </view>
 
           <view class="order-action-item" @click="navigateTo('/pages/order/myOrder?status=3')">
             <view class="icon-wrap">
-              <u-icon name="car-fill" size="27" color="#1677ff"></u-icon>
+              <u-icon name="car" size="25" :color="mainColor"></u-icon>
             </view>
             <text class="order-action-label">待收货</text>
           </view>
 
           <view class="order-action-item" @click="navigateTo('/pages/order/myOrder?status=4')">
             <view class="icon-wrap">
-              <u-icon name="star-fill" size="27" color="#13c2c2"></u-icon>
+              <u-icon name="star" size="25" :color="mainColor"></u-icon>
             </view>
             <text class="order-action-label">待评价</text>
           </view>
 
           <view class="order-action-item" @click="navigateTo('/pages/order/myOrder?status=5')">
             <view class="icon-wrap">
-              <u-icon name="server-fill" size="27" color="#20b286"></u-icon>
+              <u-icon name="kefu-ermai" size="25" :color="mainColor"></u-icon>
             </view>
             <text class="order-action-label">退款/售后</text>
           </view>
@@ -181,6 +181,12 @@ const paidEntrySubtitle = computed(() => paidMemberInfo.value?.active
 const couponNum = ref<string | number>('')
 const footNum = ref<string | number>('')
 const walletNum = ref<string | number>('')
+// 保留金额原有千分位与两位小数；长金额缩小字号，极长值允许换行，不用省略号隐藏余额。
+const walletDisplay = computed(() => unitPrice(walletNum.value))
+const walletFontSize = computed(() => {
+  const length = walletDisplay.value.length
+  return length <= 10 ? '36rpx' : '28rpx'
+})
 
 const currentGrade = computed(() =>
   userInfo.value.id && gradeOwnerId.value === String(userInfo.value.id) ? memberGrade.value : {}
@@ -361,14 +367,14 @@ async function getUserOrderNum() {
 </script>
 
 <style lang="scss" scoped>
-.paid-entry { position: relative; overflow: hidden; border-radius: 20rpx; background: linear-gradient(110deg, #423c36, #756149); margin-bottom: 20rpx; }
+.paid-entry { position: relative; overflow: hidden; border-radius: 24rpx; background: linear-gradient(110deg, #423c36, #756149); margin-bottom: 20rpx; }
 .entry-bg { position: absolute; inset: 0; width: 100%; height: 100%; }
 .entry-content { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 20rpx; padding: 25rpx 28rpx; }
 .entry-title { font-size: 27rpx; font-weight: 600; display: block; }
 .entry-subtitle { font-size: 21rpx; opacity: .75; display: block; margin-top: 8rpx; }
 .user-page {
   min-height: 100vh;
-  background-color: #f5f6f9;
+  background-color: #f6f7fb;
   padding-bottom: 40rpx;
   box-sizing: border-box;
 }
@@ -517,6 +523,7 @@ async function getUserOrderNum() {
 
   .asset-col {
     flex: 1;
+    min-width: 0;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -531,9 +538,11 @@ async function getUserOrderNum() {
     .asset-number-row {
       display: flex;
       align-items: baseline;
+      max-width: 100%;
       color: var(--member-header-color, #ffffff);
 
       .symbol {
+        flex-shrink: 0;
         font-size: 22rpx;
         font-weight: 600;
         margin-right: 4rpx;
@@ -553,10 +562,12 @@ async function getUserOrderNum() {
       }
 
       .money {
-        max-width: 230rpx;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
+        min-width: 0;
+        max-width: 100%;
+        white-space: normal;
+        word-break: break-all;
+        text-align: center;
+        line-height: 1.25;
       }
     }
 
@@ -588,9 +599,9 @@ async function getUserOrderNum() {
 /* 通用白底圆角卡片 */
 .card-box {
   background: #ffffff;
-  border-radius: 20rpx;
-  padding: 24rpx;
-  box-shadow: 0 4rpx 18rpx rgba(17, 30, 79, 0.04);
+  border-radius: 24rpx;
+  padding: 28rpx;
+  box-shadow: 0 4rpx 20rpx rgba(0, 0, 0, .02);
 }
 
 /* 订单卡片 */
@@ -599,13 +610,12 @@ async function getUserOrderNum() {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding-bottom: 22rpx;
-    border-bottom: 1rpx solid #f6f7fa;
+    min-height: 56rpx;
 
     .card-title-text {
-      font-size: 29rpx;
-      font-weight: 700;
-      color: #1a1a1a;
+      font-size: 32rpx;
+      font-weight: 600;
+      color: #1d2129;
     }
 
     .card-more-btn {
@@ -626,7 +636,7 @@ async function getUserOrderNum() {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding-top: 24rpx;
+    padding-top: 22rpx;
 
     .order-action-item {
       flex: 1;
@@ -652,9 +662,9 @@ async function getUserOrderNum() {
 
       .order-action-label {
         font-size: 24rpx;
-        color: #333333;
-        font-weight: 500;
-        line-height: 1;
+        color: #4e5969;
+        line-height: 40rpx;
+        white-space: nowrap;
       }
     }
   }

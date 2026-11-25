@@ -38,6 +38,7 @@
 					mode="favor"
 				></u-empty>
 				<template v-else>
+					<view v-if="goodsList.length" class="collect-list">
 					<u-swipe-action
 						v-for="(item, index) in goodsList"
 						:key="item.skuId || item.goodsId || index"
@@ -50,17 +51,21 @@
 							@click="removeGoodsCollection(item)"
 							:name="index"
 						>
-							<view class="goods" @click="goGoodsDetail(item)">
-								<u-image width="140rpx" height="140rpx" radius="12rpx" :src="item.image" mode="aspectFill">
+							<view class="goods" :class="{ 'is-last': index === goodsList.length - 1 }" @click="goGoodsDetail(item)">
+								<u-image width="152rpx" height="152rpx" radius="16rpx" :src="item.image" mode="aspectFit">
 									<template #loading><u-loading-icon></u-loading-icon></template>
 								</u-image>
 								<view class="goods-intro">
 									<view class="goods-name wes-2">{{ item.goodsName }}</view>
-									<view class="goods-price">￥{{ unitPrice(item.price) }}</view>
+									<view class="goods-price-row">
+										<view class="goods-price">￥{{ unitPrice(item.price) }}</view>
+										<button class="goods-more" aria-label="取消商品收藏" @click.stop="removeGoodsCollection(item)"><u-icon name="more-dot-fill" size="18" color="#8d96a2" /></button>
+									</view>
 								</view>
 							</view>
 						</u-swipe-action-item>
 					</u-swipe-action>
+					</view>
 					<view class="load-status" v-if="goodsList.length">
 						{{ goodsFinished ? '没有更多了' : goodsLoading ? '加载中...' : '上拉加载更多' }}
 					</view>
@@ -76,6 +81,7 @@
 					mode="favor"
 				></u-empty>
 				<template v-else>
+					<view v-if="storeList.length" class="collect-list">
 					<u-swipe-action
 						v-for="(item, index) in storeList"
 						:key="item.id || index"
@@ -88,11 +94,11 @@
 							@click="removeStoreCollection(item)"
 							:name="index"
 						>
-							<view class="store" @click="goStoreMainPage(item.id)">
+							<view class="store" :class="{ 'is-last': index === storeList.length - 1 }" @click="goStoreMainPage(item.id)">
 								<view class="store-logo">
 									<u-image
-										width="96rpx"
-										height="96rpx"
+										width="88rpx"
+										height="88rpx"
 										shape="circle"
 										:src="item.storeLogo"
 										mode="aspectFill"
@@ -113,12 +119,13 @@
 											shape="circle"
 										/>
 									</view>
-									<view class="store-tip">左滑可取消收藏</view>
+									<button class="store-tip" @click.stop="removeStoreCollection(item)">取消收藏</button>
 								</view>
-								<view class="store-enter">进店逛逛</view>
+								<button class="store-enter" @click.stop="goStoreMainPage(item.id)">进店逛逛</button>
 							</view>
 						</u-swipe-action-item>
 					</u-swipe-action>
+					</view>
 					<view class="load-status" v-if="storeList.length">
 						{{ storeFinished ? '没有更多了' : storeLoading ? '加载中...' : '上拉加载更多' }}
 					</view>
@@ -254,19 +261,37 @@ function openSwipeItem(val: any, type: 'goods' | 'store') {
 	val.selected = true
 }
 
+/** 商品的侧滑和更多入口共用确认与取消接口，取消弹窗不改变收藏记录。 */
 function removeGoodsCollection(val: any) {
-	deleteGoodsCollection(val.skuId).then((res) => {
-		if (res.statusCode === 200) {
-			reloadGoods()
-		}
+	confirmCollectionRemoval(() => {
+		deleteGoodsCollection(val.skuId).then((res) => {
+			if (res.statusCode === 200) {
+				reloadGoods()
+			}
+		})
 	})
 }
 
+/** 店铺的侧滑和文本入口共用确认与取消接口，不触发进店跳转。 */
 function removeStoreCollection(val: any) {
-	deleteStoreCollection(val.id).then((res) => {
-		if (res.statusCode === 200) {
-			reloadStore()
-		}
+	confirmCollectionRemoval(() => {
+		deleteStoreCollection(val.id).then((res) => {
+			if (res.statusCode === 200) {
+				reloadStore()
+			}
+		})
+	})
+}
+
+/**
+ * 收藏取消前统一确认，确认后才请求接口并沿用当前分类的刷新规则。
+ * @param onConfirm 实际执行商品或店铺取消收藏的操作
+ */
+function confirmCollectionRemoval(onConfirm: () => void) {
+	uni.showModal({
+		title: '取消收藏',
+		content: '确认取消这条收藏记录？',
+		success: ({ confirm }) => { if (confirm) onConfirm() },
 	})
 }
 
@@ -350,143 +375,33 @@ function fetchStoreList() {
 </script>
 
 <style lang="scss">
-page {
-	background: #f8f8f8;
-	height: 100%;
-}
+page { background: #f6f7fb; height: 100%; }
 </style>
-
 <style lang="scss" scoped>
-.page {
-	height: 100vh;
-	display: flex;
-	flex-direction: column;
-	background: #f8f8f8;
-	box-sizing: border-box;
-}
-
-.tabs-wrap {
-	flex-shrink: 0;
-	background: #fff;
-	border-bottom: 1rpx solid #f0f0f0;
-}
-
-.list-scroll {
-	flex: 1;
-	height: 0;
-	min-height: 0;
-}
-
-.tab-content {
-	padding-bottom: calc(24rpx + env(safe-area-inset-bottom));
-}
-
-.empty-box {
-	margin-top: 120rpx;
-}
-
-.collect-swipe,
-:deep(.u-swipe-action),
-:deep(.u-swipe-action-item),
-:deep(.u-swipe-action-item__content) {
-	width: 100%;
-}
-
-:deep(.u-swipe-action-item__content) {
-	overflow: hidden;
-}
-
-.goods {
-	display: flex;
-	align-items: center;
-	width: 100%;
-	box-sizing: border-box;
-	padding: 24rpx;
-	margin-top: 16rpx;
-	background: #fff;
-
-	.goods-intro {
-		flex: 1;
-		min-width: 0;
-		margin-left: 24rpx;
-		display: flex;
-		flex-direction: column;
-		justify-content: space-between;
-		min-height: 140rpx;
-	}
-
-	.goods-name {
-		font-size: 28rpx;
-		color: #333;
-		line-height: 1.4;
-	}
-
-	.goods-price {
-		margin-top: 16rpx;
-		font-size: 32rpx;
-		font-weight: 600;
-		color: var(--theme-light, #ff6b35);
-	}
-}
-
-.store {
-	display: flex;
-	align-items: center;
-	box-sizing: border-box;
-	width: calc(100% - 32rpx);
-	margin: 16rpx auto 0;
-	padding: 24rpx;
-	background: #fff;
-	border-radius: 16rpx;
-}
-
-.store-logo {
-	flex-shrink: 0;
-	width: 96rpx;
-	height: 96rpx;
-	border-radius: 50%;
-	overflow: hidden;
-	background: #f5f5f5;
-}
-
-.store-info {
-	flex: 1;
-	min-width: 0;
-	margin: 0 20rpx;
-}
-
-.store-name-row {
-	display: flex;
-	align-items: center;
-	gap: 12rpx;
-}
-
-.store-name {
-	max-width: 360rpx;
-	font-size: 30rpx;
-	font-weight: 600;
-	color: #333;
-}
-
-.store-tip {
-	margin-top: 10rpx;
-	font-size: 22rpx;
-	color: #999;
-}
-
-.store-enter {
-	flex-shrink: 0;
-	padding: 12rpx 20rpx;
-	border-radius: 100px;
-	border: 1rpx solid var(--theme-light, #ff6b35);
-	color: var(--theme-light, #ff6b35);
-	font-size: 24rpx;
-}
-
-.load-status {
-	padding: 24rpx 0 8rpx;
-	text-align: center;
-	font-size: 24rpx;
-	color: #999;
-}
+/* A 紧凑列表：商品与店铺共用白卡和内缩分隔线，与足迹 B 保持一致。 */
+.page { height: 100vh; display: flex; flex-direction: column; background: #f6f7fb; box-sizing: border-box; }
+.tabs-wrap { flex-shrink: 0; background: #fff; }
+.list-scroll { flex: 1; height: 0; min-height: 0; }
+.tab-content { padding: 30rpx 20rpx calc(48rpx + env(safe-area-inset-bottom)); box-sizing: border-box; }
+.collect-list { padding: 0 26rpx; border-radius: 24rpx; background: #fff; overflow: hidden; box-shadow: 0 4rpx 20rpx rgba(0, 0, 0, .02); }
+.empty-box { margin-top: 120rpx; }
+.collect-swipe { display: block; background: #fff; }
+.collect-swipe, :deep(.u-swipe-action), :deep(.u-swipe-action-item), :deep(.u-swipe-action-item__content) { width: 100%; }
+:deep(.u-swipe-action-item__content) { overflow: hidden; background: #fff; }
+.goods { display: flex; align-items: center; width: 100%; padding: 28rpx 0; box-sizing: border-box; background: #fff; border-bottom: 1rpx solid #eff0f3; }
+.goods.is-last, .store.is-last { border-bottom: 0; }
+.goods-intro { flex: 1; min-width: 0; min-height: 152rpx; margin-left: 26rpx; display: flex; flex-direction: column; }
+.goods-name { font-size: 28rpx; font-weight: 500; color: #1d2129; line-height: 1.45; }
+.goods-price-row { display: flex; align-items: center; justify-content: space-between; gap: 10rpx; margin-top: auto; padding-top: 16rpx; }
+.goods-price { font-size: 36rpx; font-weight: 600; color: var(--theme-light, #ff6b35); line-height: 50rpx; }
+.goods-more { flex-shrink: 0; min-width: 64rpx; min-height: 64rpx; margin: 0; padding: 0; display: flex; align-items: center; justify-content: center; background: transparent; border: 0; }
+.goods-more::after, .store-tip::after, .store-enter::after { border: 0; }
+.store { display: flex; align-items: center; width: 100%; padding: 36rpx 0; box-sizing: border-box; background: #fff; border-bottom: 1rpx solid #eff0f3; }
+.store-logo { flex-shrink: 0; width: 88rpx; height: 88rpx; border-radius: 50%; overflow: hidden; background: #f5f5f5; }
+.store-info { flex: 1; min-width: 0; margin: 0 20rpx; }
+.store-name-row { display: flex; align-items: center; gap: 12rpx; min-width: 0; }
+.store-name { min-width: 0; font-size: 28rpx; font-weight: 600; color: #1d2129; line-height: 44rpx; }
+.store-tip { min-height: 60rpx; line-height: 44rpx; margin: 4rpx 0 0; padding: 0; background: transparent; border: 0; text-align: left; font-size: 24rpx; color: #7a8594; }
+.store-enter { flex-shrink: 0; min-height: 80rpx; margin: 0; padding: 0 20rpx; border-radius: 40rpx; border: 1rpx solid var(--theme-light, #ff6b35); background: transparent; color: var(--theme-light, #ff6b35); font-size: 24rpx; line-height: 78rpx; }
+.load-status { padding: 48rpx 0 0; text-align: center; font-size: 24rpx; line-height: 44rpx; color: #8a929d; }
 </style>

@@ -3,55 +3,64 @@
 		<div v-if="!wechatLogin" class="login-body">
 			<u-navbar :auto-back="false" :border="false" :fixed="true" :placeholder="true" @leftClick="back"></u-navbar>
 			<div class="login-header">
-				<div class="title">{{ loginTitleWay[current].title }}</div>
+				<div class="title">
+					<text class="title-line">{{ loginTitleWay[current].title }}</text>
+					<text v-if="current === 0" class="title-line">美好生活，即刻开启</text>
+				</div>
 				<div :class="current == 1 ? 'desc-light' : 'desc'">
-					{{ loginTitleWay[current].desc
+					{{ enableUserPwdBox && current === 0 ? '使用帐号密码登录' : loginTitleWay[current].desc
           }}<span v-if="current == 1">{{secrecyMobile(mobile) }}</span>
 				</div>
 			</div>
 			<!-- 手机号 -->
 			<div v-show="!enableUserPwdBox" class="login-form-block">
 				<div v-show="current == 0">
+					<view class="field-label">手机号</view>
+					<view class="phone-input">
+						<text class="phone-prefix">+86</text>
 					<u-input
 						border="none"
 						:custom-style="inputStyle"
 						:placeholder-style="placeholderStyle"
 						font-size="40rpx"
 						color="#333"
-						placeholder="请输入手机号 (11位)"
+						placeholder="请输入手机号"
 						class="mobile"
-						focus
+						clearable
 						v-model="mobile"
 						type="number"
 						maxlength="11"
 					/>
-					<div :class="!enableFetchCode ? 'disable' : 'fetch'" @click="fetchCode" class="btn">
+					</view>
+					<button :disabled="!enableFetchCode" @click="fetchCode" class="btn">
 						获取验证码
-					</div>
+					</button>
 				</div>
 				<!-- 输入验证码 -->
 				<div v-if="current == 1" class="box-code">
+					<view class="field-label">短信验证码</view>
 					<verifyCode
 						type="bottom"
 						@confirm="submit"
-						boxActiveColor="#D8D8D8"
+						boxActiveColor="#25272A"
 						v-model="code"
 						:is-focus="true"
 						boxNormalColor="#D8D8D8"
-						cursorColor="#D8D8D8"
+						cursorColor="#25272A"
 					/>
 
-					<view class="fetch-btn" style="display: flex; align-items: center; justify-content: center; width: 370rpx; height: 80rpx; border-radius: 100rpx; background-color: #ff6a00">
-						<text @tap="fetchCode" style="color: #fff; font-size: 28rpx; line-height: 80rpx">
+					<button class="fetch-btn" :disabled="isCodeCountingDown" @tap="fetchCode">
+						<text>
 							{{ displayCodeTip }}
 						</text>
-					</view>
+					</button>
+					<button class="change-mobile" @click="back">更换手机号</button>
 				</div>
 			</div>
 
 			<!-- 帐号密码登录（小程序不展示） -->
 			<!-- #ifndef MP-WEIXIN -->
-			<div v-show="enableUserPwdBox">
+			<div v-show="enableUserPwdBox" class="password-form">
 				<u-input
 					border="none"
 					:custom-style="inputStyle"
@@ -76,9 +85,9 @@
 					type="password"
 				/>
 
-				<div :class="!enableUserBtnColor ? 'disable' : 'fetch'" @click="passwordLogin" class="btn">
+				<button :disabled="!enableUserBtnColor" @click="passwordLogin" class="btn">
 					帐号密码登录
-				</div>
+				</button>
 			</div>
 			<!-- #endif -->
 
@@ -88,16 +97,15 @@
 					usedAlone
 					shape="circle"
 					v-model:checked="enablePrivacy"
-					:active-color="lightColor"
-					:icon-size="18"
+					active-color="#25272A"
+					:size="17"
+					:icon-size="12"
 				></u-checkbox>
 				<div class="tips">
-					未注册的手机号验证后将自动创建用户账号，登录即代表您已同意<span @click="navigateToPrivacy('PRIVACY_POLICY')">《隐私协议》</span>
-					<span @click="navigateToPrivacy('USER_AGREEMENT')">
-						《用户协议》
-					</span>
+					我已阅读并同意<span @click="navigateToPrivacy('USER_AGREEMENT')">《用户协议》</span>与<span @click="navigateToPrivacy('PRIVACY_POLICY')">《隐私协议》</span>
 				</div>
 			</div>
+			<view v-if="current === 0 && !enableUserPwdBox" class="register-note">未注册的手机号，验证通过后将自动注册。</view>
 
 			<!-- #ifndef MP-WEIXIN -->
 			<div v-if="current != 1" class="user-password-tips" @click="enableUserPwdBox = !enableUserPwdBox">
@@ -119,6 +127,10 @@
 				</template>
 			</div>
 			<!-- #endif -->
+			<view class="login-footer">
+				<view class="footer-rule"></view>
+				<text>你的每一次发现，都值得被记住</text>
+			</view>
 			<myVerification v-if="codeFlag" @send="handleVerification" class="verification" ref="verification"
 				business="LOGIN" />
 		</div>
@@ -157,9 +169,6 @@ const store = useStore()
 const themeStyle = computed(() => getThemeStyle(store.state.theme))
 const { proxy } = getCurrentInstance()!
 
-const lightColor = computed(() => store.getters.lightColor)
-const aiderLightColor = computed(() => store.getters.aiderLightColor)
-
 const wechatLogin = ref(false)
 const flage = ref(false)
 const codeFlag = ref(true)
@@ -175,22 +184,22 @@ const displayCodeTip = computed(() => {
 	return tips.value || '获取验证码'
 })
 const loginTitleWay = [
-	{ title: '欢迎登录', desc: '登录后更精彩，美好生活即将开始' },
+	{ title: '欢迎登录', desc: '使用手机号验证后登录' },
 	{ title: '请输入验证码', desc: '已经发送验证码至' },
 ]
 const userData = reactive({ username: '', password: '' })
-const enableFetchCode = ref(false)
+const mobile = ref('')
+// 按当前手机号实时计算按钮状态，删除或清空后立即恢复禁用，避免沿用上一次有效输入的状态。
+const enableFetchCode = computed(() => proxy.$u.test.mobile(mobile.value))
 const enableUserBtnColor = ref(false)
 const enablePrivacy = ref(false)
-const mobile = ref('')
 const code = ref('')
 const inputStyle = {
-	height: '104rpx',
-	'border-bottom': '1rpx solid #D8D8D8',
+	height: '126rpx',
 	'letter-spacing': '1rpx',
 	padding: '0',
 }
-const placeholderStyle = 'font-size: 32rpx;line-height: 32rpx;color: #999999;'
+const placeholderStyle = 'font-size: 32rpx;line-height: 40rpx;color: #777A80;'
 const loginList = ref<LoginListItem[]>([
 	{ icon: 'weixin-fill', color: '#00a327', title: '微信', code: 'WECHAT' },
 	{ icon: 'apple-fill', color: '#000000', title: 'Apple', code: 'APPLE' },
@@ -302,12 +311,6 @@ watch(
 	},
 	{ deep: true }
 )
-
-watch(mobile, (val) => {
-	if (val.length == 11) {
-		enableFetchCode.value = true
-	}
-})
 
 watch(flage, async (val) => {
 	if (val) {
@@ -705,159 +708,210 @@ declare function miniProgramLogin(code: string | undefined): Promise<{ data: any
 	}
 </style>
 <style lang="scss" scoped>
+	/* B 白底极简：文字与输入层级承担引导，按钮状态不依赖商城主题色。 */
+	.wrapper {
+		padding: 0 60rpx;
+		min-height: 100vh;
+		display: flex;
+		flex-direction: column;
+		box-sizing: border-box;
+		background: #fff;
+		color: #25272a;
+	}
+
 	.login-body {
 		flex: 1;
 		display: flex;
 		flex-direction: column;
 	}
 
-	.wrapper {
-		padding: 0 80rpx;
-		min-height: 100vh;
-		display: flex;
-		flex-direction: column;
-		box-sizing: border-box;
-	}
-
 	.login-header {
-		padding-top: 64rpx;
+		padding-top: 118rpx;
 	}
-
-	/* #ifdef MP-WEIXIN */
-	.login-header {
-		padding-top: 96rpx;
-	}
-	/* #endif */
 
 	.title {
-		padding-top: 0;
-		font-style: normal;
-		line-height: 1.2;
-		font-weight: 500;
-		font-size: 56rpx;
-		color: #333;
+		font-size: 62rpx;
+		font-weight: 600;
+		line-height: 1.35;
+		letter-spacing: -2rpx;
+		color: #25272a;
 	}
 
-	.box-code {
-		margin-top: 78rpx;
+	.title-line {
+		display: block;
 	}
 
 	.desc,
 	.desc-light {
-		font-size: 32rpx;
+		margin-top: 34rpx;
+		font-size: 28rpx;
 		line-height: 44rpx;
-		color: #333333;
-		margin-top: 24rpx;
+		color: #62666c;
 	}
 
-	.desc {
-		color: #333;
+	.desc-light > span {
+		margin-left: 8rpx;
+		color: #25272a;
 	}
 
-	.desc-light {
-		color: #999999;
-
-		>span {
-			color: #333;
-			margin-left: 8rpx;
-		}
-	}
-
-	.login-form-block {
+	.login-form-block,
+	.password-form {
 		margin-top: 96rpx;
 	}
 
+	.field-label {
+		margin-bottom: 24rpx;
+		font-size: 28rpx;
+		line-height: 40rpx;
+		font-weight: 500;
+	}
+
+	.phone-input {
+		display: flex;
+		align-items: center;
+		border-bottom: 1rpx solid #a1a4a9;
+	}
+
+	.phone-prefix {
+		flex-shrink: 0;
+		margin-right: 36rpx;
+		font-size: 32rpx;
+		line-height: 44rpx;
+	}
+
 	.mobile {
-		margin-top: 0;
-	}
-
-	.disable {
-		background: linear-gradient(90deg, #ffdcba 2.21%, #ffcfb2 99.86%);
-	}
-
-	.fetch {
-		background: linear-gradient(57.72deg, #ff8a19 18.14%, #ff5e00 98.44%);
-	}
-
-	.btn {
-		border-radius: 100px;
-		width: 590rpx;
-		margin-top: 97rpx;
-		height: 80rpx;
-		font-size: 30rpx;
-		line-height: 80rpx;
-		text-align: center;
-		color: #ffffff;
-	}
-
-	.tips {
 		flex: 1;
-		font-size: 24rpx;
-		line-height: 36rpx;
-		margin-top: 0;
-		color: #666;
+		min-width: 0;
+	}
 
-		>span {
-			color: $light-color;
+	.password-form .mobile {
+		border-bottom: 1rpx solid #a1a4a9;
+	}
+
+	.btn,
+	.fetch-btn {
+		width: 100%;
+		box-sizing: border-box;
+		margin: 64rpx 0 0;
+		padding: 0 16rpx;
+		border: 0;
+		height: 108rpx;
+		border-radius: 16rpx;
+		background: #25272a;
+		color: #fff;
+		font-size: 32rpx;
+		font-weight: 500;
+		line-height: 108rpx;
+		text-align: center;
+
+		&::after {
+			border: 0;
+		}
+
+		&[disabled] {
+			background: #ebedef;
+			color: #686b70;
+			opacity: 1;
 		}
 	}
 
 	.privacy-row {
 		display: flex;
 		align-items: flex-start;
-		margin-top: 32rpx;
+		margin-top: 44rpx;
 	}
 
 	.privacy-check {
 		flex-shrink: 0;
-		margin-top: 4rpx;
+		margin-right: 14rpx;
 
+		/* 扩大协议勾选热区，保持图标与首行文字对齐。 */
 		:deep(.u-checkbox) {
 			margin: 0;
+			min-height: 88rpx;
+			min-width: 48rpx;
+			align-items: flex-start;
+			padding-top: 6rpx;
 		}
 	}
 
-	.fetch-btn {
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		width: 370rpx;
-		height: 80rpx;
-		line-height: 80rpx;
-		text-align: center;
-		background-color: #ff6a00;
-		background: linear-gradient(57.72deg, #ff8a19 18.14%, #ff5e00 98.44%);
-		border-radius: 100rpx;
-		font-size: 28rpx;
-		color: #fff;
+	.tips {
+		flex: 1;
+		font-size: 24rpx;
+		line-height: 44rpx;
+		color: #64676d;
 
-		margin: 71rpx auto 0 auto;
+		> span {
+			color: #373a40;
+			border-bottom: 1rpx solid #c4c5c8;
+		}
+	}
+
+	.register-note {
+		margin-top: 24rpx;
+		font-size: 24rpx;
+		line-height: 40rpx;
+		color: #64676d;
+	}
+
+	.box-code {
+		margin-top: 0;
+	}
+
+	.change-mobile {
+		margin: 24rpx auto 0;
+		padding: 0 24rpx;
+		border: 0;
+		min-height: 88rpx;
+		background: transparent;
+		font-size: 28rpx;
+		line-height: 88rpx;
+		color: #62666c;
+
+		&::after {
+			border: 0;
+		}
+	}
+
+	.user-password-tips {
+		margin: 32rpx 0;
+		font-size: 28rpx;
+		line-height: 44rpx;
+		text-align: center;
+		color: #62666c;
 	}
 
 	.login-list {
 		display: flex;
-		width: 590rpx;
-		margin-top: auto;
-		margin-bottom: 80rpx;
+		margin-top: 24rpx;
+		margin-bottom: 40rpx;
 		align-items: center;
 		justify-content: center;
 	}
 
 	.login-item {
 		width: 80rpx;
-		border-radius: 10rpx;
 		height: 80rpx;
-		display: flex;
-		justify-content: center;
-		align-items: center;
-
 		margin: 0 20rpx;
+		border-radius: 10rpx;
+		display: flex;
+		align-items: center;
+		justify-content: center;
 	}
 
-	.user-password-tips {
-		text-align: center;
-		color: $light-color;
-		margin: 40rpx 0;
-		font-size: 28rpx;
+	.login-footer {
+		margin-top: auto;
+		padding-top: 96rpx;
+		padding-bottom: calc(84rpx + env(safe-area-inset-bottom));
+		font-size: 24rpx;
+		line-height: 40rpx;
+		color: #64676d;
+	}
+
+	.footer-rule {
+		width: 48rpx;
+		height: 2rpx;
+		margin-bottom: 26rpx;
+		background: #b5b7bc;
 	}
 </style>
