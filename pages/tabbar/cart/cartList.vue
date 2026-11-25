@@ -26,16 +26,16 @@
       <div class="box box2" :class="{ invalid: isInvalid(item) }" v-for="(item, index) in cartDetail.cartList"
         :key="index">
         <view class="tab">
-          <view class="store-line">
-            <view class="store-line-check">
+          <view class="store-line" @click.stop="navigateToStore(item)">
+            <view class="store-line-check" @click.stop>
               <u-checkbox usedAlone shape="circle" :active-color="lightColor" v-model:checked="item.checked"
                 :label-size="14" @change="(checked) => onStoreCheckChange(item, checked)"></u-checkbox>
             </view>
-            <text class="store-name wes" @click.stop="navigateToStore(item)">{{ item.storeName }}</text>
+            <text class="store-name wes">{{ item.storeName }}</text>
+            <text class="store-arrow">›</text>
           </view>
           <view class="right-col" v-if="item.canReceiveCoupon" @click="navigateToCoupon(item)">
-            <div class="right-line"></div>
-            <span>领劵</span>
+            <span class="coupon-tag">领券</span>
           </view>
         </view>
         <view class="cart-item" v-for="(skuItem) in item.skuList" :key="skuItem.goodsSku.id"
@@ -49,27 +49,32 @@
           </div>
           <view class="goods-row" :class="{ invalid: isInvalid(skuItem) }">
             <view class="goods-config">
-              <view>
+              <view class="check-box-wrap">
                 <u-checkbox v-if="skuItem.invalid == 0 && !skuItem.errorMessage" usedAlone shape="circle"
                   :active-color="lightColor" class="c-left" v-model:checked="skuItem.checked"
                   @change="(checked) => onSkuCheckChange(skuItem, checked)"></u-checkbox>
-                <span class="invalid" v-else style="font-size: 24rpx">失效</span>
+                <span class="invalid-tag" v-else>失效</span>
               </view>
-              <u-image border-radius="10" :fade="true" @click="navigateToGoods(skuItem)" width="160rpx" height="160rpx"
-                mode="aspectFill" :src="getSkuThumbnail(skuItem.goodsSku.thumbnail)" />
+              <view class="sku-img-wrap" @click="navigateToGoods(skuItem)">
+                <u-image border-radius="12" :fade="true" width="168rpx" height="168rpx"
+                  mode="aspectFill" :src="getSkuThumbnail(skuItem.goodsSku.thumbnail)" />
+              </view>
             </view>
             <view class="goods-content">
               <!-- 商品名称 -->
               <p class="sp-name" @click="navigateToGoods(skuItem)">
                 {{ skuItem.goodsSku.goodsName }}
               </p>
-              <!-- 规格 -->
-              <p class="sp-type" style="width:300rpx">{{skuItem.goodsSku.simpleSpecs}}</p>
+              <!-- 规格微胶囊 -->
+              <view class="sp-type-wrap" v-if="skuItem.goodsSku.simpleSpecs">
+                <text class="sp-type">{{ skuItem.goodsSku.simpleSpecs }}</text>
+              </view>
               <view class="sp-number">
                 <view class="sp-price">
                   <div class="main-color">
-                    ￥<span>{{ goodsFormatPrice(getPromotion(skuItem).includes('SINGLE_REDUCTION') ? skuItem.purchasePrice : skuItem.goodsSku.price)[0] }}</span>
-                    <span>.{{ goodsFormatPrice(getPromotion(skuItem).includes('SINGLE_REDUCTION') ? skuItem.purchasePrice : skuItem.goodsSku.price)[1] }}</span>
+                    <span class="price-currency">¥</span>
+                    <span class="price-int">{{ goodsFormatPrice(getPromotion(skuItem).includes('SINGLE_REDUCTION') ? skuItem.purchasePrice : skuItem.goodsSku.price)[0] }}</span>
+                    <span class="price-dec">.{{ goodsFormatPrice(getPromotion(skuItem).includes('SINGLE_REDUCTION') ? skuItem.purchasePrice : skuItem.goodsSku.price)[1] }}</span>
                   </div>
                 </view>
                 <view class="sp-numbox">
@@ -147,11 +152,11 @@
       </u-popup>
 
       <view v-if="isEdit" @click="deleteGoods()">
-        <div class="settlement">删除</div>
+        <div class="settlement settlement-delete">删除</div>
       </view>
 
       <view v-else @click="submitOrder()">
-        <div class="settlement">去结算</div>
+        <div class="settlement">去结算{{ selectedCount > 0 ? ` (${selectedCount})` : '' }}</div>
       </view>
     </div>
     <u-toast />
@@ -569,16 +574,13 @@ function getCardData() {
 
 <style lang="scss">
 page {
-  background: #f2f2f2;
+  background: #f6f7fb;
 }
 </style>
 <style scoped lang="scss">
 // #ifdef MP-WEIXIN
 @import "./mp-carui.scss";
 // #endif
-.u-image {
-  box-shadow: 0 4rpx 12rpx 0 rgba(0, 0, 0, 0.05);
-}
 
 .cart-toolbar {
   display: flex;
@@ -611,14 +613,15 @@ page {
 
 .promotion-box {
   background: #fff;
-  padding-top: 16rpx;
+  padding: 16rpx 0 8rpx;
 }
+
 .promotion-notice {
   margin: 0 0 0 68rpx;
   padding-right: 20rpx;
   font-size: 24rpx;
   color: #333;
-  font-weight: bold;
+  font-weight: 500;
   display: flex;
   align-items: flex-start;
   background: #fff;
@@ -626,13 +629,14 @@ page {
   .tips {
     margin: 0 12rpx 0 0;
     background: $main-color;
-    border-radius: 100px;
+    border-radius: 6rpx;
     display: inline-block;
     flex-shrink: 0;
-    padding: 2rpx 14rpx;
+    padding: 2rpx 12rpx;
     color: #fff;
     font-size: 20rpx;
     line-height: 32rpx;
+    font-weight: 600;
   }
 
   .notice-desc {
@@ -644,55 +648,447 @@ page {
     -webkit-line-clamp: 2;
     text-overflow: ellipsis;
     word-break: break-all;
+    line-height: 34rpx;
   }
 }
+
 .default-color {
   color: #333;
 }
-.goods-row {
-  padding: 30rpx 0;
 
+.box2 {
+  border-radius: 24rpx;
+  padding: 24rpx 20rpx 16rpx;
+  margin: 0 20rpx 20rpx;
+  background: #ffffff;
+  box-shadow: 0 4rpx 20rpx rgba(0, 0, 0, 0.02);
+
+  .u-checkbox {
+    display: flex;
+    align-items: center;
+    text-align: center;
+  }
+}
+
+.invalid {
+  filter: grayscale(1);
+  opacity: 0.8;
+}
+
+.tab {
   display: flex;
   align-items: center;
+  justify-content: space-between;
+  padding-bottom: 20rpx;
+  border-bottom: 1rpx solid #f6f7f9;
+}
+
+.store-line {
+  display: flex;
+  align-items: center;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  cursor: pointer;
+}
+
+.store-line-check {
+  flex-shrink: 0;
+
+  ::v-deep .u-checkbox {
+    margin: 0;
+  }
 }
 
 .store-name {
-  flex: 1;
-  min-width: 0;
-  font-weight: bold;
-  font-size: 28rpx;
-  margin-left: 8rpx;
+  font-weight: 700;
+  font-size: 30rpx;
+  color: #1d2129;
+  margin-left: 12rpx;
 }
 
 .store-arrow {
   flex-shrink: 0;
-  margin-left: 10rpx;
+  margin-left: 8rpx;
+  font-size: 28rpx;
+  color: #c9cdd4;
+  line-height: 1;
 }
-.invalid {
-  filter: grayscale(1);
+
+.right-col {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  margin-left: 16rpx;
+
+  .coupon-tag {
+    font-size: 22rpx;
+    font-weight: 500;
+    color: $main-color;
+    background: rgba(255, 60, 42, 0.08);
+    border-radius: 20rpx;
+    padding: 4rpx 16rpx;
+    line-height: 1.3;
+    display: inline-flex;
+    align-items: center;
+  }
 }
 
 .cart-item {
   width: 100%;
-  border-radius: 0.4em;
   background: #fff;
+
+  &:not(:first-child) {
+    border-top: 1rpx solid #f6f7f9;
+  }
+}
+
+.goods-row {
+  padding: 24rpx 0;
+  display: flex;
+  align-items: center;
+}
+
+.goods-config {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+
+  .check-box-wrap {
+    margin-right: 12rpx;
+  }
+
+  .invalid-tag {
+    display: inline-block;
+    width: 60rpx;
+    height: 36rpx;
+    line-height: 36rpx;
+    text-align: center;
+    font-size: 20rpx;
+    color: #86909c;
+    background: #f2f3f5;
+    border-radius: 6rpx;
+  }
+
+  .sku-img-wrap {
+    width: 168rpx;
+    height: 168rpx;
+    border-radius: 12rpx;
+    overflow: hidden;
+    background: #f7f8fa;
+    border: 1rpx solid rgba(0, 0, 0, 0.04);
+  }
+}
+
+.goods-content {
+  flex: 1;
+  min-width: 0;
+  margin-left: 20rpx;
+  overflow: hidden;
+
+  > p,
+  .sp-name,
+  .sp-number {
+    padding-left: 0;
+  }
+
+  .sp-name {
+    font-size: 28rpx;
+    font-weight: 500;
+    color: #1d2129;
+    line-height: 1.4;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    word-break: break-all;
+  }
+
+  .sp-type-wrap {
+    margin: 8rpx 0 12rpx;
+  }
+
+  .sp-type {
+    display: inline-flex;
+    align-items: center;
+    background: #f4f5f7;
+    color: #86909c;
+    font-size: 22rpx;
+    padding: 4rpx 14rpx;
+    border-radius: 8rpx;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    line-height: 1.3;
+  }
+}
+
+.sp-number {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  box-sizing: border-box;
+
+  .sp-price {
+    flex-shrink: 0;
+
+    .main-color {
+      display: flex;
+      align-items: baseline;
+      color: $main-color;
+      line-height: 1;
+
+      .price-currency {
+        font-size: 22rpx;
+        font-weight: 600;
+      }
+      .price-int {
+        font-size: 34rpx;
+        font-weight: 700;
+        margin-left: 2rpx;
+      }
+      .price-dec {
+        font-size: 22rpx;
+        font-weight: 600;
+      }
+    }
+  }
+
+  .sp-numbox {
+    flex-shrink: 0;
+    margin-left: auto;
+  }
+}
+
+/* 步进器精致极简定制 */
+::v-deep .uni-numbox {
+  background: #f7f8fa;
+  border-radius: 8rpx;
+  border: 1rpx solid #e5e6eb;
+  overflow: hidden;
+  height: 48rpx;
+  align-items: center;
+
+  .uni-numbox-btns {
+    width: 44rpx !important;
+    height: 48rpx !important;
+    background: #f7f8fa !important;
+    padding: 0 !important;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    .uni-numbox--text {
+      font-size: 28rpx !important;
+      font-weight: 600;
+      color: #4e5969 !important;
+    }
+
+    .uni-numbox--disabled {
+      color: #c9cdd4 !important;
+    }
+  }
+
+  .uni-numbox__value {
+    width: 60rpx !important;
+    height: 48rpx !important;
+    font-size: 24rpx !important;
+    font-weight: 600;
+    color: #1d2129 !important;
+    background: #ffffff !important;
+    text-align: center;
+  }
+}
+
+.sku-error {
+  margin-top: 8rpx;
+  font-size: 22rpx;
+  color: #f53f3f;
+}
+
+.promotions-list {
+  margin-top: 8rpx;
+
+  > .promotions-item-seckill {
+    background: var(--theme-primary-10, rgba(255, 60, 42, 0.1));
+    font-size: 22rpx;
+    color: $main-color;
+    display: inline-flex;
+    align-items: center;
+    padding: 2rpx 12rpx;
+    border-radius: 6rpx;
+  }
+
+  > .promotions-item-single {
+    display: flex;
+    align-items: center;
+    margin-top: 6rpx;
+
+    .single-tag {
+      flex-shrink: 0;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: $main-color;
+      border: 1rpx solid $main-color;
+      border-radius: 6rpx;
+      font-size: 20rpx;
+      line-height: 28rpx;
+      padding: 0 10rpx;
+      margin-right: 10rpx;
+    }
+
+    .single-desc {
+      font-size: 22rpx;
+      color: #666;
+      flex: 1;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+  }
+}
+
+.wrapper {
+  height: 100%;
+}
+
+.content {
+  padding: 20rpx 0 130rpx 0;
+}
+
+.box6 {
+  justify-content: space-between;
+  position: fixed;
+  // #ifdef APP-PLUS || MP-WEIXIN
+  bottom: 0;
+  // #endif
+  // #ifdef H5
+  bottom: var(--window-bottom);
+  // #endif
+  left: 0;
+  border-top: 1rpx solid rgba(0, 0, 0, 0.05);
+  display: flex;
+  height: 110rpx;
+  align-items: center;
+  width: 100%;
+  background: rgba(255, 255, 255, 0.98);
+  box-shadow: 0 -4rpx 20rpx rgba(0, 0, 0, 0.03);
+  backdrop-filter: blur(10px);
+  color: #333;
+  z-index: 99;
+  padding: 0 20rpx;
+  box-sizing: border-box;
+
+  > .navL {
+    display: flex;
+    align-items: center;
+    flex: 1;
+    min-width: 0;
+    gap: 20rpx;
+
+    .checkout-all {
+      flex-shrink: 0;
+    }
+
+    ::v-deep .u-checkbox {
+      margin: 0;
+    }
+  }
+
+  .checkout-total {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  .checkout-total-main {
+    display: flex;
+    align-items: baseline;
+    line-height: 1.2;
+  }
+
+  .checkout-total-label {
+    font-size: 26rpx;
+    font-weight: 500;
+    color: #4e5969;
+    flex-shrink: 0;
+  }
+
+  .checkout-total-price {
+    margin-left: 6rpx;
+    font-weight: 700;
+    color: $main-color;
+    line-height: 1;
+    display: flex;
+    align-items: baseline;
+  }
+
+  .checkout-total-currency {
+    font-size: 24rpx;
+    font-weight: 600;
+  }
+
+  .checkout-total-int {
+    font-size: 38rpx;
+    font-weight: 700;
+    letter-spacing: -0.5rpx;
+  }
+
+  .checkout-total-dec {
+    font-size: 24rpx;
+    font-weight: 600;
+  }
+
+  .checkout-total-discount {
+    display: flex;
+    align-items: center;
+    margin-top: 4rpx;
+    font-size: 22rpx;
+    color: #86909c;
+    line-height: 1.2;
+  }
+
+  .discount-details {
+    margin-left: 8rpx;
+    color: #ff3c2a;
+    padding: 2rpx 8rpx;
+    border-radius: 6rpx;
+    background: rgba(255, 60, 42, 0.08);
+    font-size: 20rpx;
+  }
+}
+
+.settlement {
+  min-width: 190rpx;
+  height: 76rpx;
+  line-height: 76rpx;
+  padding: 0 32rpx;
+  background: linear-gradient(135deg, $light-color 0%, $aider-light-color 100%);
+  border-radius: 38rpx;
+  text-align: center;
+  font-size: 28rpx;
+  font-weight: 600;
+  color: #fff;
+  box-shadow: 0 6rpx 16rpx rgba(255, 60, 42, 0.25);
+  box-sizing: border-box;
+
+  &.settlement-delete {
+    background: #f2f3f5;
+    color: #f53f3f;
+    box-shadow: none;
+    border: 1rpx solid rgba(245, 63, 63, 0.2);
+  }
 }
 
 /* 空白页 */
-::v-deep .u-number-input {
-  background: #fff !important;
-  border: 1px solid #ededed;
-  margin: 0 !important;
-}
-
-::v-deep .u-icon-minus,
-::v-deep .u-icon-plus {
-  background: #ffffff !important;
-  border: 1px solid #ededed;
-  color: #333 !important;
-  width: 40rpx;
-}
-
 .empty {
   position: fixed;
   left: 0;
@@ -725,272 +1121,6 @@ page {
   }
 }
 
-.settlement {
-  width: 180rpx;
-  height: 70rpx;
-  line-height: 70rpx;
-  background: linear-gradient(91deg, $light-color 1%, $aider-light-color 99%);
-  border-radius: 900rpx;
-  text-align: center;
-  color: #fff;
-  margin-right: 10rpx;
-}
-
-.price {
-  display: flex;
-  align-items: center;
-
-  ::v-deep .number {
-    line-height: 1;
-    font-size: 30rpx;
-    > span {
-      font-weight: bold;
-    }
-  }
-}
-
-.box2 {
-  border-radius: 20rpx;
-  padding: 0 16rpx 0;
-  margin: 0 16rpx 20rpx;
-  .u-checkbox {
-    display: flex;
-    align-items: center;
-    text-align: center;
-  }
-  background: #fff;
-
-}
-
-.wrapper {
-  height: 100%;
-}
-
-::v-deep .u-col {
-  padding: 24rpx 0 !important;
-}
-
-.goods-content {
-  flex: 1;
-  min-width: 0;
-  margin-left: 20rpx;
-  overflow: hidden;
-
-  > p,
-  .sp-name,
-  .sp-type,
-  .sp-number {
-    padding-left: 0;
-  }
-}
-
-.content {
-  padding: 20rpx 0 20rpx 0;
-  margin-bottom: 80rpx;
-}
-
-.line {
-  float: left;
-  width: 1px;
-  height: 100%;
-  border-right: 1px solid $light-color;
-}
-
-.store-line-check {
-  flex-shrink: 0;
-
-  ::v-deep .u-checkbox {
-    margin: 0;
-  }
-}
-
-.store-line {
-  display: flex;
-  align-items: center;
-  flex: 1;
-  min-width: 0;
-  overflow: hidden;
-}
-
-.goods-config {
-  display: flex;
-  align-items: center;
-  flex-shrink: 0;
-
-  ::v-deep .invalid {
-    display: block;
-    width: 80rpx !important;
-  }
-}
-.tab {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 24rpx 0 8rpx;
-}
-
-.right-col {
-  flex-shrink: 0;
-  display: flex;
-  align-items: center;
-  text-align: center;
-  color: $light-color;
-  font-size: 26rpx;
-  margin-left: 16rpx;
-
-  > span {
-    margin-left: 20rpx;
-  }
-}
-
-.right-line {
-  width: 2rpx;
-  height: 40rpx;
-  border-left: 1px solid #eeeeee;
-  margin-right: 20rpx;
-}
-
-.box6 {
-  justify-content: space-between;
-  position: fixed;
-  // #ifdef APP-PLUS || MP-WEIXIN
-  bottom: 0;
-  // #endif
-  // #ifdef H5
-  bottom: var(--window-bottom);
-  // #endif
-  left: 0;
-  border-top: 1px solid #ededed;
-  display: flex;
-  height: 100rpx;
-  overflow: hidden;
-  align-items: center;
-  width: 100%;
-  background: rgba(255, 255, 255, 1);
-  color: #333;
-  z-index: 99;
-  > .navL {
-    padding: 0 32rpx;
-    display: flex;
-    align-items: center;
-    flex: 1;
-    min-width: 0;
-    gap: 24rpx;
-
-    .checkout-all {
-      flex-shrink: 0;
-    }
-
-    ::v-deep .u-checkbox {
-      margin: 0;
-    }
-  }
-
-  .checkout-total {
-    flex: 1;
-    min-width: 0;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-  }
-
-  .checkout-total-main {
-    display: flex;
-    align-items: baseline;
-    line-height: 1.2;
-  }
-
-  .checkout-total-label {
-    font-size: 28rpx;
-    color: #333;
-    flex-shrink: 0;
-  }
-
-  .checkout-total-price {
-    margin-left: 4rpx;
-    font-size: 30rpx;
-    font-weight: bold;
-    color: $main-color;
-    line-height: 1.2;
-  }
-
-  .checkout-total-int {
-    font-size: 38rpx;
-    font-weight: bold;
-  }
-
-  .checkout-total-dec {
-    font-size: 24rpx;
-    font-weight: bold;
-  }
-
-  .checkout-total-discount {
-    display: flex;
-    align-items: center;
-    margin-top: 4rpx;
-    font-size: 24rpx;
-    color: #c9c7c7;
-    line-height: 1.2;
-  }
-}
-
-.sp-type {
-  color: $u-light-color;
-  padding: 10rpx 0;
-  font-size: 24rpx;
-  overflow: hidden;
-
-  text-overflow: ellipsis;
-
-  white-space: nowrap;
-}
-
-
-.sp-number {
-  width: 100%;
-  font-weight: bold;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  box-sizing: border-box;
-
-  > .sp-price {
-    flex-shrink: 0;
-
-    ::v-deep span:nth-of-type(1) {
-      font-size: 38rpx;
-    }
-    ::v-deep span:nth-of-type(2) {
-      font-size: 24rpx;
-    }
-  }
-
-  > .sp-numbox {
-    flex-shrink: 0;
-    margin-left: auto;
-  }
-}
-
-.sku-error {
-  margin-top: 8rpx;
-  font-size: 24rpx;
-  color: #999;
-}
-.priceDetail-flowPrice {
-  font-weight: bold;
-  padding-left: 20rpx;
-  > span:nth-of-type(1) {
-    font-size: 38rpx;
-  }
-}
-
-.discount-details {
-  margin-left: 10px;
-  color: #666;
-  padding: 4rpx 10rpx;
-  border-radius: 100px;
-  background: rgba(201, 199, 199, 0.3);
-}
 .discount-item {
   display: flex;
   margin: 40rpx 0;
@@ -1014,47 +1144,5 @@ page {
 }
 .discount-list {
   width: 100%;
-}
-.promotions-list {
-  margin-left: 20rpx;
-  > .promotions-item-seckill {
-    background: var(--theme-primary-10, rgba(255, 60, 42, 0.1));
-    font-size: 24rpx;
-    color: $main-color;
-    display: inline;
-    padding: 0rpx 10rpx;
-    border-radius: 100px;
-  }
-
-  > .promotions-item-single {
-    display: flex;
-    align-items: center;
-    margin-top: 8rpx;
-
-    .single-tag {
-      flex-shrink: 0;
-      white-space: nowrap;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      color: $main-color;
-      border: 2rpx solid $main-color;
-      border-radius: 100px;
-      font-size: 20rpx;
-      line-height: 32rpx;
-      padding: 0 12rpx;
-      margin-right: 10rpx;
-    }
-
-    .single-desc {
-      font-size: 22rpx;
-      color: #666;
-      flex: 1;
-      min-width: 0;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-  }
 }
 </style>

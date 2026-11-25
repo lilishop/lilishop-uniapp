@@ -90,7 +90,11 @@
 		getMessage()
 	})
 
+	/** 按业务类型跳转，领奖页自行校验会员归属，不接收任意外部URL。 */
 	function linkMsgDetail(v: any) {
+		if (v.businessType === 'LOTTERY_CLAIM' && v.businessId) {
+			uni.navigateTo({ url: `/pages/promotion/lottery/claim?id=${encodeURIComponent(v.businessId)}` })
+		}
 		if (v.businessType === 'GOODS_ARRIVAL' && v.businessId && v.messageId) {
 			uni.navigateTo({ url: `/pages/product/goods?id=${encodeURIComponent(v.businessId)}&goodsId=${encodeURIComponent(v.messageId)}` })
 		}

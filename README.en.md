@@ -138,3 +138,14 @@ lilishop-uniapp
 ## 6. License
 
 Lilishop is licensed under the [Apache-2.0](./LICENSE) License. Copyright © 2020-2026 **Beijing Hongye Huicheng Technology Co., Ltd.**
+
+---
+
+## 7. Recent Updates
+
+Dates indicate feature updates, not production releases.
+
+| Date | Feature | Description |
+| :--- | :--- | :--- |
+| 2026-11-24 | Prize Draws | Join free or points-based draws from My Account, claim prizes, and track prize orders and deliveries. |
+| 2026-11-20 | Payment Success Page | View recommended products and promotions after payment and open the linked pages. |

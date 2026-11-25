@@ -12,8 +12,8 @@
     >
       <template #left>
         <view class="nav-search-box" :style="searchBarStyle" @click="search">
-          <u-icon name="search" size="16" color="#999999"></u-icon>
-          <text class="search-placeholder">搜索商品</text>
+          <u-icon name="search" size="16" color="#86909c"></u-icon>
+          <text class="search-placeholder">搜索商品、品牌或品类</text>
         </view>
       </template>
     </u-navbar>
@@ -30,18 +30,24 @@
         </view>
       </scroll-view>
       <scroll-view scroll-with-animation scroll-y class="right-aside" :upper-threshold="-100" :lower-threshold="-100">
-        <!-- 头部图片 -->
+        <!-- 头部营销大图 -->
         <view class="top-img" id="main-top" v-if="topImg && topImg.image">
-          <u-image width="100%" height="200rpx" border-radius="12rpx" @click="navigateToList(topImg.id, topImg.id)" :src="topImg.image" mode="aspectFill">
+          <u-image width="100%" height="200rpx" border-radius="16rpx" @click="navigateToList(topImg.id, topImg.id)" :src="topImg.image" mode="aspectFill">
           </u-image>
         </view>
         <view v-for="item in categoryList" :key="item.id" class="s-list" :id="'main-' + item.id">
           <!-- 分类标题 -->
           <view class="s-header" @click="navigateToList(item.id, item.id)">
-            <text class="s-item">{{ item.name }}</text>
-            <u-icon name="arrow-right" size="12" color="#bbbbbb"></u-icon>
+            <view class="s-title-wrap">
+              <span class="s-indicator"></span>
+              <text class="s-item">{{ item.name }}</text>
+            </view>
+            <view class="s-more">
+              <text class="s-more-text">查看全部</text>
+              <u-icon name="arrow-right" size="11" color="#86909c"></u-icon>
+            </view>
           </view>
-          <!-- 分类详情 -->
+          <!-- 分类详情网格 -->
           <view class="t-list">
             <template v-for="(children, cIndex) in item.children" :key="children.id">
               <view
@@ -50,7 +56,7 @@
                 class="t-item"
               >
                 <view class="t-img-box">
-                  <u-image width="128rpx" height="128rpx" border-radius="12rpx" :src="children.image" :lazy-load="true" mode="aspectFit">
+                  <u-image width="116rpx" height="116rpx" border-radius="10rpx" :src="children.image" :lazy-load="true" mode="aspectFit">
                     <template #loading><u-loading-icon></u-loading-icon></template>
                   </u-image>
                 </view>
@@ -221,7 +227,7 @@ uni-scroll-view .uni-scroll-view::-webkit-scrollbar {
 
   .nav-search-box {
     height: 64rpx;
-    background: #f4f5f7;
+    background: #f2f3f5;
     border-radius: 32rpx;
     display: flex;
     align-items: center;
@@ -229,11 +235,12 @@ uni-scroll-view .uni-scroll-view::-webkit-scrollbar {
     margin-left: 24rpx;
     box-sizing: border-box;
     cursor: pointer;
+    border: 1rpx solid rgba(0, 0, 0, 0.03);
   }
 
   .search-placeholder {
     font-size: 26rpx;
-    color: #999999;
+    color: #86909c;
     margin-left: 12rpx;
     line-height: 1;
   }
@@ -253,8 +260,8 @@ uni-scroll-view .uni-scroll-view::-webkit-scrollbar {
     flex-shrink: 0;
     width: 176rpx;
     height: 100%;
-    background-color: #f6f7f9;
-    border-right: 1rpx solid #ebebeb;
+    background-color: #f7f8fa;
+    border-right: 1rpx solid #f0f2f5;
     box-sizing: border-box;
   }
 
@@ -267,15 +274,16 @@ uni-scroll-view .uni-scroll-view::-webkit-scrollbar {
     padding: 16rpx 14rpx;
     box-sizing: border-box;
     font-size: 26rpx;
-    color: #666;
+    color: #4e5969;
+    font-weight: 500;
     text-align: center;
     line-height: 1.35;
     position: relative;
     transition: all 0.2s ease;
 
     &.active {
-      font-weight: 600;
-      color: $light-color;
+      font-weight: 700;
+      color: #1d2129;
       background: #ffffff;
 
       &::before {
@@ -285,9 +293,9 @@ uni-scroll-view .uni-scroll-view::-webkit-scrollbar {
         top: 50%;
         transform: translateY(-50%);
         width: 6rpx;
-        height: 36rpx;
+        height: 32rpx;
         border-radius: 0 4rpx 4rpx 0;
-        background: $light-color;
+        background: linear-gradient(180deg, $light-color 0%, $aider-light-color 100%);
       }
     }
   }
@@ -305,40 +313,68 @@ uni-scroll-view .uni-scroll-view::-webkit-scrollbar {
     height: 100%;
     min-height: 0;
     overflow: hidden;
-    padding: 20rpx 20rpx 40rpx;
+    padding: 16rpx 16rpx 40rpx;
     box-sizing: border-box;
-    background: #f8f9fa;
+    background: #f6f7fb;
   }
 
   .top-img {
     width: 100%;
     height: 200rpx;
-    border-radius: 14rpx;
+    border-radius: 16rpx;
     overflow: hidden;
     margin-bottom: 20rpx;
-    box-shadow: 0 4rpx 12rpx rgba(0, 0, 0, 0.04);
+    box-shadow: 0 4rpx 16rpx rgba(0, 0, 0, 0.04);
   }
 
   .s-list {
     background: #ffffff;
-    border-radius: 16rpx;
-    padding: 24rpx 20rpx 12rpx;
+    border-radius: 20rpx;
+    padding: 24rpx 16rpx 16rpx;
     margin-bottom: 20rpx;
-    box-shadow: 0 2rpx 10rpx rgba(0, 0, 0, 0.02);
+    box-shadow: 0 4rpx 16rpx rgba(0, 0, 0, 0.02);
   }
 
   .s-header {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding-bottom: 16rpx;
+    padding-bottom: 20rpx;
+    border-bottom: 1rpx solid #f6f7f9;
+    margin-bottom: 16rpx;
     cursor: pointer;
   }
 
+  .s-title-wrap {
+    display: flex;
+    align-items: center;
+  }
+
+  .s-indicator {
+    width: 6rpx;
+    height: 24rpx;
+    background: $light-color;
+    border-radius: 3rpx;
+    margin-right: 12rpx;
+    flex-shrink: 0;
+  }
+
   .s-item {
-    font-size: 26rpx;
-    font-weight: 600;
-    color: #222;
+    font-size: 28rpx;
+    font-weight: 700;
+    color: #1d2129;
+  }
+
+  .s-more {
+    display: flex;
+    align-items: center;
+    gap: 4rpx;
+  }
+
+  .s-more-text {
+    font-size: 22rpx;
+    color: #86909c;
+    line-height: 1;
   }
 
   .t-list {
@@ -353,16 +389,18 @@ uni-scroll-view .uni-scroll-view::-webkit-scrollbar {
     align-items: center;
     flex-direction: column;
     width: 33.333%;
-    padding: 10rpx 0 20rpx;
+    padding: 8rpx 4rpx 18rpx;
     box-sizing: border-box;
+    cursor: pointer;
   }
 
   .t-img-box {
-    width: 128rpx;
-    height: 128rpx;
-    border-radius: 12rpx;
+    width: 136rpx;
+    height: 136rpx;
+    border-radius: 16rpx;
     overflow: hidden;
-    background: #f9f9f9;
+    background: #f7f8fa;
+    border: 1rpx solid rgba(0, 0, 0, 0.03);
     margin-bottom: 12rpx;
     display: flex;
     align-items: center;
@@ -371,7 +409,8 @@ uni-scroll-view .uni-scroll-view::-webkit-scrollbar {
 
   .t-name {
     font-size: 24rpx;
-    color: #333;
+    font-weight: 500;
+    color: #272e3b;
     max-width: 140rpx;
     overflow: hidden;
     text-overflow: ellipsis;

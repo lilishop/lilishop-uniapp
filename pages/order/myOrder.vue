@@ -273,6 +273,8 @@ function renderOrderTag(orderPromotionType: string) {
 			return '积分订单'
 		case 'KANJIA':
 			return '砍价订单'
+		case 'LOTTERY':
+			return '抽奖奖品'
 		default:
 			return ''
 	}

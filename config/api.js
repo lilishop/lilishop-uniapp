@@ -4,7 +4,7 @@
  */
 // 开发环境
 const dev = {
-  buyer: "https://byer-api.pickmall.cn",
+  buyer: "https://buyer-api.pickmall.cn",
   store: "https://admin-api.pickmall.cn",
   im: "https://im-api.pickmall.cn",
   mqtt: "wss://lilishop-mqtt-pull.dllll.xyz/mqtt",

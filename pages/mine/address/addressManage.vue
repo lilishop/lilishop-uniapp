@@ -6,11 +6,11 @@
       <text class="empty-description">添加常用地址，下次购物更方便</text>
     </view>
     <view v-if="addressList.length" class="list-heading">
-      <text>我的收货地址</text>
+      <text>{{ routerVal.select === '1' ? '选择收货地址' : '我的收货地址' }}</text>
       <text class="address-count">共 {{ addressList.length }} 个</text>
     </view>
     <view class="address-list">
-      <view class="address-card address-item" v-for="item in addressList" :key="item.id">
+      <view class="address-card address-item" v-for="item in addressList" :key="item.id" @click="selectAddress(item)">
         <view class="recipient-line">
           <text class="recipient-name">{{ item.name }}</text>
           <text class="recipient-mobile">{{ item.mobile }}</text>
@@ -21,7 +21,7 @@
           <text v-if="item.isDefault" class="address-tag default-tag">默认地址</text>
           <text v-if="item.alias" class="address-tag">{{ item.alias }}</text>
         </view>
-        <view class="card-actions">
+        <view class="card-actions" @click.stop>
           <view class="default-action" @click="setDefault(item)">
             <view class="default-check" :class="{ 'is-checked': item.isDefault }">
               <u-icon v-if="item.isDefault" name="checkmark" size="11" color="#fff" />
@@ -49,7 +49,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed } from 'vue'
+import { ref, computed, getCurrentInstance } from 'vue'
 import { onLoad, onShow, onPullDownRefresh, onBackPress } from '@dcloudio/uni-app'
 import { useStore } from '@/store'
 import { tipsToLogin } from '@/utils/filters.js'
@@ -57,6 +57,7 @@ import * as API_Address from '@/api/address.js'
 import { getThemeStyle } from '@/utils/theme'
 
 const store = useStore()
+const pageInstance = getCurrentInstance()
 const themeStyle = computed(() => getThemeStyle(store.state.theme))
 const loading = ref(true)
 
@@ -65,6 +66,7 @@ const routerVal = ref<Record<string, string>>({})
 const params = { pageNumber: 1, pageSize: 1000 }
 
 onBackPress(() => {
+  if (routerVal.value.select === '1') return false
   uni.switchTab({ url: '/pages/tabbar/user/my' })
   return true
 })
@@ -124,6 +126,16 @@ function addAddress(id?: string) {
   uni.navigateTo({
     url: `/pages/mine/address/add${id ? '?id=' + id : ''}`,
   })
+}
+
+/** 领奖选择模式通过事件通道回传，普通管理页不触发选择，返回时保持原页面栈。 */
+function selectAddress(item: any) {
+  if (routerVal.value.select !== '1') return
+  const pages = getCurrentPages()
+  const channel = (pageInstance?.proxy as any)?.getOpenerEventChannel?.() || (pages[pages.length - 1] as any)?.getOpenerEventChannel?.()
+  if (!channel) { uni.showToast({ title: '请返回领奖页重新选择地址', icon: 'none' }); return }
+  channel.emit('selectAddress', { ...item, consigneeAddressPath: item.consigneeAddressPath.join(',') })
+  uni.navigateBack()
 }
 
 function setDefault(item: any) {

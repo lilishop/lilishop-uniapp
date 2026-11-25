@@ -4,42 +4,47 @@
 		<view class="goods-list" :class="{ 'goods-list--embedded': !tabBarGap }" v-if="type == 'twoColumns'">
 			<view v-for="(item, index) in res" :key="index" class="goods-item">
 				<view class="image-wrapper" @click="navigateToDetailPage(item)">
-					<u-image :src="item.thumbnail" width="100%" height='330rpx' mode="aspectFit">
+					<u-image :src="item.thumbnail" width="100%" height="330rpx" mode="aspectFit">
 						<template #loading><u-loading-icon></u-loading-icon></template>
 					</u-image>
 				</view>
 				<view class="goods-detail">
-					<div class="title clamp" v-html="lightSearchStr(keyword,item.goodsName)"
-						@click="navigateToDetailPage(item)">
-
+					<div class="title clamp" @click="navigateToDetailPage(item)">
+						<text class="self-tag" v-if="item.selfOperated">自营</text>
+						<span v-html="lightSearchStr(keyword, item.goodsName)"></span>
+					</div>
+					<div class="selling-point" v-if="extra('subTitle') && item.sellingPoint">{{ item.sellingPoint }}</div>
+					<div class="promotion" v-if="getPromotion(item) && getPromotion(item).length" @click="navigateToDetailPage(item)">
+						<div v-for="(promotionItem, promotionIndex) in getPromotion(item)" :key="promotionIndex">
+							<span class="promotion-tag" v-if="promotionItem.indexOf('COUPON') != -1">券</span>
+							<span class="promotion-tag" v-if="promotionItem.indexOf('FULL_DISCOUNT') != -1">满优惠</span>
+							<span class="promotion-tag" v-if="promotionItem.indexOf('SINGLE_REDUCTION') != -1">单品立减</span>
+							<span class="promotion-tag" v-if="promotionItem.indexOf('SECKILL') != -1">秒杀</span>
+						</div>
 					</div>
 					<view class="price-box" @click="navigateToDetailPage(item)">
-						<div class="price" v-if="item.price!=undefined">
-							¥<span class="price-int">{{ goodsFormatPrice(goodsDisplayPrice(item))[0] }} </span>.{{
-	            goodsFormatPrice(goodsDisplayPrice(item))[1]
-	          }}
+						<div class="price-left">
+							<div class="price" v-if="item.price != undefined">
+								<span class="price-symbol">¥</span>
+								<span class="price-int">{{ goodsFormatPrice(goodsDisplayPrice(item))[0] }}</span>
+								<span class="price-dec">.{{ goodsFormatPrice(goodsDisplayPrice(item))[1] }}</span>
+							</div>
+							<div class="market-price" v-if="hasMarketPrice(item)">¥{{ item.marketPrice }}</div>
+						</div>
+						<div class="cart-btn" @click.stop="handleCartClick(item)">
+							<u-icon name="plus" size="13" color="#1a1d20"></u-icon>
 						</div>
 					</view>
 					<PaidMemberPrice :quote="paidQuotes[item.id]" />
-					<div class="promotion" @click="navigateToDetailPage(item)">
-						<div v-for="(promotionItem,promotionIndex) in  getPromotion(item)" :key="promotionIndex">
-							<span class="promotion-tag" v-if="promotionItem.indexOf('COUPON') != -1">劵</span>
-							<span class="promotion-tag" v-if="promotionItem.indexOf('FULL_DISCOUNT') != -1">满优惠</span>
-							<span class="promotion-tag" v-if="promotionItem.indexOf('SINGLE_REDUCTION') != -1">单品立减</span>
-                            <span class="promotion-tag" v-if="promotionItem.indexOf('SECKILL') != -1">秒杀</span>
-						</div>
-					</div>
 					<div class="count-config" @click="navigateToDetailPage(item)">
 						<span>已售 {{ item.buyCount || "0" }}</span>
-						<span>{{ item.commentNum || "0" }}条评论</span>
+						<span v-if="item.commentNum">{{ item.commentNum }}条评论</span>
 					</div>
-					<div class="store-seller-name" v-if="storeName" @click="navigateToStoreDetailPage(item)">
+					<div class="store-seller-name" v-if="storeName && item.storeName" @click="navigateToStoreDetailPage(item)">
 						<view class="store-name-row">
-							<text class="self-tag" v-if="item.selfOperated">自营</text>
-							<text class="store-name-text">{{ item.storeName || "暂无" }}</text>
-							<text class="to-store">进店</text>
+							<text class="store-name-text">{{ item.storeName }}</text>
 						</view>
-						<u-icon name="arrow-right" size="12" color="#c5c5c5"></u-icon>
+						<u-icon name="arrow-right" size="11" color="#b0b5be"></u-icon>
 					</div>
 				</view>
 			</view>
@@ -158,6 +163,13 @@ const specSummary = (item: any) =>
 		? item.attrList.slice(0, 2).map((a: any) => `${a.name}: ${a.value}`).join(' · ')
 		: ''
 
+function handleCartClick(item: any) {
+	emit('addCart', item)
+	if (!props.showFields || props.showFields.cart === undefined) {
+		navigateToDetailPage(item)
+	}
+}
+
 watch(() => props.keyword, (val) => {
 	if (val) {
 		lightSearchStr(val as string, '')
@@ -174,7 +186,7 @@ watch(() => props.keyword, (val) => {
 			display: flex;
 			flex-wrap: wrap;
 			justify-content: space-between;
-			margin: 10rpx 20rpx 284rpx;
+			margin: 12rpx 20rpx 284rpx;
 			width: calc(100% - 40rpx);
 			box-sizing: border-box;
 
@@ -185,78 +197,176 @@ watch(() => props.keyword, (val) => {
 			>.goods-item {
 				background-color: #ffffff;
 				display: flex;
-				border-radius: 16rpx;
+				border-radius: 20rpx;
 				flex-direction: column;
 				width: calc(50% - 10rpx);
 				margin-bottom: 20rpx;
-				padding-bottom: 20rpx;
-
+				padding-bottom: 16rpx;
+				box-shadow: 0 4rpx 16rpx rgba(0, 0, 0, 0.04);
+				overflow: hidden;
+				box-sizing: border-box;
+				transition: transform 0.15s ease;
 
 				.image-wrapper {
 					width: 100%;
 					height: 330rpx;
-					border-radius: 16rpx 16rpx 0 0;
+					border-radius: 20rpx 20rpx 0 0;
 					overflow: hidden;
 					padding: 0;
+					background-color: #fafafc;
 				}
 			}
 
-			.count-config,
-			.store-seller-name {
-				font-size: $font-sm;
-			}
-
-			.store-seller-name {
-				color: #666;
+			.goods-detail {
+				margin: 12rpx 16rpx 0;
 				display: flex;
-				align-items: center;
-				justify-content: space-between;
-				margin-top: 4rpx;
-				font-size: 24rpx;
-			}
-
-			.store-name-row {
+				flex-direction: column;
 				flex: 1;
-				min-width: 0;
-				display: flex;
-				align-items: center;
-				overflow: hidden;
-			}
 
-			.store-name-text {
-				flex: 1;
-				min-width: 0;
-				overflow: hidden;
-				text-overflow: ellipsis;
-				white-space: nowrap;
-				font-size: 24rpx;
-				color: #999;
-			}
+				>.title {
+					font-size: 27rpx;
+					color: #1a1d20;
+					line-height: 1.4;
+					min-height: 76rpx;
+					max-height: 76rpx;
+					padding: 0;
+					display: -webkit-box;
+					-webkit-box-orient: vertical;
+					-webkit-line-clamp: 2;
+					overflow: hidden;
+					text-overflow: ellipsis;
+					font-weight: 500;
+				}
 
-			.to-store {
-				flex-shrink: 0;
-				font-size: 24rpx;
-				color: #333;
-				margin-left: 8rpx;
-			}
+				.self-tag {
+					display: inline-block;
+					margin-right: 8rpx;
+					padding: 1rpx 10rpx;
+					border-radius: 6rpx;
+					background: #1a1d20;
+					color: #ffffff;
+					font-size: 20rpx;
+					font-weight: 600;
+					line-height: 1.4;
+					vertical-align: middle;
+				}
 
-			.self-tag {
-				flex-shrink: 0;
-				margin-right: 8rpx;
-				padding: 2rpx 10rpx;
-				border-radius: 8rpx;
-				background: $main-color;
-				color: #fff;
-				font-size: 20rpx;
-				line-height: 1.4;
-			}
+				.promotion {
+					margin-top: 6rpx;
+					display: flex;
+					flex-wrap: wrap;
+					gap: 6rpx;
 
-			.count-config {
-				padding: 5rpx 0;
-				color: #666;
-				display: flex;
-				font-size: 24rpx;
-				justify-content: space-between;
+					.promotion-tag {
+						font-size: 20rpx;
+						color: $main-color;
+						background: rgba(255, 60, 42, 0.08);
+						padding: 2rpx 10rpx;
+						border-radius: 6rpx;
+						font-weight: 500;
+						line-height: 1.3;
+					}
+				}
+
+				.price-box {
+					margin-top: 12rpx;
+					display: flex;
+					align-items: flex-end;
+					justify-content: space-between;
+
+					.price-left {
+						display: flex;
+						align-items: baseline;
+						flex-wrap: wrap;
+						gap: 6rpx;
+					}
+
+					.price {
+						font-size: 22rpx;
+						line-height: 1;
+						color: $main-color;
+						font-weight: 700;
+						display: flex;
+						align-items: baseline;
+
+						.price-symbol {
+							font-size: 22rpx;
+							font-weight: 700;
+						}
+
+						.price-int {
+							font-size: 36rpx;
+							font-weight: 800;
+							letter-spacing: -0.5rpx;
+							margin: 0 1rpx;
+						}
+
+						.price-dec {
+							font-size: 22rpx;
+							font-weight: 700;
+						}
+					}
+
+					.market-price {
+						font-size: 20rpx;
+						color: #a0a6b1;
+						text-decoration: line-through;
+					}
+
+					.cart-btn {
+						width: 48rpx;
+						height: 48rpx;
+						border-radius: 50%;
+						background: #f4f5f7;
+						display: flex;
+						align-items: center;
+						justify-content: center;
+						flex-shrink: 0;
+						box-shadow: none;
+						border: none;
+						transition: background 0.15s;
+
+						&:active {
+							background: #e5e8ec;
+						}
+					}
+				}
+
+				.count-config {
+					margin-top: 8rpx;
+					color: #8c939d;
+					display: flex;
+					font-size: 22rpx;
+					justify-content: space-between;
+					align-items: center;
+				}
+
+				.store-seller-name {
+					color: #8c939d;
+					display: flex;
+					align-items: center;
+					justify-content: space-between;
+					margin-top: 6rpx;
+					font-size: 22rpx;
+
+					.store-name-row {
+						flex: 1;
+						min-width: 0;
+						display: flex;
+						align-items: center;
+						overflow: hidden;
+					}
+
+					.store-name-text {
+						flex: 1;
+						min-width: 0;
+						overflow: hidden;
+						text-overflow: ellipsis;
+						white-space: nowrap;
+						font-size: 22rpx;
+						color: #999;
+					}
+				}
 			}
 		}
 

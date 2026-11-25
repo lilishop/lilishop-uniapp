@@ -1,6 +1,6 @@
 <template>
 	<view :style="themeStyle" class="container">
-		<u-navbar :auto-back="false" :fixed="true" :placeholder="true" @leftClick="back" title="小程序登录"></u-navbar>
+		<u-navbar :auto-back="false" :fixed="true" :placeholder="true" @leftClick="back" title="快捷登录"></u-navbar>
 		<u-modal v-model:show="phoneAuthPopup" :mask-close-able="true" :title="projectName+'商城'"
 			:show-confirm-button="false">
 			<div class="tips">
@@ -11,19 +11,38 @@
 			</button>
 		</u-modal>
 		<view class="wx-auth-container">
-			<div class="box">
-				<view class="logo-info">
-					<text class="title">欢迎进入{{ projectName }}</text>
+			<view class="aura-bg"></view>
+			<view class="box">
+				<!-- 品牌形象展示区 -->
+				<view class="brand-section">
+					<view class="brand-logo-wrap">
+						<image v-if="projectLogo" class="logo-img" :src="projectLogo" mode="aspectFit"></image>
+						<u-icon v-else name="shopping-cart-fill" size="36" color="#ff3c2a"></u-icon>
+					</view>
+					<text class="brand-name">{{ projectName }} 商城</text>
+					<text class="brand-slogan">品质生活 · 严选好物 · 触手可及</text>
 				</view>
-				<view class="small-tips">
-					<view>为您提供优质服务,{{ projectName }}需要获取以下信息</view>
-					<view>您的公开信息（昵称、头像）</view>
-				</view>
+
+				<!-- 操作按钮区 -->
 				<view class="btns">
-					<button type="primary" :disabled="logingFlag" bindtap="getUserProfile" @click="getUserProfile()"
-						class="btn-auth">登录</button>
-					<div @click="goMobileLogin" class="btn-callback">手机号登录</div>
+					<button :disabled="logingFlag" bindtap="getUserProfile" @click="getUserProfile()"
+						class="btn-auth btn-wx-auth">
+						<u-icon name="weixin-fill" size="20" color="#ffffff"></u-icon>
+						<text class="btn-text">微信快捷授权登录</text>
+					</button>
+					<view @click="goMobileLogin" class="btn-callback">
+						<text>手机号验证码登录</text>
+					</view>
 				</view>
+
+				<!-- 平台品质保障承诺 -->
+				<view class="trust-badges">
+					<view class="trust-item"><text class="trust-icon">🛡️</text><text>官方正品</text></view>
+					<view class="trust-item"><text class="trust-icon">⚡</text><text>急速发货</text></view>
+					<view class="trust-item"><text class="trust-icon">🔄</text><text>售后无忧</text></view>
+				</view>
+
+				<!-- 底部协议授权 -->
 				<view class="privacy">
 					<view class="privacy-row">
 						<u-checkbox
@@ -32,16 +51,17 @@
 							shape="circle"
 							v-model:checked="checked"
 							:active-color="lightColor"
-							:icon-size="18"
+							:icon-size="14"
 						></u-checkbox>
 						<view class="privacy-text">
-							阅读并同意
-							<navigator class="privacy-link" url="/pages/mine/help/tips?type=PRIVACY_POLICY">《隐私协议》</navigator>
+							我已阅读并同意
 							<navigator class="privacy-link" url="/pages/mine/help/tips?type=USER_AGREEMENT">《用户协议》</navigator>
+							和
+							<navigator class="privacy-link" url="/pages/mine/help/tips?type=PRIVACY_POLICY">《隐私政策》</navigator>
 						</view>
 					</view>
 				</view>
-			</div>
+			</view>
 		</view>
 	</view>
 </template>
@@ -64,6 +84,7 @@ const checked = ref(false)
 const configs = config
 const phoneAuthPopup = ref(false)
 const projectName = ref(config.name)
+const projectLogo = ref(config.logo)
 const code = ref('')
 const nickName = ref('')
 const logingFlag = ref(false)
@@ -171,179 +192,200 @@ function getPhoneNumber(e: any) {
 }
 </script>
 <style lang="scss" scoped>
-	/*微信授权*/
-	page {
-		background-color: #ffffff;
-	}
+page {
+	background-color: #ffffff;
+}
 
-	.wx-auth-container {
-		width: 100%;
-		padding-top: 120rpx;
-	}
+.container {
+	min-height: 100vh;
+	background-color: #ffffff;
+	position: relative;
+	overflow: hidden;
+}
 
-	.logo-info {
+.wx-auth-container {
+	width: 100%;
+	position: relative;
+}
+
+.aura-bg {
+	position: absolute;
+	top: -40rpx;
+	left: 50%;
+	transform: translateX(-50%);
+	width: 600rpx;
+	height: 600rpx;
+	background: radial-gradient(circle, rgba(255, 60, 42, 0.08) 0%, rgba(255, 120, 117, 0.02) 60%, transparent 80%);
+	pointer-events: none;
+	z-index: 1;
+}
+
+.box {
+	margin: 0 40rpx;
+	position: relative;
+	z-index: 2;
+}
+
+/* 品牌形象展示区 */
+.brand-section {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	padding-top: 80rpx;
+	margin-bottom: 70rpx;
+
+	.brand-logo-wrap {
+		width: 152rpx;
+		height: 152rpx;
+		border-radius: 36rpx;
+		background: #ffffff;
+		box-shadow: 0 16rpx 36rpx rgba(255, 60, 42, 0.12), 0 2rpx 8rpx rgba(0, 0, 0, 0.04);
+		border: 1rpx solid rgba(255, 60, 42, 0.08);
 		display: flex;
-		flex-direction: column;
-		align-items: flex-start;
-		padding: 0 20rpx;
-		font-weight: bold;
+		align-items: center;
+		justify-content: center;
+		margin-bottom: 28rpx;
+
+		.logo-img {
+			width: 96rpx;
+			height: 96rpx;
+		}
 	}
 
-	image {
-		width: 100px;
-		height: 100px;
-		text-align: center;
-		-webkit-transform: scale(2.5);
-		transform: scale(2.5);
+	.brand-name {
+		font-size: 40rpx;
+		font-weight: 800;
+		color: #1d2129;
+		letter-spacing: -0.5rpx;
+		margin-bottom: 12rpx;
 	}
 
-	.logo-info-img {
-		width: 80rpx;
-		height: 80rpx;
-		border-radius: 50%;
+	.brand-slogan {
+		font-size: 24rpx;
+		color: #86909c;
+		letter-spacing: 1rpx;
+	}
+}
+
+/* 操作按钮区 */
+.btns {
+	display: flex;
+	flex-direction: column;
+	width: 100%;
+	gap: 24rpx;
+}
+
+.btn-wx-auth {
+	width: 100%;
+	height: 96rpx;
+	line-height: 96rpx;
+	border-radius: 48rpx;
+	background: #07c160;
+	color: #ffffff;
+	font-size: 30rpx;
+	font-weight: 600;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 12rpx;
+	box-shadow: 0 10rpx 28rpx rgba(7, 193, 96, 0.28);
+	border: none;
+	margin: 0;
+
+	&::after {
 		border: none;
 	}
 
-	text.title,
-	text.shop {
-		display: inline-block;
-		font-size: 60rpx;
-		color: #333;
+	.btn-text {
+		margin-left: 8rpx;
 	}
-
-	text.shop {
-		display: inline-block;
-		font-size: 55rpx;
-		color: #333;
-	}
-
-	.box {
-		margin: 0 32rpx;
-	}
-
-	/* 文字提示*/
-	.small-tips {
-		width: 94%;
-		padding: 20rpx;
-		font-size: 24rpx;
-		margin: 0 0 20rpx;
-		color: #999;
-	}
-
-	.auth-button {
-		padding: 10px 20px;
-		width: calc(100% - 20 * 4rpx);
-	}
-
-	.tips {
-		width: 80%;
-		text-align: left;
-		margin: 6% 10%;
-		margin-top: 48rpx;
-		line-height: 1.75;
-	}
-
-	.register {
-		color: $weChat-color !important;
-		border: none !important;
-		background: #fff !important;
-	}
-
-.btn-auth {
-  width: 92%;
-  margin: 0 auto 40rpx;
-  border-radius: 100px;
-  // animation: mymove 5s infinite;
-  // -webkit-animation: mymove 5s infinite; /*Safari and Chrome*/
-  // animation-direction: alternate; /*轮流反向播放动画。*/
-  // animation-timing-function: ease-in-out; /*动画的速度曲线*/
-  // /* Safari 和 Chrome */
-  // -webkit-animation: mymove 5s infinite;
-  // -webkit-animation-direction: alternate; /*轮流反向播放动画。*/
-  // -webkit-animation-timing-function: ease-in-out; /*动画的速度曲线*/
 }
+
 .btn-callback {
-  text-align: center;
-  font-size: 30rpx;
-  background: #ededed;
-  height: 90rpx;
-  line-height: 90rpx;
-  border-radius: 100px;
-  width: 92%;
-  margin: 0 auto;
+	width: 100%;
+	height: 96rpx;
+	line-height: 96rpx;
+	border-radius: 48rpx;
+	background: #f7f8fa;
+	color: #1d2129;
+	font-size: 28rpx;
+	font-weight: 600;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	border: 1rpx solid #e5e6eb;
+	margin: 0;
+	text-align: center;
+	box-sizing: border-box;
 }
 
-	.btn-callback {
-		text-align: center;
-		font-size: 30rpx;
-		background: #ededed;
-		height: 90rpx;
-		line-height: 90rpx;
-		border-radius: 100px;
-		width: 92%;
-		margin: 0 auto;
-	}
+/* 平台服务承诺背书 */
+.trust-badges {
+	margin-top: 80rpx;
+	display: flex;
+	justify-content: center;
+	gap: 36rpx;
+	padding: 0 20rpx;
 
-	.btns {
-		margin-top: 100rpx;
+	.trust-item {
 		display: flex;
-		flex-direction: column;
-		width: 100%;
-		justify-content: center;
-	}
+		align-items: center;
+		gap: 8rpx;
+		font-size: 22rpx;
+		color: #86909c;
+		font-weight: 500;
 
-	@keyframes mymove {
-		0% {
-			transform: scale(1);
-			/*开始为原始大小*/
-		}
-
-		25% {
-			transform: scale(1.1);
-			/*放大1.1倍*/
-		}
-
-		50% {
-			transform: scale(1);
-		}
-
-		75% {
-			transform: scale(1.1);
+		.trust-icon {
+			font-size: 24rpx;
 		}
 	}
+}
 
+/* 底部协议 */
 .privacy {
-  margin-top: 32rpx;
-  width: 100%;
-  display: flex;
-  justify-content: center;
+	margin-top: 60rpx;
+	width: 100%;
+	display: flex;
+	justify-content: center;
+
+	.privacy-row {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		gap: 8rpx;
+	}
+
+	.privacy-check {
+		flex-shrink: 0;
+
+		::v-deep .u-checkbox {
+			margin: 0;
+		}
+	}
+
+	.privacy-text {
+		font-size: 22rpx;
+		color: #86909c;
+		line-height: 1.4;
+	}
+
+	.privacy-link {
+		display: inline;
+		color: $light-color;
+	}
 }
 
-.privacy-row {
-  display: flex;
-  align-items: flex-start;
-  width: 92%;
+.tips {
+	width: 80%;
+	text-align: left;
+	margin: 6% 10%;
+	margin-top: 48rpx;
+	line-height: 1.75;
 }
 
-.privacy-check {
-  flex-shrink: 0;
-  margin-top: 4rpx;
-
-  ::v-deep .u-checkbox {
-    margin: 0;
-  }
-}
-
-.privacy-text {
-  flex: 1;
-  margin-left: 12rpx;
-  font-size: 24rpx;
-  line-height: 36rpx;
-  color: #666;
-}
-
-.privacy-link {
-  display: inline;
-  color: $light-color;
+.register {
+	color: $weChat-color !important;
+	border: none !important;
+	background: #fff !important;
 }
 </style>
