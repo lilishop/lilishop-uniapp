@@ -20,7 +20,8 @@
 						<u-icon v-else name="shopping-cart-fill" size="36" color="#ff3c2a"></u-icon>
 					</view>
 					<text class="brand-name">{{ projectName }} 商城</text>
-					<text class="brand-slogan">品质生活 · 严选好物 · 触手可及</text>
+					<!-- 保留原宣传语的行高，维持登录按钮位置。 -->
+					<text class="brand-slogan-spacer" aria-hidden="true">&#160;</text>
 				</view>
 
 				<!-- 操作按钮区 -->
@@ -35,12 +36,8 @@
 					</view>
 				</view>
 
-				<!-- 平台品质保障承诺 -->
-				<view class="trust-badges">
-					<view class="trust-item"><text class="trust-icon">🛡️</text><text>官方正品</text></view>
-					<view class="trust-item"><text class="trust-icon">⚡</text><text>急速发货</text></view>
-					<view class="trust-item"><text class="trust-icon">🔄</text><text>售后无忧</text></view>
-				</view>
+				<!-- 保留原服务承诺行及其上方留白，维持协议区域位置。 -->
+				<view class="trust-spacer" aria-hidden="true"><text>&#160;</text></view>
 
 				<!-- 底部协议授权 -->
 				<view class="privacy">
@@ -260,10 +257,8 @@ page {
 		margin-bottom: 12rpx;
 	}
 
-	.brand-slogan {
+	.brand-slogan-spacer {
 		font-size: 24rpx;
-		color: #86909c;
-		letter-spacing: 1rpx;
 	}
 }
 
@@ -319,26 +314,12 @@ page {
 	box-sizing: border-box;
 }
 
-/* 平台服务承诺背书 */
-.trust-badges {
+/* 用空白行保留原服务承诺图标的字号和上间距，不再展示文案。 */
+.trust-spacer {
 	margin-top: 80rpx;
 	display: flex;
 	justify-content: center;
-	gap: 36rpx;
-	padding: 0 20rpx;
-
-	.trust-item {
-		display: flex;
-		align-items: center;
-		gap: 8rpx;
-		font-size: 22rpx;
-		color: #86909c;
-		font-weight: 500;
-
-		.trust-icon {
-			font-size: 24rpx;
-		}
-	}
+	font-size: 24rpx;
 }
 
 /* 底部协议 */
