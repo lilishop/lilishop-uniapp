@@ -13,43 +13,34 @@
 		<u-empty text="暂无历史记录" style="margin-top:200rpx;" mode="history" v-if="isEmpty"></u-empty>
 		<view v-else class="tracks-list" :class="{ 'is-editing': isEdit }">
 			<view class="tracks-card">
-				<u-swipe-action
+				<view
 					v-for="(item, index) in trackList"
 					:key="item.id || index"
-					class="myTracks-swipe"
+					class="myTracks-item"
+					:class="{ 'is-last': index === trackList.length - 1 }"
 				>
-					<u-swipe-action-item
-						:show="item.show"
-						:name="index"
-						@click="deleteTracks"
-						@open="openSwipe"
-						:options="swipeOptions"
-					>
-						<view class="myTracks-item" :class="{ 'is-last': index === trackList.length - 1 }">
-							<u-checkbox-group v-if="isEdit" class="store-line-check">
-								<u-checkbox
-									usedAlone
-									shape="circle"
-									:active-color="lightColor"
-									v-model:checked="item.checked"
-									@change="onTrackCheckChange(item)"
-								></u-checkbox>
-							</u-checkbox-group>
-							<view class="myTracks-item-img" @click.stop="navigateToDetail(item)">
-								<image v-if="item.thumbnail" class="track-thumb-img" mode="aspectFit" :src="item.thumbnail"></image>
-							</view>
-							<view class="myTracks-item-content" @click.stop="navigateToDetail(item)">
-								<view class="myTracks-item-title">{{ item.goodsName }}</view>
-								<view
-									v-if="getStoreName(item)"
-									class="myTracks-item-store"
-									@click.stop="navigateToStore(item)"
-								>{{ getStoreName(item) }}</view>
-								<view class="myTracks-item-price">￥{{ unitPrice(item.price) }}</view>
-							</view>
-						</view>
-					</u-swipe-action-item>
-				</u-swipe-action>
+					<u-checkbox-group v-if="isEdit" class="store-line-check">
+						<u-checkbox
+							usedAlone
+							shape="circle"
+							:active-color="lightColor"
+							v-model:checked="item.checked"
+							@change="onTrackCheckChange(item)"
+						></u-checkbox>
+					</u-checkbox-group>
+					<view class="myTracks-item-img" @click.stop="navigateToDetail(item)">
+						<image v-if="item.thumbnail" class="track-thumb-img" mode="aspectFit" :src="item.thumbnail"></image>
+					</view>
+					<view class="myTracks-item-content" @click.stop="navigateToDetail(item)">
+						<view class="myTracks-item-title">{{ item.goodsName }}</view>
+						<view
+							v-if="getStoreName(item)"
+							class="myTracks-item-store"
+							@click.stop="navigateToStore(item)"
+						>{{ getStoreName(item) }}</view>
+						<view class="myTracks-item-price">￥{{ unitPrice(item.price) }}</view>
+					</view>
+				</view>
 			</view>
 		</view>
 		<view v-if="isEdit && trackList.length" class="tracks-actions">
@@ -81,7 +72,6 @@ const params = ref({
 	order: 'desc',
 	sort: 'updateTime',
 })
-const swipeOptions = [{ text: '删除', style: { backgroundColor: '#dd524d' } }]
 const trackList = ref<any[]>([])
 const storeNameMap = ref<Record<string, string>>({})
 // 全选只针对当前已加载足迹；后续分页新增的记录保持未选，防止误删未查看的商品。
@@ -91,10 +81,10 @@ const allChecked = computed({
 	set: (checked: boolean) => trackList.value.forEach(item => { item.checked = checked }),
 })
 
-/** 切换管理模式时清理勾选与侧滑状态，避免返回浏览后遗留删除选择。 */
+/** 切换管理模式时清理勾选，避免返回浏览后遗留删除选择。 */
 function toggleEdit() {
 	isEdit.value = !isEdit.value
-	trackList.value.forEach(item => { item.checked = false; item.show = false })
+	trackList.value.forEach(item => { item.checked = false })
 }
 
 onReachBottom(() => {
@@ -153,18 +143,11 @@ function deleteSelectedTracks() {
 		uni.showToast({ title: '请选择删除数据', icon: 'none' })
 		return
 	}
-	deleteTracks(0, ids)
+	deleteTracks(ids)
 }
 
 function navigateToStore(val: any) {
 	uni.navigateTo({ url: `/pages/product/shopPage?id=${val.storeId}` })
-}
-
-function openSwipe(index: number) {
-	trackList.value[index].show = true
-	trackList.value.forEach((val, idx) => {
-		if (index !== idx) val.show = false
-	})
 }
 
 function navigateToDetail(item: any) {
@@ -181,7 +164,6 @@ function fetchTrackList() {
 		if (res.statusCode === 200) {
 			const records = res.data.result.records || []
 			records.forEach((item: any) => {
-				item.show = false
 				item.checked = false
 			})
 
@@ -198,17 +180,15 @@ function fetchTrackList() {
 	})
 }
 
-/** 侧滑单删和批量删除共用确认步骤；取消时不请求接口，也不丢失勾选记录。 */
-function deleteTracks(e: any, ids?: any) {
-	const index = typeof e === 'object' ? (e.name != null ? e.name : e.index) : e
-	const goodsId = ids || trackList.value[index]?.goodsId
-	if (!goodsId) return
+/** 管理模式删除勾选的足迹；取消确认时不请求接口，也不丢失勾选记录。 */
+function deleteTracks(ids: any[]) {
+	if (!ids.length) return
 	uni.showModal({
 		title: '删除足迹',
 		content: '确认删除所选浏览记录？',
 		success: ({ confirm }) => {
 			if (!confirm) return
-			deleteHistoryListId(goodsId).then((res) => {
+			deleteHistoryListId(ids).then((res) => {
 				if (res.data.code === 200) {
 					trackList.value = []
 					params.value.pageNumber = 1
@@ -239,9 +219,6 @@ page { background: #f6f7fb; }
 .tracks-list { padding: 0 20rpx 48rpx; box-sizing: border-box; }
 .tracks-list.is-editing { padding-bottom: calc(160rpx + env(safe-area-inset-bottom)); }
 .tracks-card { padding: 0 26rpx; border-radius: 24rpx; overflow: hidden; background: #fff; box-shadow: 0 4rpx 20rpx rgba(0, 0, 0, .02); }
-.myTracks-swipe { display: block; background: #fff; }
-:deep(.u-swipe-action), :deep(.u-swipe-action-item), :deep(.u-swipe-action-item__content) { width: 100%; }
-:deep(.u-swipe-action-item__content) { overflow: hidden; background: #fff; }
 .myTracks-item { width: 100%; padding: 28rpx 0; display: flex; align-items: center; box-sizing: border-box; background: #fff; border-bottom: 1rpx solid #eff0f3; }
 .myTracks-item.is-last { border-bottom: 0; }
 .store-line-check { flex-shrink: 0; margin-right: 16rpx; }
