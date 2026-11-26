@@ -4,13 +4,13 @@
 			<u-navbar :auto-back="false" :border="false" :fixed="true" :placeholder="true" @leftClick="back"></u-navbar>
 			<div class="login-header">
 				<div class="title">
-					<text class="title-line">{{ loginTitleWay[current].title }}</text>
-					<text v-if="current === 0" class="title-line">美好生活，即刻开启</text>
+					<text class="title-line">{{ enableUserPwdBox && current === 0 ? '帐号密码登录' : loginTitleWay[current].title }}</text>
 				</div>
 				<div :class="current == 1 ? 'desc-light' : 'desc'">
 					{{ enableUserPwdBox && current === 0 ? '使用帐号密码登录' : loginTitleWay[current].desc
           }}<span v-if="current == 1">{{secrecyMobile(mobile) }}</span>
 				</div>
+				<view class="header-accent"></view>
 			</div>
 			<!-- 手机号 -->
 			<div v-show="!enableUserPwdBox" class="login-form-block">
@@ -42,11 +42,11 @@
 					<verifyCode
 						type="bottom"
 						@confirm="submit"
-						boxActiveColor="#25272A"
+						boxActiveColor="#F6682E"
 						v-model="code"
 						:is-focus="true"
 						boxNormalColor="#D8D8D8"
-						cursorColor="#25272A"
+						cursorColor="#F6682E"
 					/>
 
 					<button class="fetch-btn" :disabled="isCodeCountingDown" @tap="fetchCode">
@@ -97,7 +97,7 @@
 					usedAlone
 					shape="circle"
 					v-model:checked="enablePrivacy"
-					active-color="#25272A"
+					active-color="#F6682E"
 					:size="17"
 					:icon-size="12"
 				></u-checkbox>
@@ -128,8 +128,7 @@
 			</div>
 			<!-- #endif -->
 			<view class="login-footer">
-				<view class="footer-rule"></view>
-				<text>你的每一次发现，都值得被记住</text>
+				<text>仅用于账号验证，请放心登录</text>
 			</view>
 			<myVerification v-if="codeFlag" @send="handleVerification" class="verification" ref="verification"
 				business="LOGIN" />
@@ -184,7 +183,7 @@ const displayCodeTip = computed(() => {
 	return tips.value || '获取验证码'
 })
 const loginTitleWay = [
-	{ title: '欢迎登录', desc: '使用手机号验证后登录' },
+	{ title: '手机号登录', desc: '验证手机号，轻松开启购物' },
 	{ title: '请输入验证码', desc: '已经发送验证码至' },
 ]
 const userData = reactive({ username: '', password: '' })
@@ -195,7 +194,7 @@ const enableUserBtnColor = ref(false)
 const enablePrivacy = ref(false)
 const code = ref('')
 const inputStyle = {
-	height: '126rpx',
+	height: '112rpx',
 	'letter-spacing': '1rpx',
 	padding: '0',
 }
@@ -708,9 +707,9 @@ declare function miniProgramLogin(code: string | undefined): Promise<{ data: any
 	}
 </style>
 <style lang="scss" scoped>
-	/* B 白底极简：文字与输入层级承担引导，按钮状态不依赖商城主题色。 */
+	/* B 清爽聚焦：单行标题与描边输入框集中操作区，橙色沿用商城操作主色。 */
 	.wrapper {
-		padding: 0 60rpx;
+		padding: 0 56rpx;
 		min-height: 100vh;
 		display: flex;
 		flex-direction: column;
@@ -723,17 +722,17 @@ declare function miniProgramLogin(code: string | undefined): Promise<{ data: any
 		flex: 1;
 		display: flex;
 		flex-direction: column;
+		min-height: 100vh;
 	}
 
 	.login-header {
-		padding-top: 118rpx;
+		padding-top: 134rpx;
 	}
 
 	.title {
-		font-size: 62rpx;
+		font-size: 58rpx;
 		font-weight: 600;
-		line-height: 1.35;
-		letter-spacing: -2rpx;
+		line-height: 1.4;
 		color: #25272a;
 	}
 
@@ -743,7 +742,7 @@ declare function miniProgramLogin(code: string | undefined): Promise<{ data: any
 
 	.desc,
 	.desc-light {
-		margin-top: 34rpx;
+		margin-top: 20rpx;
 		font-size: 28rpx;
 		line-height: 44rpx;
 		color: #62666c;
@@ -754,9 +753,17 @@ declare function miniProgramLogin(code: string | undefined): Promise<{ data: any
 		color: #25272a;
 	}
 
+	.header-accent {
+		width: 60rpx;
+		height: 8rpx;
+		margin-top: 46rpx;
+		border-radius: 4rpx;
+		background: #ff6c35;
+	}
+
 	.login-form-block,
 	.password-form {
-		margin-top: 96rpx;
+		margin-top: 80rpx;
 	}
 
 	.field-label {
@@ -769,12 +776,18 @@ declare function miniProgramLogin(code: string | undefined): Promise<{ data: any
 	.phone-input {
 		display: flex;
 		align-items: center;
-		border-bottom: 1rpx solid #a1a4a9;
+		min-height: 116rpx;
+		padding: 0 32rpx;
+		border: 1rpx solid #e2e5e9;
+		border-radius: 20rpx;
+		background: #fff;
 	}
 
 	.phone-prefix {
 		flex-shrink: 0;
-		margin-right: 36rpx;
+		margin-right: 26rpx;
+		padding-right: 26rpx;
+		border-right: 1rpx solid #d8dbe0;
 		font-size: 32rpx;
 		line-height: 44rpx;
 	}
@@ -785,23 +798,26 @@ declare function miniProgramLogin(code: string | undefined): Promise<{ data: any
 	}
 
 	.password-form .mobile {
-		border-bottom: 1rpx solid #a1a4a9;
+		padding: 0 32rpx;
+		margin-bottom: 24rpx;
+		border: 1rpx solid #e2e5e9;
+		border-radius: 20rpx;
 	}
 
 	.btn,
 	.fetch-btn {
 		width: 100%;
 		box-sizing: border-box;
-		margin: 64rpx 0 0;
+		margin: 48rpx 0 0;
 		padding: 0 16rpx;
 		border: 0;
-		height: 108rpx;
-		border-radius: 16rpx;
-		background: #25272a;
+		height: 104rpx;
+		border-radius: 20rpx;
+		background: #f6682e;
 		color: #fff;
 		font-size: 32rpx;
 		font-weight: 500;
-		line-height: 108rpx;
+		line-height: 104rpx;
 		text-align: center;
 
 		&::after {
@@ -809,8 +825,8 @@ declare function miniProgramLogin(code: string | undefined): Promise<{ data: any
 		}
 
 		&[disabled] {
-			background: #ebedef;
-			color: #686b70;
+			background: #ffdcc7;
+			color: #8b401e;
 			opacity: 1;
 		}
 	}
@@ -818,18 +834,18 @@ declare function miniProgramLogin(code: string | undefined): Promise<{ data: any
 	.privacy-row {
 		display: flex;
 		align-items: flex-start;
-		margin-top: 44rpx;
+		margin-top: 38rpx;
 	}
 
 	.privacy-check {
 		flex-shrink: 0;
-		margin-right: 14rpx;
+		margin-right: 8rpx;
 
 		/* 扩大协议勾选热区，保持图标与首行文字对齐。 */
 		:deep(.u-checkbox) {
 			margin: 0;
 			min-height: 88rpx;
-			min-width: 48rpx;
+			min-width: 34rpx;
 			align-items: flex-start;
 			padding-top: 6rpx;
 		}
@@ -842,16 +858,15 @@ declare function miniProgramLogin(code: string | undefined): Promise<{ data: any
 		color: #64676d;
 
 		> span {
-			color: #373a40;
-			border-bottom: 1rpx solid #c4c5c8;
+			color: #545962;
 		}
 	}
 
 	.register-note {
-		margin-top: 24rpx;
+		margin-top: 0;
 		font-size: 24rpx;
 		line-height: 40rpx;
-		color: #64676d;
+		color: #757980;
 	}
 
 	.box-code {
@@ -901,17 +916,11 @@ declare function miniProgramLogin(code: string | undefined): Promise<{ data: any
 
 	.login-footer {
 		margin-top: auto;
-		padding-top: 96rpx;
-		padding-bottom: calc(84rpx + env(safe-area-inset-bottom));
+		padding-top: 80rpx;
+		padding-bottom: calc(80rpx + env(safe-area-inset-bottom));
 		font-size: 24rpx;
 		line-height: 40rpx;
-		color: #64676d;
-	}
-
-	.footer-rule {
-		width: 48rpx;
-		height: 2rpx;
-		margin-bottom: 26rpx;
-		background: #b5b7bc;
+		color: #777b82;
+		text-align: center;
 	}
 </style>
