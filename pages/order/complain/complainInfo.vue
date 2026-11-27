@@ -2,6 +2,10 @@
   <view :style="themeStyle" class="wrapper">
     <view class="tips">我的投诉信息</view>
     <u-cell-group>
+      <u-cell :isLink="false" title="关联售后单" :value="complainDetail.afterSaleSn || '历史订单投诉'" />
+      <u-cell v-if="complainDetail.afterSaleSn" :isLink="false" title="发起时售后状态"
+        :value="complainDetail.afterSaleStatus === 'REFUSE' ? '商家拒绝售后' : '商家终止售后'" />
+      <u-cell v-if="complainDetail.afterSaleSn" :isLink="false" title="发起时商家意见" :value="complainDetail.afterSaleRemark || '暂无'" />
       <u-cell :isLink="false" :value="complainDetail.goodsName" title="投诉商品"></u-cell>
       <u-cell :isLink="false" :value="statusData[complainDetail.complainStatus]" title="投诉状态"></u-cell>
       <u-cell :isLink="false" :value="complainDetail.createTime" title="投诉时间"></u-cell>
@@ -39,7 +43,7 @@
 		<view class="tips">回复对话</view>
 		<view class="cell-item complain-content">
 		  <view class="cell-view content">
-			<u-input type="textarea" height="70rpx" auto-height v-model="complainValue" />
+			<u-textarea :maxlength="200" autoHeight v-model="complainValue" placeholder="请输入回复内容" />
 		  </view>
 		</view>
 		<view class="submit-btn" @click="handleSubmit">回复</view>

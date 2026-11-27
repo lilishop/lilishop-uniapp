@@ -24,7 +24,8 @@
         </view>
       </view>
       <view class="complain-item-view">
-        <view class="complain-time"> {{ item.createTime }} </view>
+        <view>{{ item.afterSaleSn ? '售后单号：' + item.afterSaleSn : '历史订单投诉' }}</view>
+      <view class="complain-time"> {{ item.createTime }} </view>
         <view class="complain-speak"> {{ item.complainTopic }} </view>
       </view>
       <view class="complain-btn">

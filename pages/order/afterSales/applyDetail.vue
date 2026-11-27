@@ -9,6 +9,7 @@
         </view>
       </view>
       <view class="apply-info-view">
+        <u-button v-if="canComplain" type="primary" :loading="complaintLoading" @click="openComplaint">{{ complaintError ? '重试查询投诉' : activeComplaintId ? '查看投诉' : '申请平台介入' }}</u-button>
         <view class="status-info">
           <view class="status-info-box">
             <view class="status-val">{{ serviceStatusList(serviceDetail.serviceStatus) }}</view>
@@ -186,7 +187,7 @@
 
 <script setup lang="ts">
 import { ref, computed } from 'vue'
-import { onLoad } from '@dcloudio/uni-app'
+import { onLoad, onShow } from '@dcloudio/uni-app'
 import { useStore } from '@/store'
 import {
   unitPrice,
@@ -197,6 +198,7 @@ import {
 } from '@/utils/filters.js'
 import {
   getServiceDetail,
+  getComplain,
   getStoreAfterSaleAddress,
   getAfterSaleLog,
   getAfterSaleReason,
@@ -224,10 +226,45 @@ const sn = ref('')
 onLoad((options) => {
   uni.setNavigationBarTitle({ title: '服务单详情' })
   sn.value = options?.sn || ''
+
+})
+
+onShow(() => {
+  if (!sn.value) return
   loadDetail()
   fetchAddress()
   fetchLog(sn.value)
+  loadComplaint()
 })
+
+const activeComplaintId = ref('')
+const complaintLoading = ref(false)
+const complaintError = ref(false)
+const canComplain = computed(() => ['REFUSE', 'SELLER_TERMINATION'].includes(serviceDetail.value?.serviceStatus))
+
+/** 返回售后详情时刷新未结束投诉，撤销或完成后可重新发起。 */
+async function loadComplaint() {
+  complaintLoading.value = true
+  complaintError.value = false
+  try {
+    const res = await getComplain({ afterSaleSn: sn.value, activeOnly: true, pageNumber: 1, pageSize: 1 })
+    if (!res.data.success) throw new Error('投诉查询失败')
+    activeComplaintId.value = res.data.result.records?.[0]?.id || ''
+  } catch {
+    complaintError.value = true
+  } finally {
+    complaintLoading.value = false
+  }
+}
+
+/** 优先查看处理中的投诉，查询失败时允许重试。 */
+function openComplaint() {
+  if (complaintLoading.value) return
+  if (complaintError.value) return loadComplaint()
+  uni.navigateTo({ url: activeComplaintId.value
+    ? '/pages/order/complain/complainInfo?id=' + activeComplaintId.value
+    : '/pages/order/complain/complain?afterSaleSn=' + encodeURIComponent(sn.value) })
+}
 
 function hideLoadingIfNeeded() {
   if (store.state.isShowToast) uni.hideLoading()
@@ -240,7 +277,9 @@ function statusFilter(val: string) {
     case 'PASS':
       return '售后服务申请审核通过'
     case 'REFUSE':
-      return '售后服务申请已被商家拒绝，如有疑问请及时联系商家'
+      return '售后服务申请已被商家拒绝，如有异议可申请平台介入'
+    case 'SELLER_TERMINATION':
+      return '商家已终止售后，如有异议可申请平台介入'
     case 'FULL_COURIER':
       return '申请售后的商品已经寄出，等待商家收货'
     case 'STOCK_IN':

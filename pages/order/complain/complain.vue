@@ -2,23 +2,23 @@
   <view :style="themeStyle">
     <!-- 商品模块 -->
     <view class="seller-view">
-      <view class="seller-info u-flex u-row-between">
+      <view class="seller-info">
         <view class="seller-name">
           <view class="name">{{ order.storeName || "" }}</view>
-          <view class="status">{{ orderStatusMap[order.orderStatus] }}</view>
+          <view class="status">{{ order.serviceStatus === 'REFUSE' ? '商家拒绝售后' : order.serviceStatus === 'SELLER_TERMINATION' ? '商家终止售后' : '' }}</view>
         </view>
-        <view class="order-sn"></view>
+        <view class="order-sn">售后单号：{{ sn }}</view>
       </view>
       <u-line color="#DCDFE6"></u-line>
       <template v-for="(sku, index) in orderGoodsList" :key="index">
       <view class="goods-item-view" v-if="sku.skuId == skuId">
         <view class="goods-img">
-          <u-image border-radius="6" width="131rpx" height="131rpx" :src="sku.image"></u-image>
+          <u-image border-radius="6" width="131rpx" height="131rpx" :src="sku.goodsImage"></u-image>
         </view>
         <view class="goods-info">
           <view class="goods-title u-line-2">{{ sku.goodsName }}</view>
           <view class="goods-price">
-            ￥{{unitPrice(sku.flowPrice) }}
+            ￥{{unitPrice(sku.applyRefundPrice) }}
           </view>
         </view>
         <view class="goods-num">
@@ -29,7 +29,8 @@
     </view>
 
     <!-- 投诉主题 -->
-    <u-select @confirm="confirmComplain" v-model:show="complainShow" :list="complainList"></u-select>
+    <u-picker v-model:show="complainShow" :columns="[complainList]" keyName="label"
+      @confirm="confirmComplain" @cancel="complainShow = false" />
     <!-- 投诉模块 -->
     <view class="cell">
       <view class="cell-item between" @click="complainShow = true">
@@ -41,7 +42,7 @@
       <view class="cell-item complain-content">
         <view class="cell-title title"> 投诉内容 </view>
         <view class="cell-view content">
-          <u-input type="textarea" height="70rpx" auto-height v-model="complainValue" />
+          <u-textarea :maxlength="255" autoHeight count v-model="complainValue" placeholder="请说明您对售后处理的异议" />
         </view>
       </view>
       <view class="cell-item">
@@ -53,7 +54,7 @@
       </view>
     </view>
 
-    <view class="submit-btn" @click="handleSubmit">提交</view>
+    <u-button type="primary" :loading="submitting" :disabled="!ready" @click="handleSubmit">提交投诉</u-button>
   </view>
 </template>
 
@@ -61,25 +62,13 @@
 import { ref, computed } from 'vue'
 import { onLoad } from '@dcloudio/uni-app'
 import { useStore } from '@/store'
-import { getOrderDetail } from '@/api/order.js'
-import { getComplainReason, addComplain } from '@/api/after-sale.js'
+import { getComplainReason, addComplain, getServiceDetail } from '@/api/after-sale.js'
 import { handleUploadAfterRead } from '@/utils/uploadHelper.js'
 import { unitPrice } from '@/utils/filters.js'
 import { getThemeStyle } from '@/utils/theme'
 
 const store = useStore()
 const themeStyle = computed(() => getThemeStyle(store.state.theme))
-
-const orderStatusMap: Record<string, string> = {
-  UNDELIVERED: '待发货',
-  PARTS_DELIVERED: '部分发货',
-  UNPAID: '未付款',
-  PAID: '已付款',
-  DELIVERED: '已发货',
-  CANCELLED: '已取消',
-  COMPLETE: '已完成',
-  TAKE: '已完成',
-}
 
 const uploadFileList = ref<any[]>([])
 const complainValue = ref('')
@@ -91,11 +80,13 @@ const order = ref<Record<string, any>>({})
 const orderGoodsList = ref<any[]>([])
 const sn = ref('')
 const skuId = ref('')
+const ready = ref(false)
+const submitting = ref(false)
 
 onLoad((option) => {
-  loadData(option.sn)
-  sn.value = option.sn
-  skuId.value = option.skuId
+  uni.setNavigationBarTitle({ title: '售后投诉' })
+  sn.value = option?.afterSaleSn || ''
+  loadData(sn.value)
   getReasion()
 })
 
@@ -105,37 +96,27 @@ function onUploadAfterRead(event: any) {
   })
 }
 
-function handleSubmit() {
-  if (!images.value.length && !complainValue.value) {
-    uni.showToast({
-      title: '请上传图片凭证和投诉内容',
-      icon: 'none',
-    })
+/** 售后资格和重复投诉最终由后端核验，提交期间阻止重复点击。 */
+async function handleSubmit() {
+  if (!ready.value || submitting.value) return
+  if (!complainTopic.value || !complainValue.value.trim()) {
+    uni.showToast({ title: '请选择投诉主题并填写投诉内容', icon: 'none' })
     return
   }
-  const goods = orderGoodsList.value.filter((item) => item.skuId == skuId.value)
-  const data = {
-    complainTopic: complainTopic.value,
-    content: complainValue.value,
-    goodsId: goods[0].goodsId,
-    images: images.value,
-    orderSn: sn.value,
-    skuId: skuId.value,
-  }
-  addComplain(data).then((res) => {
+  submitting.value = true
+  try {
+    const res = await addComplain({
+      afterSaleSn: sn.value,
+      complainTopic: complainTopic.value,
+      content: complainValue.value.trim(),
+      images: images.value.join(','),
+    })
     if (res.data.success) {
-      uni.showToast({
-        title: '提交成功!',
-        duration: 2000,
-        icon: 'none',
-      })
-      setTimeout(() => {
-        uni.redirectTo({
-          url: '/pages/order/complain/complainList',
-        })
-      }, 1000)
+      uni.redirectTo({ url: '/pages/order/complain/complainInfo?id=' + res.data.result.id })
     }
-  })
+  } finally {
+    submitting.value = false
+  }
 }
 
 function getReasion() {
@@ -152,28 +133,56 @@ function getReasion() {
   })
 }
 
-function loadData(orderSn: string) {
-  uni.showLoading({ title: '加载中' })
-  getOrderDetail(orderSn).then((res) => {
+/** 加载售后详情快照；旧订单链接及失效售后均不允许提交。 */
+async function loadData(afterSaleSn: string) {
+  ready.value = false
+  if (!afterSaleSn) {
+    uni.showToast({ title: '请从售后详情发起投诉', icon: 'none' })
+    return
+  }
+  try {
+    const res = await getServiceDetail(afterSaleSn)
+    if (!res.data.success || !res.data.result) return
     const result = res.data.result
-    order.value = result.order
-    orderGoodsList.value = result.orderItems
-    if (store.state.isShowToast) uni.hideLoading()
-    if (result?.order?.orderStatus === 'CANCELLED') {
-      uni.showToast({ title: '订单已取消，无法发起投诉', icon: 'none' })
-      setTimeout(() => { uni.navigateBack() }, 1500)
-    }
-  })
+    order.value = result
+    orderGoodsList.value = [result]
+    skuId.value = result.skuId
+    ready.value = ['REFUSE', 'SELLER_TERMINATION'].includes(result.serviceStatus)
+    if (!ready.value) uni.showToast({ title: '仅支持投诉商家拒绝或终止的售后单', icon: 'none' })
+  } catch {
+    uni.showToast({ title: '售后详情加载失败，请返回重试', icon: 'none' })
+  }
 }
 
-function confirmComplain(e: any[]) {
-  complainTopic.value = e[0].label
+/** 确认当前主题后关闭选择器，取消不修改已选主题。 */
+function confirmComplain(e: { value: Array<{ label: string }> }) {
+  if (e.value?.[0]) complainTopic.value = e.value[0].label
+  complainShow.value = false
 }
 </script>
 
 <style lang="scss" scoped>
 @import "../goods.scss";
+.seller-view .seller-info {
+  display: flex;
+  height: auto;
+  padding: 20rpx;
+  flex-direction: column;
+  align-items: stretch;
+
+  .seller-name {
+    height: auto;
+    margin-bottom: 12rpx;
+  }
+
+  .order-sn {
+    color: #606266;
+    font-size: 24rpx;
+    overflow-wrap: anywhere;
+  }
+}
 .cell {
+  box-sizing: border-box;
   width: 100%;
   background: #fff;
   padding: 26rpx;
@@ -188,7 +197,8 @@ function confirmComplain(e: any[]) {
   display: flex;
   align-items: center;
   .content {
-    width: 100%;
+    flex: 1;
+    min-width: 0;
   }
   .title {
     width: 140rpx;
@@ -199,6 +209,7 @@ function confirmComplain(e: any[]) {
   padding: 0;
 }
 .cell-title {
+  flex-shrink: 0;
   font-weight: bold;
   margin-right: 20rpx;
 }
