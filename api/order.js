@@ -59,6 +59,20 @@ export function getOrderList(params) {
 }
 
 /**
+ * 查询当前会员名下同一次微信支付的全部订单。
+ * @param {string} payOrderNo 微信 out_trade_no，并非商城订单 sn
+ * @returns {Promise} 本人的关联订单列表
+ */
+export function getPaymentOrders(payOrderNo) {
+  return http.request({
+    url: '/order/order/payment-orders',
+    method: Method.GET,
+    needToken: true,
+    params: { payOrderNo },
+  });
+}
+
+/**
  * 获取订单详情
  * @param orderSn 订单编号
  */

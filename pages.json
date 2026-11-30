@@ -970,6 +970,12 @@
 					}
 				},
 				{
+					"path": "paymentOrders",
+					"style": {
+						"navigationBarTitleText": "本次支付的订单"
+					}
+				},
+				{
 					"path": "cardKey/cardKeyDetail",
 					"style": {
 						"navigationBarTitleText": "查看卡密",
