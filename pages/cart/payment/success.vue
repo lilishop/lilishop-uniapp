@@ -1,5 +1,14 @@
 <template>
   <view :style="themeStyle" class="payment-success">
+    <u-navbar
+      :auto-back="false"
+      :fixed="true"
+      :placeholder="true"
+      :border="false"
+      left-icon=""
+      title="支付结果"
+      bg-color="#f7f8fa"
+    ></u-navbar>
     <view class="result-card">
       <u-icon :name="view.status === 'PAID' ? 'checkmark-circle-fill' : 'info-circle'" size="42" :color="view.status === 'PAID' ? '#23a877' : '#909399'" />
       <text class="result-title">{{ resultTitle }}</text>
@@ -92,9 +101,118 @@ onUnload(()=>{visible=false;stop()})
 watch(()=>[store.state.hasLogin,store.state.userInfo?.id],()=>{stop();view.value=emptyView();if(visible)refresh()})
 </script>
 <style scoped lang="scss">
+.payment-success {
+  min-height: 100vh;
+  padding: 20rpx 20rpx calc(40rpx + env(safe-area-inset-bottom));
+  background: #f7f8fa;
+  box-sizing: border-box;
+}
+
+.result-card {
+  background: #fff;
+  border-radius: 20rpx;
+  padding: 48rpx 28rpx 40rpx;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20rpx;
+  box-shadow: 0 4rpx 16rpx rgba(0, 0, 0, 0.02);
+}
+
+.result-title {
+  font-size: 36rpx;
+  font-weight: 600;
+  color: #303133;
+}
+
+.pay-money {
+  font-size: 54rpx;
+  font-weight: 600;
+  color: #303133;
+}
+
+.result-hint {
+  font-size: 24rpx;
+  color: #909399;
+  text-align: center;
+}
+
 /* 两个操作按钮统一尺寸与对齐，清除微信原生伪元素边框，首页按钮使用明确的描边样式。 */
-.pay-actions button{display:flex;align-items:center;justify-content:center;min-width:176rpx;height:72rpx;line-height:normal;box-sizing:border-box;border:1rpx solid transparent}
-.pay-actions button::after{border:0}
-.pay-actions .home-button{color:#606266;background:#fff;border-color:#dcdfe6}
-.payment-success{min-height:100vh;padding:24rpx 20rpx calc(40rpx + env(safe-area-inset-bottom));background:#f7f8fa;box-sizing:border-box}.result-card{background:#fff;border-radius:20rpx;padding:44rpx 28rpx;display:flex;flex-direction:column;align-items:center;gap:20rpx}.result-title{font-size:36rpx;font-weight:600;color:#303133}.pay-money{font-size:54rpx;font-weight:600;color:#303133}.result-hint{font-size:24rpx;color:#909399;text-align:center}.pay-actions{display:flex;justify-content:center;gap:24rpx;margin-top:12rpx;flex-wrap:wrap}.pay-actions button,.refresh-button{font-size:26rpx;padding:0 32rpx;border-radius:40rpx;margin:0}.pay-actions .main-button{color:#fff;background:$main-color}.refresh-button{background:transparent;color:$main-color}.promotion-card{margin-top:24rpx;background:#fff;border-radius:20rpx;overflow:hidden}.promotion-image{display:block;width:100%;height:auto}.recommend-title{display:block;text-align:center;font-size:32rpx;font-weight:600;margin:36rpx 0 24rpx;color:#303133}.recommend-section{margin-top:24rpx}
+.pay-actions {
+  display: flex;
+  justify-content: center;
+  gap: 24rpx;
+  margin-top: 12rpx;
+  flex-wrap: wrap;
+
+  button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 176rpx;
+    height: 72rpx;
+    line-height: normal;
+    box-sizing: border-box;
+    border: 1rpx solid transparent;
+    font-size: 26rpx;
+    padding: 0 32rpx;
+    border-radius: 40rpx;
+    margin: 0;
+
+    &::after {
+      border: 0;
+    }
+  }
+
+  .main-button {
+    color: #fff;
+    background: $main-color;
+  }
+
+  .home-button {
+    color: #606266;
+    background: #fff;
+    border-color: #dcdfe6;
+  }
+}
+
+.refresh-button {
+  background: transparent;
+  color: $main-color;
+  font-size: 26rpx;
+  padding: 0 32rpx;
+  border-radius: 40rpx;
+  margin: 0;
+  border: none;
+
+  &::after {
+    border: 0;
+  }
+}
+
+.promotion-card {
+  margin-top: 24rpx;
+  background: #fff;
+  border-radius: 20rpx;
+  overflow: hidden;
+
+  .promotion-image {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+}
+
+.recommend-section {
+  margin-top: 24rpx;
+}
+
+.recommend-title {
+  display: block;
+  text-align: center;
+  font-size: 32rpx;
+  font-weight: 600;
+  margin: 36rpx 0 24rpx;
+  color: #303133;
+}
 </style>
