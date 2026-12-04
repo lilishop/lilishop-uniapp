@@ -241,7 +241,7 @@ page,
       .select-sub-title {
         margin-top: 8rpx;
         font-size: 24rpx;
-        color: #cccccc;
+        color: #666666;
         line-height: 1.4;
       }
     }

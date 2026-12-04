@@ -206,7 +206,7 @@ page,
       .goods-specs {
         font-size: 24rpx;
         margin-bottom: 10rpx;
-        color: #cccccc;
+        color: #666666;
       }
       .goods-price {
         font-size: 28rpx;
@@ -242,7 +242,7 @@ page,
     color: #333333;
     .sub-title {
       font-size: 22rpx;
-      color: #cccccc;
+      color: #666666;
     }
   }
   .rate-view {

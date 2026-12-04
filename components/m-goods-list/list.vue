@@ -460,6 +460,7 @@ watch(() => props.keyword, (val) => {
 								color: $main-color;
 								font-weight: 500;
 								line-height: 1;
+								font-variant-numeric: tabular-nums;
 
 								.price-int {
 									font-size: 34rpx;
@@ -469,9 +470,10 @@ watch(() => props.keyword, (val) => {
 
 							.market-price {
 								font-size: 22rpx;
-								color: #bbb;
+								color: #767676;
 								text-decoration: line-through;
 								margin-left: 8rpx;
+								font-variant-numeric: tabular-nums;
 							}
 
 							.cart-btn {

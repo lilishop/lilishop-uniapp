@@ -816,11 +816,11 @@ onMounted(() => {
       margin-left: 14rpx;
 
       text:nth-of-type(2) {
-        color: #ccc;
+        color: #666666;
       }
 
       .cur:nth-of-type(1) {
-        color: #ccc;
+        color: #666666;
       }
     }
   }

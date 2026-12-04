@@ -618,7 +618,7 @@ page {
   color: #666;
 
   &.placeholder {
-    color: #c0c4cc;
+    color: #767676;
   }
 }
 

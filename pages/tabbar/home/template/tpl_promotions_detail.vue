@@ -1277,7 +1277,7 @@ function goToDetail(type: string) {
 }
 .lv-head-en {
   font-size: 18rpx;
-  color: #c0c4cc;
+  color: #666666;
   letter-spacing: 1rpx;
   margin-top: 2rpx;
 }

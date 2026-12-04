@@ -302,11 +302,12 @@ page {
 
 .goods-specs {
   margin-bottom: 10rpx;
-  color: #cccccc;
+  color: #666666;
   font-size: 24rpx;
 }
 .goods-price {
   margin-bottom: 10rpx;
+  font-variant-numeric: tabular-nums;
   color: #999999;
   font-size: 24rpx;
 }
@@ -353,7 +354,8 @@ page {
       font-weight: 600;
     }
     .order-sn {
-      color: #909399;
+      color: #666666;
+      font-variant-numeric: tabular-nums;
     }
   }
 

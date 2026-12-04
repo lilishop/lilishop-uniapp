@@ -225,11 +225,12 @@ page,
       .goods-specs {
         font-size: 24rpx;
         margin-bottom: 10rpx;
-        color: #cccccc;
+        color: #666666;
       }
 
       .goods-price {
         display: flex;
+        font-variant-numeric: tabular-nums;
         flex-direction: row;
         justify-content: space-between;
         font-size: 28rpx;

@@ -836,7 +836,7 @@ async function submit() {
   background: transparent !important;
 }
 .field-placeholder {
-  color: #c0c4cc;
+  color: #767676;
 }
 .picker-row {
   display: flex;
@@ -919,10 +919,10 @@ async function submit() {
 }
 .date-cell.disabled .date-num,
 .date-cell.disabled .today-tag {
-  color: #ccc;
+  color: #666666;
 }
 .date-cell.out-month .date-num {
-  color: #ccc;
+  color: #767676;
 }
 .date-cell.out-month:not(.disabled) .date-num {
   color: #999;
@@ -977,7 +977,7 @@ async function submit() {
 }
 .slot-panel-item.full .slot-time,
 .slot-panel-item.full .slot-status {
-  color: #bbb;
+  color: #767676;
 }
 .slot-time {
   font-size: 28rpx;
@@ -1023,7 +1023,7 @@ async function submit() {
   height: 16rpx;
 }
 .arrow {
-  color: #ccc;
+  color: #767676;
   font-size: 32rpx;
 }
 .opt-list {

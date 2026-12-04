@@ -718,13 +718,14 @@ function reBuy(order: any) {
 				.goods-specs {
 					font-size: 24rpx;
 					margin-bottom: 10rpx;
-					color: #cccccc;
+					color: #666666;
 				}
 
 				.goods-price {
 					font-size: 28rpx;
 					margin-bottom: 10rpx;
 					color: $aider-light-color;
+					font-variant-numeric: tabular-nums;
 				}
 			}
 
@@ -740,13 +741,13 @@ function reBuy(order: any) {
 
 			.description {
 				display: flex;
-				color: #909399;
-				size: 24rpx;
+				color: #666666;
+				font-size: 24rpx;
 				flex: 1;
 
 				.price {
 					color: $main-color;
-
+					font-variant-numeric: tabular-nums;
 				}
 			}
 		}

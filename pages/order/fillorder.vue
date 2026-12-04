@@ -1092,7 +1092,7 @@ page {
   font-size: 22rpx;
   font-family: PingFang SC, PingFang SC-Regular;
   font-weight: 400;
-  color: #cccccc;
+  color: #666666;
   text-align: center;
 }
 

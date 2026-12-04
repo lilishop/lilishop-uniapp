@@ -297,10 +297,11 @@ page {
 }
 .tipsMkt {
   flex-shrink: 0;
-  color: #c0c4cc;
+  color: #767676;
   font-size: 24rpx !important;
   text-decoration: line-through;
   margin-left: 12rpx;
+  font-variant-numeric: tabular-nums;
 }
 
 

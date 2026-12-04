@@ -202,12 +202,12 @@
 
 		&.read {
 			.msg-title {
-				color: #999;
+				color: #666666;
 				font-weight: 500;
 			}
 
 			.msg-content {
-				color: #aaa;
+				color: #666666;
 			}
 		}
 	}
@@ -250,7 +250,7 @@
 	.msg-time {
 		margin-top: 16rpx;
 		font-size: 24rpx;
-		color: #bbb;
+		color: #666666;
 	}
 
 	:deep(.u-tabs),
