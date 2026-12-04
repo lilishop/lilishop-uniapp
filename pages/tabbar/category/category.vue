@@ -279,7 +279,7 @@ uni-scroll-view .uni-scroll-view::-webkit-scrollbar {
     text-align: center;
     line-height: 1.35;
     position: relative;
-    transition: all 0.2s ease;
+    transition: color 0.2s ease, background-color 0.2s ease;
 
     &.active {
       font-weight: 700;

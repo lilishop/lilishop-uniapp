@@ -203,7 +203,7 @@ defineExpose({
     color: #999;
     background: #eee;
     overflow: hidden;
-    transition: all 0.2s linear;
+    transition: border-color 0.2s linear, background-color 0.2s linear;
     border-radius: 1000rpx;
 
     .content-box {
@@ -220,7 +220,7 @@ defineExpose({
         width: auto;
         line-height: 60rpx;
         height: 60rpx;
-        transition: all 0.2s linear;
+        transition: color 0.2s linear;
 
         &.center {
           width: auto;
@@ -245,7 +245,7 @@ defineExpose({
     flex-shrink: 0;
     width: 0;
     overflow: hidden;
-    transition: all 0.2s linear;
+    transition: width 0.2s linear, padding-left 0.2s linear;
     white-space: nowrap;
 
     &.active {

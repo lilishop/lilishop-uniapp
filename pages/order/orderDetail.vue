@@ -1120,12 +1120,15 @@ page,
 
 .bottom_view {
   width: 100%;
-  height: 100rpx;
+  min-height: 100rpx;
+  padding-bottom: constant(safe-area-inset-bottom);
+  padding-bottom: env(safe-area-inset-bottom);
   background-color: #ffffff;
   position: fixed;
   bottom: 0;
   left: 0;
   z-index: 99;
+  box-sizing: border-box;
   box-shadow: 0 -2rpx 12rpx rgba(0, 0, 0, 0.06);
 
   .btn-view {
@@ -1141,12 +1144,13 @@ page,
       align-items: center;
       flex: 1;
       min-width: 0;
-      color: #909399;
+      color: #606266;
       font-size: 26rpx;
 
       .price {
         color: $main-color;
         font-weight: 600;
+        font-variant-numeric: tabular-nums;
       }
     }
   }

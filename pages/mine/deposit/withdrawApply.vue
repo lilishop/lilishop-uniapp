@@ -320,7 +320,7 @@ function confirmWechatReceive(item: any) {
   color: #666666;
   background: #ffffff;
   font-weight: 500;
-  transition: all 0.2s;
+  transition: background-color 0.2s, color 0.2s, border-color 0.2s;
 
   &.active {
     background: $main-color;

@@ -396,7 +396,7 @@ const getStatusClass = (status: string) => {
           font-size: 28rpx;
           color: #6b7280;
           font-weight: 500;
-          transition: all 0.2s ease;
+          transition: color 0.2s ease;
         }
 
         &.active {

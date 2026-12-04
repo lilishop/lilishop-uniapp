@@ -269,7 +269,7 @@ defineExpose({ show, hide })
   z-index: 1000;
   background: rgba(0, 0, 0, 0.6);
   opacity: 0;
-  transition: all 0.3s ease;
+  transition: opacity 0.3s ease, visibility 0.3s ease;
 }
 .maskShow {
   visibility: visible;
@@ -280,8 +280,10 @@ defineExpose({ show, hide })
   right: 0;
   bottom: 0;
   left: 0;
+  padding-bottom: constant(safe-area-inset-bottom);
+  padding-bottom: env(safe-area-inset-bottom);
   background-color: #ffffff;
-  transition: all 0.3s ease;
+  transition: transform 0.3s ease;
   transform: translateY(100%);
   z-index: 3000;
 }

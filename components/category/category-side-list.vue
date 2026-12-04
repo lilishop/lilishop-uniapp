@@ -46,7 +46,7 @@ defineEmits(['change'])
   color: #666;
   text-align: center;
   position: relative;
-  transition: all 0.2s ease;
+  transition: color 0.2s ease, background-color 0.2s ease;
 
   &.active {
     font-weight: 600;

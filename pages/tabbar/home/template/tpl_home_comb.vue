@@ -479,7 +479,7 @@ const bannerImgStyle = computed(() => ({
   }
   .dot {
     background: rgba(255, 255, 255, 0.65);
-    transition: all 0.25s ease;
+    transition: width 0.25s ease, background-color 0.25s ease, opacity 0.25s ease;
     &.round {
       width: 12rpx;
       height: 12rpx;

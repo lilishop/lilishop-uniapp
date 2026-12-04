@@ -64,7 +64,7 @@ const intoView = computed(() =>
   padding: 16rpx 6rpx 14rpx;
   vertical-align: top;
   box-sizing: border-box;
-  transition: all 0.2s ease;
+  transition: color 0.2s ease, background-color 0.2s ease, opacity 0.2s ease;
 }
 .cs-icon-box {
   width: 92rpx;

@@ -50,7 +50,7 @@ const intoView = computed(() =>
   background: #f5f6f8;
   border-radius: 24rpx;
   line-height: 1.35;
-  transition: all 0.2s ease;
+  transition: color 0.2s ease, background-color 0.2s ease;
 
   &.active {
     color: #ffffff;

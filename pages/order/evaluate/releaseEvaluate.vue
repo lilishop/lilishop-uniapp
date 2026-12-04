@@ -271,8 +271,9 @@ page,
     width: 100%;
   }
   .input-num {
-    color: #cccccc;
+    color: #666666;
     text-align: right;
+    font-variant-numeric: tabular-nums;
   }
   .images-view {
     display: flex;
@@ -304,11 +305,13 @@ page,
   bottom: 0px;
   left: 0px;
   margin-top: 100rpx;
-  border: solid 2rpx #f2f2f2;
+  border-top: solid 2rpx #f2f2f2;
   background-color: #ffffff;
-  height: 100rpx;
+  min-height: 100rpx;
   width: 750rpx;
+  box-sizing: border-box;
   align-items: center;
-  padding: 0rpx 20rpx;
+  padding: 12rpx 20rpx calc(12rpx + constant(safe-area-inset-bottom));
+  padding: 12rpx 20rpx calc(12rpx + env(safe-area-inset-bottom));
 }
 </style>
