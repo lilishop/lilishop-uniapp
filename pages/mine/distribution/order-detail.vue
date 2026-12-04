@@ -327,7 +327,7 @@ function goBack() {
 
 .step-label {
   margin-top: 12rpx;
-  color: #bbb;
+  color: #666666;
   font-size: 22rpx;
   text-align: center;
 }
@@ -389,7 +389,7 @@ function goBack() {
 
 .logistics-trace {
   margin-top: 12rpx;
-  color: #ccc;
+  color: #666666;
   font-size: 22rpx;
 }
 
@@ -470,7 +470,7 @@ function goBack() {
 
 .settle-time {
   margin-top: 4rpx;
-  color: #ccc;
+  color: #666666;
   font-size: 22rpx;
 }
 

@@ -174,7 +174,7 @@ page {
 }
 
 :deep(.u-cell__right-icon-wrap) {
-  color: #ccc !important;
+  color: #767676 !important;
 }
 
 :deep(.u-line) {

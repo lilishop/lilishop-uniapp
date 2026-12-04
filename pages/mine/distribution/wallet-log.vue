@@ -175,6 +175,7 @@ function logAmountSign(type: string) {
 .log-amount {
   font-size: 32rpx;
   font-weight: 700;
+  font-variant-numeric: tabular-nums;
 }
 
 .log-amount-in {
@@ -191,7 +192,7 @@ function logAmountSign(type: string) {
 }
 
 .footer-text {
-  color: #ccc;
+  color: #666666;
   font-size: 24rpx;
 }
 </style>

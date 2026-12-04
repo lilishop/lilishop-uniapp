@@ -336,7 +336,7 @@ function maskCard(cardNo: string) {
 
 /* ── 空状态 ────────────────────────────────── */
 .empty-wrap { padding: 120rpx 0; text-align: center; }
-.empty-text { font-size: 26rpx; color: #ccc; }
+.empty-text { font-size: 26rpx; color: #666666; }
 
 /* ── 添加按钮 ──────────────────────────────── */
 .add-btn-wrap { padding-bottom: 40rpx; }
@@ -369,7 +369,7 @@ function maskCard(cardNo: string) {
 
 .form-input { flex: 1; font-size: 28rpx; color: #333; height: 64rpx; }
 
-.form-placeholder { color: #ccc; font-size: 26rpx; }
+.form-placeholder { color: #767676; font-size: 26rpx; }
 
 .form-divider { height: 1rpx; background: #f5f5f5; }
 

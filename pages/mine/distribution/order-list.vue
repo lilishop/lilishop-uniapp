@@ -392,7 +392,7 @@ function goOrderDetail(item: any) {
 }
 
 .search-placeholder {
-  color: #bbb;
+  color: #767676;
   font-size: 26rpx;
 }
 
@@ -601,6 +601,7 @@ function goOrderDetail(item: any) {
   color: #666;
   font-size: 24rpx;
   line-height: 1.8;
+  font-variant-numeric: tabular-nums;
 }
 
 .commission-line {
@@ -612,11 +613,12 @@ function goOrderDetail(item: any) {
   color: #ff8f3f;
   font-size: 32rpx;
   font-weight: 700;
+  font-variant-numeric: tabular-nums;
 }
 
 .settle-time {
   margin-top: 4rpx;
-  color: #bbb;
+  color: #666666;
   font-size: 22rpx;
 }
 
@@ -632,8 +634,9 @@ function goOrderDetail(item: any) {
 .order-sn {
   flex: 1;
   min-width: 0;
-  color: #ccc;
+  color: #666666;
   font-size: 22rpx;
+  font-variant-numeric: tabular-nums;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -662,7 +665,7 @@ function goOrderDetail(item: any) {
 }
 
 .footer-text {
-  color: #ccc;
+  color: #666666;
   font-size: 24rpx;
 }
 

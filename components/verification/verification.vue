@@ -537,7 +537,7 @@ defineExpose({
 .my-tag-text {
   font-size: 22rpx;
   padding-top: 20rpx;
-  color: #bababa;
+  color: #666666;
 }
 
 .padding-top {

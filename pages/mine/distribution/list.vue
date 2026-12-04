@@ -272,7 +272,7 @@ function shareGoods(item: any) {
 }
 
 .search-placeholder {
-  color: #bbb;
+  color: #767676;
   font-size: 26rpx;
 }
 
@@ -408,7 +408,7 @@ function shareGoods(item: any) {
 .load-more {
   padding: 24rpx 0 40rpx;
   text-align: center;
-  color: #bbb;
+  color: #666666;
   font-size: 24rpx;
 }
 </style>

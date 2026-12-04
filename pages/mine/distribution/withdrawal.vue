@@ -167,7 +167,7 @@ page {
 :deep(.amount-input .u-input__content__field-wrapper__field--placeholder) {
   font-size: 32rpx !important;
   font-weight: 400 !important;
-  color: #c0c4cc !important;
+  color: #767676 !important;
 }
 
 .amount-extra {

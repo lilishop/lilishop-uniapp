@@ -171,6 +171,7 @@ function cashStatusClass(status: string) {
 .log-amount {
   font-size: 32rpx;
   font-weight: 700;
+  font-variant-numeric: tabular-nums;
 }
 
 .log-amount-out {
@@ -204,7 +205,7 @@ function cashStatusClass(status: string) {
 }
 
 .footer-text {
-  color: #ccc;
+  color: #666666;
   font-size: 24rpx;
 }
 </style>

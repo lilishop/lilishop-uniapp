@@ -503,7 +503,7 @@ function goBack() {
 }
 
 .search-placeholder {
-  color: #bbb;
+  color: #767676;
   font-size: 26rpx;
 }
 
@@ -660,7 +660,7 @@ function goBack() {
 }
 
 .star-icon {
-  color: #ccc;
+  color: #999999;
   font-size: 30rpx;
   line-height: 1;
 }
@@ -783,7 +783,7 @@ function goBack() {
 }
 
 .footer-text {
-  color: #ccc;
+  color: #666666;
   font-size: 24rpx;
 }
 

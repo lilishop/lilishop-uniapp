@@ -438,7 +438,7 @@ function formatTime(value?: string) {
 }
 
 .footer-text {
-  color: #ccc;
+  color: #666666;
   font-size: 24rpx;
 }
 
