@@ -31,7 +31,7 @@ onMounted(() => {
 
 const toHome = () => {
 	uni.switchTab({
-	    url: '/pages/home/home'
+	    url: '/pages/tabbar/home/index'
 	})
 }
 </script>

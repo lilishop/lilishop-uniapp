@@ -346,9 +346,19 @@ async function pay(payment: string) {
   // #endif
 }
 
+/**
+ * 判断当前是否处于 H5 微信内置浏览器；非 H5 端直接返回 false，避免访问浏览器全局对象报错
+ * @returns {boolean} 是否为微信内置浏览器
+ */
 function isWeiXin() {
+  // #ifdef H5
+  if (typeof window === 'undefined' || !window.navigator?.userAgent) return false
   const ua = window.navigator.userAgent.toLowerCase()
   return ua.match(/MicroMessenger/i) == 'micromessenger'
+  // #endif
+  // #ifndef H5
+  return false
+  // #endif
 }
 </script>
 <style scoped lang="scss">

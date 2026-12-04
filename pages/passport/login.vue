@@ -501,7 +501,7 @@ function goOpenidLogin(loginClientType: string) {
 					whetherNavigate()
 				} else {
 					uni.navigateTo({
-						url: '/pages/passport/bindUserPhone',
+						url: '/pages/mine/set/securityCenter/bindMobile',
 					})
 				}
 			} else {

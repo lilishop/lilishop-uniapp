@@ -2,7 +2,7 @@
   <view :style="themeStyle" class="container">
     <u-navbar :auto-back="false" @leftClick="back" title="公众网页登录"></u-navbar>
     <view class="wx-auth-container">
-      <div class="box">
+      <view class="box">
         <view class="logo-info">
           <text class="title">欢迎进入{{ projectName }}</text>
         </view>
@@ -12,9 +12,9 @@
         </view>
         <view class="btns">
           <button @click="getUserProfile()" class="btn-auth">使用微信授权</button>
-          <div @click="backToHome" class="btn-callback">暂不登录</div>
+          <view @click="backToHome" class="btn-callback">暂不登录</view>
         </view>
-      </div>
+      </view>
     </view>
   </view>
 </template>
@@ -40,9 +40,19 @@ function back() {
 }
 
 function getUserProfile() {
+  // #ifdef H5
   const code = 'WECHAT'
   const buyer = api.buyer
-  window.open(buyer + `/passport/connect/connect/login/web/` + code, '_self')
+  if (typeof window !== 'undefined') {
+    window.open(buyer + `/passport/connect/connect/login/web/` + code, '_self')
+  }
+  // #endif
+  // #ifndef H5
+  uni.showToast({
+    title: '当前环境不支持网页微信授权',
+    icon: 'none',
+  })
+  // #endif
 }
 
 function backToHome() {

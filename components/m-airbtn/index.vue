@@ -34,26 +34,32 @@ onMounted(() => {
  * 跳转到下载app页面
  */
 const downloadApp = () => {
+  // #ifdef H5
   setTimeout(function () {
-    window.location.href = config.downloadLink;
+    if (typeof window !== 'undefined') {
+      window.location.href = config.downloadLink;
+    }
   }, 2000);
+  // #endif
 }
 
 /**
- * 打开app 仅在h5生效 使用ifream唤醒app
+ * 打开app 仅在h5生效 使用iframe唤醒app
  */
 const openApp = () => {
+  // #ifdef H5
+  if (typeof window === 'undefined' || typeof document === 'undefined') return
   let src: string = ''
-  if (location.href) {
-    src = location.href.split("/pages")[1];
+  if (window.location.href) {
+    src = window.location.href.split("/pages")[1] || '';
   }
   let t = `${config.schemeLink}pages${src}`
 
   try {
-    var e = navigator.userAgent.toLowerCase(),
+    var e = window.navigator.userAgent.toLowerCase(),
       n = e.match(/cpu iphone os (.*?) like mac os/);
     if (
-      ((n = null !== n ? n[1].replace(/_/g, ".") : 0), parseInt(n) >= 9)
+      ((n = null !== n ? n[1].replace(/_/g, ".") : 0), parseInt(String(n), 10) >= 9)
     ) {
       window.location.href = t
 
@@ -68,6 +74,7 @@ const openApp = () => {
     window.location.href = t
     downloadApp()
   }
+  // #endif
 }
 </script>
 

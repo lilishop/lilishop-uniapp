@@ -28,13 +28,20 @@ export default class SocketService {
   // 重新连接尝试的次数
   connectRetryCount = 0;
 
+  // 重连定时器句柄，主动关闭时需清理
+  reconnectTimer = null;
+
+  // 是否已主动关闭连接，避免卸载后继续重连
+  closed = false;
+
   //  定义连接服务器的方法
   connect () {
-    // 连接服务器
-    if (!window.WebSocket) {
-      return console.log("您的浏览器不支持WebSocket");
+    this.closed = false;
+    // 连接服务器（非 H5 端不存在 window.WebSocket，避免抛 ReferenceError）
+    if (typeof window === 'undefined' || !window.WebSocket) {
+      return console.log("当前环境不支持浏览器WebSocket");
     }
-    this.ws = new WebSocket(config.baseWsUrl + '/' + storage.getAccessToken());
+    this.ws = new window.WebSocket(config.baseWsUrl + '/' + storage.getAccessToken());
     // 连接成功的事件
     this.ws.onopen = () => {
       console.log("连接服务端成功");
@@ -47,9 +54,11 @@ export default class SocketService {
     this.ws.onclose = () => {
       console.log("连接服务端失败");
       this.connected = false;
+      if (this.closed) return;
       this.connectRetryCount++;
-      setTimeout(() => {
-        this.connect();
+      this.reconnectTimer = setTimeout(() => {
+        this.reconnectTimer = null;
+        if (!this.closed) this.connect();
       }, 500 * this.connectRetryCount);
     };
     // 得到服务端发送过来的数据
@@ -62,6 +71,20 @@ export default class SocketService {
   registerCallBack (callBack) {
     // console.log("回调函数的注册", callBack);
     this.callBackMapping = callBack;
+  }
+
+  // 主动关闭连接并清理重连定时器
+  close () {
+    this.closed = true;
+    this.connected = false;
+    if (this.reconnectTimer) {
+      clearTimeout(this.reconnectTimer);
+      this.reconnectTimer = null;
+    }
+    if (this.ws) {
+      this.ws.close();
+      this.ws = null;
+    }
   }
 
   // 取消某一个回调函数

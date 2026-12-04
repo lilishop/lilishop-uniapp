@@ -3,27 +3,28 @@
     <view class="list-cell b-b m-t" hover-class="cell-hover" :hover-stay-time="50">
       <u-row gutter="12" justify="start">
         <u-col span="2">
-          <img
+          <image
             class="list_img"
             src="https://web-assets.fancynode.com.cn/web_v1/images/pxcook/features/icon-cloud.png"
-            alt
+            mode="aspectFit"
           />
         </u-col>
         <u-col span="7">
-          <p class="tit_title">
-            <img
+          <view class="tit_title">
+            <image
+              class="tit_icon"
               src="https://web-assets.fancynode.com.cn/web_v1/images/pxcook/features/icon-cloud.png"
-              alt
+              mode="aspectFit"
             />
-            在线客服
-          </p>
-          <p class="tit_tips">查看回复客服的消息</p>
+            <text>在线客服</text>
+          </view>
+          <view class="tit_tips">查看回复客服的消息</view>
         </u-col>
         <u-col span="3">
-          <text class="cell-more">
-            <p class="msgTime">2020-12-12</p>
-            <span class="redBox">55</span>
-          </text>
+          <view class="cell-more">
+            <text class="msgTime">2020-12-12</text>
+            <text class="redBox">55</text>
+          </view>
         </u-col>
       </u-row>
     </view>
@@ -64,12 +65,14 @@ page {
   margin-left: 8rpx;
 }
 .tit_title {
+  display: flex;
+  align-items: center;
   color: $u-main-color;
-  > img {
-    vertical-align: middle;
+  .tit_icon {
     margin-right: 10rpx;
     width: 40rpx;
     height: 40rpx;
+    flex-shrink: 0;
   }
 }
 .tit_tips {

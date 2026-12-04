@@ -65,8 +65,10 @@ onPullDownRefresh(() => {
 })
 
 onNavigationBarButtonTap(() => {
-  uni.navigateTo({
-    url: '/pages/cart/coupon/couponIntro',
+  uni.showModal({
+    title: '领券说明',
+    content: '领取成功后可在“我的优惠券”查看，下单满足对应使用门槛即可抵扣。',
+    showCancel: false,
   })
 })
 

@@ -30,14 +30,14 @@ const getNetworkType = () => {
         let pages = getCurrentPages();
         if (pages.length) {
           let route = pages[pages.length - 1].route;
-          if (route !== "pages/empty/empty") {
+          if (route !== "pages/floor/empty") {
             uni.navigateTo({
-              url: `/pages/empty/empty?type=wifi`
+              url: `/pages/floor/empty?type=wifi`
             });
           }
         } else {
           uni.navigateTo({
-            url: `/pages/empty/empty?type=wifi`
+            url: `/pages/floor/empty?type=wifi`
           });
         }
       }
