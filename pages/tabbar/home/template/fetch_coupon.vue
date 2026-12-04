@@ -19,6 +19,7 @@
           <image
             @click="enableShowCoupon = false"
             src="https://lilishop-uniapp.oss-cn-beijing.aliyuncs.com/cpauto1.png"
+            mode="aspectFit"
             style="width: 100%; height: 100%"
           ></image>
         </view>

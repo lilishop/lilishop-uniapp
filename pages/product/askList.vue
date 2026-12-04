@@ -6,7 +6,7 @@
     <div class="askBox" v-else>
       <u-row :gutter="24">
         <u-col span="2" @click="goodsDetail()">
-          <image class="img" :src="queryGoodsDetail.thumbnail"></image>
+          <image class="img" :src="queryGoodsDetail.thumbnail" mode="aspectFill"></image>
         </u-col>
         <u-col span="8" @click="goodsDetail()">
           <h5 style="padding-left:10rpx;">{{queryGoodsDetail.goodsName}}</h5>

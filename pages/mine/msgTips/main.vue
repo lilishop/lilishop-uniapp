@@ -3,7 +3,7 @@
     <view class="list-cell b-b m-t" hover-class="cell-hover" :hover-stay-time="50">
       <u-row gutter="12" justify="start" @click="navigateTo('/pages/mine/msgTips/sysMsg/index')">
         <u-col span="2" class="uCol" style="text-align: center">
-          <image class="img" src="/static/mine/setting.png"></image>
+          <image class="img" src="/static/mine/setting.png" mode="aspectFit"></image>
         </u-col>
         <u-col span="7">
           <p class="tit_title">系统消息</p>

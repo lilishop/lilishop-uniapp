@@ -196,6 +196,7 @@ function loadMore() {
   font-weight: 900;
   line-height: 1;
   letter-spacing: -1rpx;
+  font-variant-numeric: tabular-nums;
 }
 
 .coupon-divider {
@@ -238,13 +239,13 @@ function loadMore() {
 
 .coupon-card-desc {
   font-size: 24rpx;
-  color: #8a8f99;
+  color: #666666;
   font-weight: 500;
 }
 
 .coupon-card-time {
   font-size: 22rpx;
-  color: #b0b3bf;
+  color: #666666;
 }
 
 .coupon-claim-btn {

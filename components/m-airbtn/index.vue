@@ -3,7 +3,7 @@
     <!-- #ifdef H5 -->
     <view class="wrapper" v-if="!weChat" @click="openApp()">
       <!-- 左侧图标 -->
-      <image class="img" :src="logo"></image>
+      <image class="img" :src="logo" mode="aspectFill"></image>
       <view class="open">
         打开{{config.name}}
       </view>

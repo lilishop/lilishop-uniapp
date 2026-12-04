@@ -1,7 +1,7 @@
 <template>
   <view :style="themeStyle" class="wrapper" v-if="flag">
     <div class='goods' v-if="selectedGoods">
-      <image class="goods-image" :src="selectedGoods.thumbnail" alt="" />
+      <image class="goods-image" :src="selectedGoods.thumbnail" mode="aspectFill" />
       <p class="goodsName">{{selectedGoods.goodsName}}</p>
       <div class="goodsPrice">{{ unitPrice(selectedGoods.promotionPrice || selectedGoods.price, '￥') }}</div>
     </div>
@@ -61,7 +61,7 @@
     <div class="user-list" v-if="data.pintuanMemberVOS">
       <div class="user-item" v-for="(item,index) in data.pintuanMemberVOS" :key="index">
         <span class="master" v-if="item.orderSn == ''">团长</span>
-        <image class="img" :src="item.face" alt="" />
+        <image class="img" :src="item.face" mode="aspectFill" />
       </div>
     </div>
 
@@ -280,6 +280,7 @@ page {
   margin-top: 10rpx;
   font-weight: bold;
   font-size: 40rpx;
+  font-variant-numeric: tabular-nums;
   color: $main-color;
 }
 .master {

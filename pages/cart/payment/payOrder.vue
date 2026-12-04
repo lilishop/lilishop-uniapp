@@ -2,7 +2,7 @@
   <div :style="themeStyle" class="wrapper">
     <div class="box">
       <div class="block block-1">
-        <image class="img" src="@/pages/cart/static/pay.png" />
+        <image class="img" src="@/pages/cart/static/pay.png" mode="aspectFit" />
         <p class="ptips">收银台</p>
 
         <view class="ptips ptips-countdown">
@@ -390,7 +390,7 @@ function isWeiXin() {
 
 .payItem-title {
   font-size: 28rpx;
-  color: #999;
+  color: #666666;
   padding-top: 24rpx;
   padding-bottom: 16rpx;
   border-top: none;
@@ -425,6 +425,7 @@ function isWeiXin() {
     color: $main-color;
     font-weight: 600;
     margin-left: 10rpx;
+    font-variant-numeric: tabular-nums;
   }
 }
 
@@ -441,6 +442,7 @@ function isWeiXin() {
   height: 44rpx;
   padding: 0 8rpx;
   font-size: 28rpx;
+  font-variant-numeric: tabular-nums;
   color: #008ffa;
   border: 1rpx solid #008ffa;
   border-radius: 8rpx;

@@ -9,8 +9,8 @@
       @leftClick="handleBack"
     ></u-navbar>
     <view class="portrait-box">
-      <image src="/pages/mine/static/point_bg_1.png" mode=""></image>
-      <image class="point-img" src="/pages/mine/static/tradehall.png" />
+      <image src="/pages/mine/static/point_bg_1.png" mode="aspectFit"></image>
+      <image class="point-img" src="/pages/mine/static/tradehall.png" mode="aspectFit" />
       <view class="position-point">
 
 
@@ -169,13 +169,14 @@ page,
   }
 
   .point-item-time {
-    color: #999;
+    color: #666666;
   }
 
   .point-item-value {
     flex-shrink: 0;
     width: 100rpx;
     text-align: center;
+    font-variant-numeric: tabular-nums;
   }
 }
 
@@ -207,6 +208,7 @@ page,
   .pcolor {
     color: $light-color;
     margin-left: 8rpx;
+    font-variant-numeric: tabular-nums;
   }
 }
 
@@ -263,6 +265,7 @@ page,
   }
   .point {
     font-size: 56rpx;
+    font-variant-numeric: tabular-nums;
   }
 
 }

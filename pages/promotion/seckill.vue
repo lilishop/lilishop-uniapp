@@ -30,7 +30,7 @@
 		</view>
 		<view v-else>
 			<view class="nodata">
-				<image style="height: 240rpx;width: 320rpx;" src="/static/nodata.png" alt="" />
+				<image style="height: 240rpx;width: 320rpx;" src="/static/nodata.png" mode="aspectFit" />
 				<div>暂无商品</div>
 			</view>
 		</view>
@@ -222,12 +222,13 @@ function clickNavigateTime(type: number) {
 		align-items: center;
 		width: 150rpx;
 		flex-direction: column;
-		color: #bababa;
+		color: #666666;
 		height: 115rpx;
 		line-height: 1em;
 		position: relative;
 		font-size: 32rpx;
 		font-weight: bold;
+		font-variant-numeric: tabular-nums;
 
 		&-active {
 			color: $main-color;
@@ -246,6 +247,6 @@ function clickNavigateTime(type: number) {
 	.index-nav-desc {
 		margin-top: 8rpx;
 		font-size: 22rpx;
-		color: #bababa;
+		color: #666666;
 	}
 </style>
