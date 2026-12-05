@@ -43,7 +43,7 @@ const wrapperStyle = computed(() => {
       borderRadius: `${radius}rpx`,
       overflow: radius > 0 ? "hidden" : "visible",
       display: "flex",
-      flexDirection: "column",
+      flexDirection: "column" as const,
       rowGap: `${Number(res.contentGap) || 0}rpx`,
     };
   }

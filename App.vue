@@ -133,8 +133,8 @@ function launch() {
         '/hybrid/html/advertise/advertise.html',
         '本地地址',
         {
-          top: 0,
-          bottom: 0,
+          top: '0px',
+          bottom: '0px',
           zindex: 999,
         },
         'fade-in',

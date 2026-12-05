@@ -387,8 +387,8 @@ async function initGoods(val: any) {
   }
 }
 
-function handleClickTitle(val: any, index: number) {
-  selected.index = index;
+function handleClickTitle(val: any, index: number | string) {
+  selected.index = Number(index);
   selected.val = val.title;
   if (val.bindCategory) {
     params.pageNumber = 1;

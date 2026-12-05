@@ -27,6 +27,10 @@ function cleanStoreAuth() {
   }
 }
 
+/**
+ * @typedef {import('@/utils/request').UniHttpClient} UniHttpClient
+ */
+/** @type {UniHttpClient} */
 const storeHttp = new Request();
 
 const ensureUuid = () => {

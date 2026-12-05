@@ -115,10 +115,8 @@ const shareTitle = (): string => {
 const handleShare = (val: any) => {
   console.log("12312312")
   if (val.type <= 1) {
-    let scene: string //  "WXSenceTimeline 朋友圈   WXSceneSession 微信好友"
-    val.type == 1
-      ? (scene = "WXSenceTimeline")
-      : (scene = "WXSceneSession")
+    const scene: 'WXSceneTimeline' | 'WXSceneSession' =
+      val.type == 1 ? 'WXSceneTimeline' : 'WXSceneSession'
     uni.share({
       provider: "weixin",
       scene: scene,

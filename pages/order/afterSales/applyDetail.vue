@@ -325,7 +325,7 @@ function accountTypeFilter(val: string) {
   }
 }
 
-function preview(urls: string[], index: number) {
+function preview(urls: string[], index: number | string) {
   uni.previewImage({
     current: index,
     urls,
@@ -379,8 +379,8 @@ function loadDetail() {
     bankShow.value =
       serviceDetail.value.accountType === 'BANK_TRANSFER' &&
       serviceDetail.value.refundWay === 'OFFLINE' &&
-      ((serviceDetail.value.serviceType === 'RETURN_GOODS') |
-        (serviceDetail.value.serviceType === 'ORDER_CANCEL') ||
+      (serviceDetail.value.serviceType === 'RETURN_GOODS' ||
+        serviceDetail.value.serviceType === 'ORDER_CANCEL' ||
         serviceDetail.value.serviceType === 'RETURN_MONEY')
 
     fetchReasonList(serviceDetail.value.serviceType)

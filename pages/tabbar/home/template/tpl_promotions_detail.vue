@@ -683,7 +683,7 @@ const timeLine = ref<any>("");
 const resTime = ref(0);
 const time = ref(0);
 const times = ref<any>({});
-const onlyOne = ref("");
+const onlyOne = ref<boolean | string>("");
 let setTimeInterval: ReturnType<typeof setInterval> | null = null;
 let diffTime = 0;
 

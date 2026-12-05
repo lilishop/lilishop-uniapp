@@ -4,12 +4,16 @@
   "description": "Lilishop uni-app mobile client (Vue 3)",
   "main": "main.js",
   "scripts": {
+    "typecheck": "vue-tsc --noEmit",
+    "test": "node scripts/run-tests.mjs",
     "test:payment-orders": "node scripts/test-payment-orders.mjs",
     "test:arrival-notice": "node scripts/test-arrival-notice.mjs",
     "postinstall": "patch-package && node scripts/patch-mqtt-abort.js",
     "test:mqtt-app-runtime": "node scripts/test-mqtt-app-runtime.js",
     "test:lottery-wheel": "node scripts/test-lottery-wheel.mjs",
-    "test:payment-success": "node scripts/test-payment-success.mjs"
+    "test:payment-success": "node scripts/test-payment-success.mjs",
+    "test:goods-sku": "node scripts/test-goods-sku.mjs",
+    "test:order-evaluation": "node scripts/test-order-evaluation.mjs"
   },
   "repository": {
     "type": "git",
@@ -25,7 +29,10 @@
     "vuex": "^4.1.0"
   },
   "devDependencies": {
+    "@dcloudio/types": "^3.4.32",
     "patch-package": "^8.0.1",
-    "postinstall-postinstall": "^2.1.0"
+    "postinstall-postinstall": "^2.1.0",
+    "typescript": "~5.8.3",
+    "vue-tsc": "^3.4.0"
   }
 }

@@ -14,7 +14,7 @@
       <button class="cart-edit" @click="toggleEdit">{{ isEdit ? '完成' : '编辑' }}</button>
     </view>
     <!-- 空白页-->
-    <view v-if="!loading && (cartDetail.cartList == '' || cartDetail.cartList == [] || !cartDetail)" class="empty">
+    <view v-if="!loading && (!cartDetail || !cartDetail.cartList || !cartDetail.cartList.length)" class="empty">
       <image src="/static/emptyCart.png" mode="aspectFit"></image>
       <view class="empty-tips">
         空空如也
@@ -167,13 +167,15 @@ import { ref, reactive, computed, onMounted } from 'vue'
 import { onShow, onPullDownRefresh } from '@dcloudio/uni-app'
 import * as API_Trade from '@/api/trade'
 import { debounce } from '@/utils/tools.js'
-import uniNumberBox from '@/components/uni-number-box'
+import uniNumberBox from '@/components/uni-number-box.vue'
 import config from '@/config/config'
 import { useStore } from '@/store'
 import { unitPrice, goodsFormatPrice, isLogin, forceLogin } from '@/utils/filters.js'
+import { getThemeStyle } from '@/utils/theme'
 
 const store = useStore()
 
+const themeStyle = computed(() => getThemeStyle(store.state.theme))
 const lightColor = computed(() => store.getters.lightColor)
 const loading = ref(false)
 const discountDetailsFlag = ref(false)

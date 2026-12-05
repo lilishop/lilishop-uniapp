@@ -129,7 +129,7 @@ function getGoodsCommentsFun(id: string) {
   status.value = 'loading'
   membersApi.getGoodsComments(id, params).then((res) => {
     if (
-      res.data.result.records == [] ||
+      !res.data.result.records?.length ||
       res.data.result.records == '' ||
       res.data.result.records == null
     ) {
@@ -170,7 +170,7 @@ function select(index: number) {
   getGoodsCommentsFun(opid.value)
 }
 
-function preview(urls: string[], index: number) {
+function preview(urls: string[], index: number | string) {
   uni.previewImage({
     current: index,
     urls: urls,

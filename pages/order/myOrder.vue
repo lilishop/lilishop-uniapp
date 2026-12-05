@@ -295,7 +295,7 @@ function renderOrderTagType(orderPromotionType: string) {
 	}
 }
 
-function getOrderItemImage(goods: any, order: any, index: number) {
+function getOrderItemImage(goods: any, order: any, index: number | string) {
 	let image = goods.image
 	if (!image && order.groupImages) {
 		const images = String(order.groupImages).split(',')

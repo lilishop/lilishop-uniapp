@@ -92,11 +92,9 @@ const loadError = ref('')
 const hasGenerated = ref(false)
 let dp: any = null
 
+let st2 = (size: number) => size
 // #ifdef MP-WEIXIN
-const st2 = (size: number) => size * 2
-// #endif
-// #ifndef MP-WEIXIN
-const st2 = (size: number) => size
+st2 = (size: number) => size * 2
 // #endif
 
 watch(

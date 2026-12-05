@@ -31,7 +31,7 @@ import { ref, computed } from 'vue'
 import { onLoad, onReachBottom } from '@dcloudio/uni-app'
 import { useStore } from '@/store'
 import { getThemeStyle } from '@/utils/theme'
-import { getWalletLog } from '@/api/distribution'
+import { getWalletLog } from '@/api/members'
 import { assertActiveDistributor } from '@/utils/distributionStatus'
 
 const store = useStore()

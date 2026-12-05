@@ -232,7 +232,7 @@ const onSwiperChange = (e: any) => {
   currentSwiperIndex.value = e.detail.current
 }
 
-const previewGallery = (current: number) => {
+const previewGallery = (current: number | string) => {
   uni.previewImage({
     urls: galleryImages.value,
     current,

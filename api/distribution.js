@@ -231,3 +231,37 @@ export function getDistributionParent() {
     method: Method.GET,
   })
 }
+
+/** 查询当前分销员银行卡列表 */
+export function getBankCards() {
+  return http.request({
+    url: `/distribution/bank-card`,
+    method: Method.GET,
+  })
+}
+
+/** 添加分销员银行卡 */
+export function addBankCard(data) {
+  return http.request({
+    url: `/distribution/bank-card`,
+    method: Method.POST,
+    data,
+    header: { 'content-type': 'application/json' },
+  })
+}
+
+/** 删除分销员银行卡 */
+export function deleteBankCard(id) {
+  return http.request({
+    url: `/distribution/bank-card/${id}`,
+    method: Method.DELETE,
+  })
+}
+
+/** 设置分销员默认银行卡 */
+export function setDefaultBankCard(id) {
+  return http.request({
+    url: `/distribution/bank-card/${id}/default`,
+    method: Method.PUT,
+  })
+}

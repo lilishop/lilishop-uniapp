@@ -94,7 +94,7 @@ const item = computed(() => {
 // 面板保存过样式字段（options 级）才启用新样式，老数据走 item.style 体系
 const styled = computed(() => props.res && props.res.paddingTop !== undefined);
 
-const wrapperStyle = computed(() => {
+const wrapperStyle = computed<Record<string, any>>(() => {
   const res = props.res || {};
   if (styled.value) {
     const bg =

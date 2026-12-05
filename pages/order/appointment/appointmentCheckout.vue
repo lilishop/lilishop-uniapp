@@ -556,7 +556,7 @@ function onCityChange(groupIndex: number, field: any, e: any) {
   setFormAnswer(groupIndex, field.fieldKey, parts.slice(0, depth).join(' '))
 }
 
-function previewImage(list: string[], index: number) {
+function previewImage(list: string[], index: number | string) {
   uni.previewImage({ urls: list, current: list[index] })
 }
 

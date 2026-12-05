@@ -147,7 +147,7 @@ import { openIdLogin, loginCallback, webConnect } from '@/api/connect.js'
 import api from '@/config/api.js'
 import { sendMobile, smsLogin, userLogin } from '@/api/login'
 import myVerification from '@/components/verification/verification.vue'
-import verifyCode from '@/components/verify-code/verify-code'
+import verifyCode from '@/components/verify-code/verify-code.vue'
 import { getUserInfo } from '@/api/members'
 import { whetherNavigate } from '@/utils/Foundation'
 import storage from '@/utils/storage.js'
@@ -239,7 +239,7 @@ onMounted(() => {
 	// #ifdef H5
 	// 判断是否微信浏览器（仅 H5 有 window.navigator）
 	const ua = window.navigator.userAgent.toLowerCase()
-	if (ua.match(/MicroMessenger/i) == 'micromessenger') {
+	if (/micromessenger/i.test(ua)) {
 		wechatLogin.value = true
 		return
 	}
@@ -416,7 +416,7 @@ function methodFilter(codes: string[]) {
 async function nonH5OpenId(item: LoginListItem) {
 	let loginRes: UniApp.LoginRes | null = null
 	await uni.login({
-		provider: item.appcode,
+		provider: item.appcode as any,
 		// #ifdef MP-ALIPAY
 		scopes: 'auth_user',
 		// #endif
@@ -424,8 +424,8 @@ async function nonH5OpenId(item: LoginListItem) {
 			loginRes = res
 			uni.setStorageSync('type', item.code)
 			// #ifndef MP-WEIXIN
-			uni.setStorageSync('openid', res.authResult.openid)
-			res.authResult.unionId && uni.setStorageSync('unionId', res.authResult.unionId)
+			uni.setStorageSync('openid', (res.authResult as any)?.openid)
+			;(res.authResult as any)?.unionId && uni.setStorageSync('unionId', (res.authResult as any).unionId)
 			// #endif
 		},
 		fail() {
@@ -437,7 +437,7 @@ async function nonH5OpenId(item: LoginListItem) {
 		},
 		complete() {
 			uni.getUserInfo({
-				provider: item.appcode,
+				provider: item.appcode as any,
 				success(infoRes) {
 					uni.setStorageSync('nickname', infoRes.userInfo.nickName)
 					uni.setStorageSync('avatar', infoRes.userInfo.avatarUrl)

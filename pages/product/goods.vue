@@ -297,22 +297,22 @@ import { unitPrice, goodsFormatPrice, goodsDisplayPrice, isLogin, parseGoodsImag
 import { isNonPhysicalGoods, isAppointmentGoods } from '@/utils/goodsType.js'
 
 /************组件***************/
-import PromotionLayout from './product/promotion/-promotion'
-import PromotionDetailsLayout from './product/promotion/-promotion-details'
-import PromotionAssembleLayout from './product/promotion/-promotion-assemble-promotions'
-import PromotionAssembleListLayout from './product/promotion/-promotion-assemble-list'
-import PromotionCoupon from './product/promotion/-promotion-coupon'
-import GoodsIntro from './product/goods/-goods-intro'
+import PromotionLayout from './product/promotion/-promotion.vue'
+import PromotionDetailsLayout from './product/promotion/-promotion-details.vue'
+import PromotionAssembleLayout from './product/promotion/-promotion-assemble-promotions.vue'
+import PromotionAssembleListLayout from './product/promotion/-promotion-assemble-list.vue'
+import PromotionCoupon from './product/promotion/-promotion-coupon.vue'
+import GoodsIntro from './product/goods/-goods-intro.vue'
 import PaidMemberPrice from '@/components/paid-member-price/index.vue'
 import { getPaidMemberQuotes } from '@/api/paid-member'
-import GoodsRecommend from './product/goods/-goods-recommend'
-import storeLayout from './product/shop/-shop'
-import Evaluation from './product/evaluation/-evaluation'
-import GoodsSwiper from './product/goods/-goods-swiper'
-import popupGoods from '@/components/m-buy/goods'
+import GoodsRecommend from './product/goods/-goods-recommend.vue'
+import storeLayout from './product/shop/-shop.vue'
+import Evaluation from './product/evaluation/-evaluation.vue'
+import GoodsSwiper from './product/goods/-goods-swiper.vue'
+import popupGoods from '@/components/m-buy/goods.vue'
 import ArrivalNotice from '@/components/arrival-notice/index.vue'
-import shares from '@/components/m-share/index'
-import takeDownFormSaleGoods from '@/components/m-take-down-sale-goods/index'
+import shares from '@/components/m-share/index.vue'
+import takeDownFormSaleGoods from '@/components/m-take-down-sale-goods/index.vue'
 import setup from './product/popup/popup'
 
 const store = useStore()
@@ -454,7 +454,7 @@ function share() {
 }
 
 function emptyPromotion(): boolean {
-  if (PromotionList.value == "" || PromotionList.value == null || PromotionList.value == []) {
+  if (!PromotionList.value || (Array.isArray(PromotionList.value) && PromotionList.value.length === 0)) {
     return true
   }
   return false

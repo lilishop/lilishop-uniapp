@@ -30,7 +30,7 @@ export function getGoodsRelated(params) {
  * @param skuId 商品ID
  * @returns {AxiosPromise}
  */
- export function getGoods(skuId, goodsId) {
+ export function getGoods(skuId, goodsId = undefined) {
   return http.request({
     url: `/goods/goods/sku/${goodsId}/${skuId}`,
     method: Method.GET,

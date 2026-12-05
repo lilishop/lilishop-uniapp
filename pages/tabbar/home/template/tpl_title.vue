@@ -51,7 +51,7 @@ const wrapperStyle = computed(() => {
     overflow:
       Number(res.radiusTop) > 0 || Number(res.radiusBottom) > 0 ? "hidden" : "visible",
     background: "#ffffff",
-    boxSizing: "border-box",
+    boxSizing: "border-box" as const,
   };
 });
 

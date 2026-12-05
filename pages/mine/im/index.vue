@@ -121,10 +121,10 @@
         :style="{ position:'fixed' , bottom:(inputHeight+66)+'px' , width:  '100%' }">
         <view class="cart-message" v-if="showHide && !localImGoodsId && showHideModel">
           <view class="goods-card float-goods-card">
-            <view class="image-box" @click="jumpGoodDesc(item)">
+            <view class="image-box" @click="jumpGoodDesc(goodListData)">
               <image class="image" :src="goodListData.thumbnail" mode="aspectFill"></image>
             </view>
-            <view class="goods-desc" @click="jumpGoodDesc(item)">
+            <view class="goods-desc" @click="jumpGoodDesc(goodListData)">
               <view class="goods-desc-name">
                 <text class="goods-card-goods-name">{{ goodListData.goodsName }}</text>
               </view>
@@ -226,7 +226,7 @@ const msg = ref('')
 const go = ref(0)
 const user = ref<Record<string, any>>({})
 const toUser = ref<Record<string, any>>({})
-const scrollHeight = ref(0)
+const scrollHeight = ref<number | string>(0)
 const ws = new SocketService()
 const resolve = ref<Record<string, any>>({})
 const goodListData = ref<Record<string, any>>({})

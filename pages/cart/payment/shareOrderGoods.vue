@@ -11,10 +11,10 @@
         <span v-if="master.toBeGroupedNum">
           还差<span class="num">{{master.toBeGroupedNum || 0}}</span>人，赶快邀请好友拼单吧
         </span>
-        <span v-if="isBuy &&!master.toBeGroupedNum >0">
+        <span v-if="isBuy && !(master.toBeGroupedNum > 0)">
           已成功拼团
         </span>
-        <span v-if="!master.toBeGroupedNum >0">
+        <span v-if="!(master.toBeGroupedNum > 0)">
           拼团已结束
         </span>
       </div>
@@ -92,9 +92,9 @@ import { onLoad } from '@dcloudio/uni-app'
 import { useStore } from '@/store'
 import { getGoods } from '@/api/goods.js'
 import { getPinTuanShare } from '@/api/order'
-import shares from '@/components/m-share/index'
+import shares from '@/components/m-share/index.vue'
 import storage from '@/utils/storage.js'
-import popupGoods from '@/components/m-buy/goods'
+import popupGoods from '@/components/m-buy/goods.vue'
 import { unitPrice } from '@/utils/filters.js'
 import { getThemeStyle } from '@/utils/theme'
 
@@ -196,7 +196,7 @@ async function init(sn: string, sku: string) {
       res.data.result.pintuanMemberVOS.filter((item: any) => item.orderSn == '')[0]
 
     if (
-      storage.getUserInfo(routers.value.sku, routers.value.goodsId).id ==
+      storage.getUserInfo().id ==
       master.value.memberId
     ) {
       isMaster.value = true

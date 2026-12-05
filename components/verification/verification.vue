@@ -149,7 +149,7 @@ const state = reactive({
   sliderHeight: '',
   // 平涂宽度
   sliderWidth: '',
-  scHight: 0,
+  scHight: 0 as number | string,
   // 原图
   img: '',
   // 拼图
@@ -185,7 +185,7 @@ function getCode() {
   state.col = '#b3afae'
   state.hasImg = '图片加载中...'
   if (!storage.getUuid()) {
-    storage.setUuid(uuid.v1())
+    storage.setUuid((uuid as any).v1())
   }
   uni.request({
     url: sliderBaseUrl.value + '/common/slider/' + props.business,

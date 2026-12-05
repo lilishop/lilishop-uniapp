@@ -489,18 +489,24 @@ import config from '@/config/config'
 import { useStore } from '@/store'
 import { isLogin, navigateToLogin, unitPrice } from '@/utils/filters.js'
 // #ifndef APP-PLUS
-import { LiveChatService } from './utils/liveChat.js'
-import { LiveMqttService } from './utils/liveMqtt.js'
+import { LiveChatService as _LiveChatService } from './utils/liveChat.js'
+import { LiveMqttService as _LiveMqttService } from './utils/liveMqtt.js'
+// #endif
+let LiveChatService: any
+let LiveMqttService: any
+// #ifndef APP-PLUS
+LiveChatService = _LiveChatService
+LiveMqttService = _LiveMqttService
 // #endif
 // #ifdef APP-PLUS
-class LiveChatService {
+LiveChatService = class {
   userInfo: any = {}
   constructor(_options: any = {}) {}
   setGroupID(_id: string) {}
   async initTencentIm(_viewLiveResult?: any) {}
   cleanup() {}
 }
-class LiveMqttService {
+LiveMqttService = class {
   userId: any = null
   mqttClient: any = null
   constructor(_liveId: any, userId: any) {
@@ -571,16 +577,11 @@ const hlsHttpFallbackUsed = ref(false)
 const lastHlsPullUrl = ref('')
 
 // hls.js 播放器实例与视频节点不经过 Vue 响应式代理，避免干扰其内部状态管理
-// #ifdef H5
-let hlsInstance: InstanceType<typeof Hls> | null = null
-// #endif
-// #ifndef H5
 let hlsInstance: any = null
-// #endif
 let hlsVideoElement: HTMLVideoElement | null = null
 let hlsVideoClickHandler: (() => void) | null = null
-let liveMqttService: InstanceType<typeof LiveMqttService> | null = null
-let liveChatService: InstanceType<typeof LiveChatService> | null = null
+let liveMqttService: any = null
+let liveChatService: any = null
 
 const isLiving = computed(() => roomInfo.value.liveStatus === LIVE_STATUS.LIVING)
 

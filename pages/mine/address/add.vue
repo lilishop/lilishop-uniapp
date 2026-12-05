@@ -80,7 +80,7 @@
         <text class="default-title">设为默认地址</text>
         <text class="default-hint">下单时优先使用这个地址</text>
       </view>
-      <switch :checked="!!form.isDefault" :color="mainColor" @change="form.isDefault = $event.detail.value" />
+      <switch :checked="!!form.isDefault" :color="mainColor" @change="form.isDefault = ($event as any).detail.value" />
     </view>
     <view class="address-footer">
       <button class="address-primary-button" :disabled="importing" @click="save">保存收货地址</button>
@@ -103,7 +103,7 @@ import { onLoad, onShow, onReady } from '@dcloudio/uni-app'
 import { useStore } from '@/store'
 import { addAddress as addAddressApi, editAddress, getAddressDetail } from '@/api/address.js'
 import MCity from '@/components/m-city/m-city.vue'
-import uniMap from '@/components/uniMap'
+import uniMap from '@/components/uniMap.vue'
 import permision from '@/js_sdk/wa-permission/permission.js'
 import { getThemeStyle } from '@/utils/theme'
 import { getRegionsById } from '@/api/common.js'

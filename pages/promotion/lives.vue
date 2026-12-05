@@ -106,7 +106,7 @@ const background = ref({
   background: '#ff9f28',
 })
 
-const params = ref([
+const params = ref<Array<{ pageNumber: number; pageSize: number; status?: string; name?: string }>>([
   {
     pageNumber: 1,
     pageSize: 10,

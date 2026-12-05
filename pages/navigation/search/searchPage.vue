@@ -501,7 +501,7 @@ function repick() {
 	loadData()
 }
 
-function handleSort(val: any, _index: number, type: string, parent?: any) {
+function handleSort(val: any, _index: number | string, type: string, parent?: any) {
 	if (type == 'prop') {
 		val.parent = parent.key
 	}

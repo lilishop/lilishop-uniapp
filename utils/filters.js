@@ -24,7 +24,7 @@ export function parseGoodsImageUrl(item, fallback = config.logo) {
  * @param location
  * @returns {*}
  */
-export function unitPrice (val, unit, location) {
+export function unitPrice (val, unit = "", location = "") {
   if (!val) val = 0;
   let price = Foundation.formatPrice(val);
   if (location === "before") {
@@ -352,7 +352,7 @@ export function clearStrComma (str) {
  * @param val  如果为auth则判断是否登录
  * 如果传入 auth 则为判断是否登录
  */
-export function isLogin (val) {
+export function isLogin (val = undefined) {
   let userInfo = storage.getUserInfo();
   if (val == "auth") {
     return userInfo && userInfo.id ? true : false;

@@ -133,7 +133,7 @@ function toComment(id: string | number, gradeVal: string | number) {
   })
 }
 
-function previewImg(urls: string[], index: number) {
+function previewImg(urls: string[], index: number | string) {
   uni.previewImage({
     urls,
     indicator: 'number',

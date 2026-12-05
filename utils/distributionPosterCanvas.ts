@@ -15,11 +15,9 @@ const SLOGAN_FONT_SIZE = 24
 const NAME_LINE_HEIGHT = 38
 const SLOGAN_LINE_HEIGHT = 32
 
+let st2 = (size: number) => size
 // #ifdef MP-WEIXIN
-const st2 = (size: number) => size * 2
-// #endif
-// #ifndef MP-WEIXIN
-const st2 = (size: number) => size
+st2 = (size: number) => size * 2
 // #endif
 
 export interface DistributionPosterOptions {

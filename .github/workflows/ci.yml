@@ -1,0 +1,44 @@
+# Lilishop 移动端（uni-app Vue 3）CI：执行 vue-tsc 静态类型门禁与回归脚本测试
+# @author Bulbasaur
+# @since 2026-12-05
+
+name: CI
+
+on:
+  push:
+    branches:
+      - master
+      - main
+  pull_request:
+    branches:
+      - master
+      - main
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  typecheck-and-test:
+    name: Typecheck & Unit Tests (Node 22)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run vue-tsc typecheck
+        run: npm run typecheck
+
+      - name: Run unit tests
+        run: npm test

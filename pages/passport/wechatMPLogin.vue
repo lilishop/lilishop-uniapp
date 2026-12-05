@@ -6,7 +6,7 @@
 			<div class="tips">
 				为了更好地用户体验，需要您授权手机号
 			</div>
-			<button class="register" type="primary" open-type="getPhoneNumber" @getphonenumber="getPhoneNumber">
+			<button class="register" :type="('primary' as any)" open-type="getPhoneNumber" @getphonenumber="getPhoneNumber">
 				去授权
 			</button>
 		</u-modal>

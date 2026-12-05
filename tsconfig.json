@@ -1,0 +1,42 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "strict": false,
+    "noEmit": true,
+    "allowJs": true,
+    "checkJs": false,
+    "skipLibCheck": true,
+    "resolveJsonModule": true,
+    "isolatedModules": false,
+    "esModuleInterop": true,
+    "ignoreDeprecations": "5.0",
+    "baseUrl": ".",
+    "paths": {
+      "@/*": ["./*"]
+    },
+    "types": ["@dcloudio/types"]
+  },
+  "include": [
+    "types/**/*.d.ts",
+    "App.vue",
+    "pages/**/*.vue",
+    "pages/**/*.ts",
+    "pages-sub/**/*.vue",
+    "pages-sub/**/*.ts",
+    "components/**/*.vue",
+    "components/**/*.ts",
+    "utils/**/*.ts",
+    "store/**/*.ts"
+  ],
+  "exclude": [
+    "node_modules",
+    "unpackage",
+    "uni_modules",
+    "js_sdk",
+    "hybrid",
+    "scripts"
+  ]
+}

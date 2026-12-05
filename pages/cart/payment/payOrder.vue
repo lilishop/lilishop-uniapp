@@ -45,7 +45,7 @@
         class="payItem payItem-method"
         v-for="(item, index) in payList"
         :key="index"
-        @click="awaitPay(item, index)"
+        @click="awaitPay(item)"
       >
         <view class="method-left">
           <template v-if="item == 'ALIPAY'">
@@ -180,7 +180,7 @@ function cashierData() {
 
       // #ifdef H5
       const ua = window.navigator.userAgent.toLowerCase()
-      if (ua.match(/MicroMessenger/i) == 'micromessenger') {
+      if (/micromessenger/i.test(ua)) {
         payList.value = res.data.result.support.filter((item: string) => item != 'ALIPAY')
         if (orderType.value == 'RECHARGE') {
           payList.value = res.data.result.support.filter((item: string) => item == 'WECHAT')
@@ -354,7 +354,7 @@ function isWeiXin() {
   // #ifdef H5
   if (typeof window === 'undefined' || !window.navigator?.userAgent) return false
   const ua = window.navigator.userAgent.toLowerCase()
-  return ua.match(/MicroMessenger/i) == 'micromessenger'
+  return /micromessenger/i.test(ua)
   // #endif
   // #ifndef H5
   return false

@@ -34,7 +34,7 @@ export function useGoodsListCommon() {
   const unicode = (str: string) => {
     var value = ''
     for (var i = 0; i < str.length; i++) {
-      value += '\\u' + leftZero4(parseInt(str.charCodeAt(i).toString(16)))
+      value += '\\u' + leftZero4(String(parseInt(str.charCodeAt(i).toString(16))))
     }
     return value
   }

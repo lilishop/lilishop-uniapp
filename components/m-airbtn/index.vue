@@ -56,11 +56,10 @@ const openApp = () => {
   let t = `${config.schemeLink}pages${src}`
 
   try {
-    var e = window.navigator.userAgent.toLowerCase(),
-      n = e.match(/cpu iphone os (.*?) like mac os/);
-    if (
-      ((n = null !== n ? n[1].replace(/_/g, ".") : 0), parseInt(String(n), 10) >= 9)
-    ) {
+    const e = window.navigator.userAgent.toLowerCase();
+    const match = e.match(/cpu iphone os (.*?) like mac os/);
+    const iosVer = match !== null ? match[1].replace(/_/g, ".") : "0";
+    if (parseInt(iosVer, 10) >= 9) {
       window.location.href = t
 
       downloadApp()
