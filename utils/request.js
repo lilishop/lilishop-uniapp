@@ -148,18 +148,31 @@ http.interceptors.response.use(
 			uni.hideLoading();
 		} catch (e) { }
 		let token = storage.getAccessToken();
+		let oldRefreshToken = storage.getRefreshToken();
+		const isUnauthorized =
+			response.statusCode === 401 ||
+			response.data?.code === 401 ||
+			response.data?.code === 20004;
 		if (
-			(token && response.statusCode === 403) ||
-			response.data.status === 403
+			isUnauthorized &&
+			(token || oldRefreshToken) &&
+			!response.config?._retryAfterRefresh
 		) {
+			response.config._retryAfterRefresh = true;
 			if (!isRefreshing) {
-				console.log('旧token', token)
 				isRefreshing = true;
 				storage.setAccessToken('')
-				let oldRefreshToken = storage.getRefreshToken();
-				//调用刷新token的接口
+				if (!oldRefreshToken) {
+					isRefreshing = false;
+					cleanStorage();
+					return response;
+				}
+				// 调用刷新 token 的接口，成功后重放并发队列中的请求
 				return refreshTokenFn(oldRefreshToken)
 					.then((res) => {
+						if (!res?.data?.success || !res?.data?.result?.accessToken) {
+							throw new Error(res?.data?.message || '刷新令牌失败');
+						}
 						let {
 							accessToken,
 							refreshToken
@@ -167,15 +180,17 @@ http.interceptors.response.use(
 						storage.setAccessToken(accessToken);
 						storage.setRefreshToken(refreshToken);
 
-						response.header.accessToken = `${accessToken}`;
-						// token 刷新后将数组的方法重新执行
-						console.log('接口队列', requests, '新token', accessToken)
+						response.config.header = {
+							...(response.config.header || {}),
+							accessToken: `${accessToken}`
+						};
 						requests.forEach((cb) => cb(accessToken));
 						requests = []; // 重新请求完清空
 						return http.request(response.config);
 					})
 					.catch((err) => {
 						console.log('刷新token报错' + oldRefreshToken, err)
+						requests = [];
 						cleanStorage();
 						return Promise.reject(err);
 					})
@@ -186,29 +201,38 @@ http.interceptors.response.use(
 				// 返回未执行 resolve 的 Promise
 				return new Promise((resolve) => {
 					// 用函数形式将 resolve 存入，等待刷新后再执行
-					requests.push((token) => {
-						response.header.accessToken = `${token}`;
+					requests.push((newToken) => {
+						response.config.header = {
+							...(response.config.header || {}),
+							accessToken: `${newToken}`
+						};
 						resolve(http.request(response.config));
 					});
 				});
 			}
 
-			// 如果当前返回没登录
-		} else if (
-			(!token && !storage.getRefreshToken() && response.statusCode === 403) ||
-			response.data.code === 403
-		) {
-			console.log('没有token 以及刷新token 内容', token, storage.getRefreshToken())
+			// 未登录或刷新后仍 401
+		} else if (isUnauthorized) {
 			cleanStorage();
 
-			// 如果当前状态码为正常但是success为不正常时
+			// 已登录但无权限：仅提示，不清理登录态
+		} else if (response.statusCode === 403) {
+			uni.showToast({
+				title: (response.data && response.data.message) || "抱歉，您没有访问权限",
+				icon: "none",
+				duration: 1500
+			});
+
+			// 业务失败 / 参数异常 / 服务端 500
 		} else if (
 			(response.statusCode == 200 && !response.data.success) ||
-			response.statusCode == 400
+			response.statusCode == 400 ||
+			response.statusCode >= 500
 		) {
-			if (response.data.message) {
+			const msg = (response.data && response.data.message) || (response.statusCode >= 500 ? "系统异常，请稍后重试" : "");
+			if (msg) {
 				uni.showToast({
-					title: response.data.message,
+					title: msg,
 					icon: "none",
 					duration: 1500,
 					success: function () {
