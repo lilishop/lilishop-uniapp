@@ -14,6 +14,7 @@ const supportsStripTypes = typeof require('node:module').stripTypeScriptTypes ==
 const needsDetectModuleFlag = major === 21 || (major === 22 && minor < 12);
 
 const suites = [
+  { name: 'test:api-config', script: 'scripts/test-api-config.mjs', detectModule: true },
   { name: 'test:payment-orders', script: 'scripts/test-payment-orders.mjs' },
   { name: 'test:arrival-notice', script: 'scripts/test-arrival-notice.mjs' },
   { name: 'test:mqtt-app-runtime', script: 'scripts/test-mqtt-app-runtime.js' },

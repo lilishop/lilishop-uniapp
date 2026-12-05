@@ -24,4 +24,8 @@ if (hbuilderModules) {
   }
 }
 
-export default { plugins: [uni()], resolve: { alias } };
+export default {
+  envPrefix: ['VITE_', 'VUE_APP_'],
+  plugins: [uni()],
+  resolve: { alias },
+};

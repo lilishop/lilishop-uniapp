@@ -6,6 +6,7 @@
   "scripts": {
     "typecheck": "vue-tsc --noEmit",
     "test": "node scripts/run-tests.mjs",
+    "test:api-config": "node --experimental-detect-module scripts/test-api-config.mjs",
     "test:payment-orders": "node scripts/test-payment-orders.mjs",
     "test:arrival-notice": "node scripts/test-arrival-notice.mjs",
     "postinstall": "patch-package && node scripts/patch-mqtt-abort.js",
