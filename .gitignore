@@ -2,3 +2,5 @@ node_modules/
 unpackage/
 .DS_Store
 .idea/
+.env.local
+.env.*.local

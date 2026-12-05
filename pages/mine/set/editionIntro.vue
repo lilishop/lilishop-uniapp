@@ -94,6 +94,10 @@ function navigateTo(url: string) {
 }
 
 function openAppStoreRating() {
+  if (!config.iosAppId) {
+    uni.showToast({ title: '暂未配置应用商店地址', duration: 2000, icon: 'none' })
+    return
+  }
   plus.runtime.launchApplication({
     action: `itms-apps://itunes.apple.com/app/${config.iosAppId}?action=write-review`,
   })

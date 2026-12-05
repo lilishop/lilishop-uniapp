@@ -72,6 +72,10 @@ function wechatMap() {
 
 function posToCity(latitude: number, longitude: number) {
 	return new Promise<any>((resolve, reject) => {
+		if (!config.aMapKey) {
+			reject('未配置高德地图 Web 服务 Key')
+			return
+		}
 		uni.request({
 			url: 'https://restapi.amap.com/v3/geocode/regeo',
 			method: 'GET',

@@ -95,8 +95,8 @@
                 "payment" : {
                     "weixin" : {
                         "__platform__" : [ "ios", "android" ],
-                        "appid" : "wx32788b91bdb614c0",
-                        "UniversalLinks" : "https://m-b2b2c.pickmall.cn/app/"
+                        "appid" : "",
+                        "UniversalLinks" : ""
                     },
                     "alipay" : {
                         "__platform__" : [ "ios", "android" ]
@@ -105,32 +105,32 @@
                 "ad" : {},
                 "share" : {
                     "weixin" : {
-                        "appid" : "wx32788b91bdb614c0",
-                        "UniversalLinks" : "https://m-b2b2c.pickmall.cn/app/"
+                        "appid" : "",
+                        "UniversalLinks" : ""
                     }
                 },
                 "oauth" : {
                     "weixin" : {
-                        "appid" : "wx32788b91bdb614c0",
-                        "appsecret" : "230233cef7520ee935bbecad372a370e",
-                        "UniversalLinks" : "https://m-b2b2c.pickmall.cn/app/"
+                        "appid" : "",
+                        "appsecret" : "",
+                        "UniversalLinks" : ""
                     },
                     "apple" : {},
                     "qq" : {
-                        "appid" : "101918503"
+                        "appid" : ""
                     }
                 },
                 "geolocation" : {
                     "amap" : {
                         "__platform__" : [ "ios", "android" ],
-                        "appkey_ios" : "48e85877d7d8877661aeb7392c54deff",
-                        "appkey_android" : "fb3f1ccb34616c70f068aa950f3e27df"
+                        "appkey_ios" : "",
+                        "appkey_android" : ""
                     }
                 },
                 "maps" : {
                     "amap" : {
-                        "appkey_ios" : "48e85877d7d8877661aeb7392c54deff",
-                        "appkey_android" : "fb3f1ccb34616c70f068aa950f3e27df"
+                        "appkey_ios" : "",
+                        "appkey_android" : ""
                     }
                 },
                 "push" : {}
@@ -193,7 +193,7 @@
         /* 小程序特有相关 */
         "usingComponents" : true,
         "lazyCodeLoading" : "requiredComponents",
-        "appid" : "wx6f10f29075dc1b0b",
+        "appid" : "",
         "optimization" : {
             "subPackages" : true
         },

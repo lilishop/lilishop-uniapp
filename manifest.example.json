@@ -1,0 +1,62 @@
+{
+    /*
+     * uni-app 应用配置示例（Author: Bulbasaur, Since: 2026-12-05）
+     * 说明：参考下方 sdkConfigs 与 mp-weixin 字段在本地 manifest.json 中填写自有应用配置，
+     * 切勿将微信 appsecret、高德 SDK Key 等真实凭证提交到公开代码仓库。
+     */
+    "vueVersion" : "3",
+    "name" : "lilishop",
+    "appid" : "__UNI__YOUR_APP_ID",
+    "description" : "",
+    "versionName" : "5.0.4",
+    "versionCode" : 503,
+    "app-plus" : {
+        "distribute" : {
+            "sdkConfigs" : {
+                "payment" : {
+                    "weixin" : {
+                        "__platform__" : [ "ios", "android" ],
+                        "appid" : "YOUR_WECHAT_OPEN_APPID",
+                        "UniversalLinks" : "https://your-domain.example.com/app/"
+                    },
+                    "alipay" : {
+                        "__platform__" : [ "ios", "android" ]
+                    }
+                },
+                "share" : {
+                    "weixin" : {
+                        "appid" : "YOUR_WECHAT_OPEN_APPID",
+                        "UniversalLinks" : "https://your-domain.example.com/app/"
+                    }
+                },
+                "oauth" : {
+                    "weixin" : {
+                        "appid" : "YOUR_WECHAT_OPEN_APPID",
+                        "appsecret" : "YOUR_WECHAT_OPEN_APPSECRET",
+                        "UniversalLinks" : "https://your-domain.example.com/app/"
+                    },
+                    "apple" : {},
+                    "qq" : {
+                        "appid" : "YOUR_QQ_OPEN_APPID"
+                    }
+                },
+                "geolocation" : {
+                    "amap" : {
+                        "__platform__" : [ "ios", "android" ],
+                        "appkey_ios" : "YOUR_AMAP_IOS_KEY",
+                        "appkey_android" : "YOUR_AMAP_ANDROID_KEY"
+                    }
+                },
+                "maps" : {
+                    "amap" : {
+                        "appkey_ios" : "YOUR_AMAP_IOS_KEY",
+                        "appkey_android" : "YOUR_AMAP_ANDROID_KEY"
+                    }
+                }
+            }
+        }
+    },
+    "mp-weixin" : {
+        "appid" : "YOUR_MP_WEIXIN_APPID"
+    }
+}
