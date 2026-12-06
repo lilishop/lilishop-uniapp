@@ -497,14 +497,28 @@ function sendGoodsMessage() {
 function socket() {
   safeCloseSocket()
   try {
-    const url = config.baseWsUrl + '/' + storage.getAccessToken()
+    const token = storage.getAccessToken()
+    const url = String(config.baseWsUrl || '').replace(/\/+$/, '')
+    if (!url || !token) {
+      return
+    }
     const task = uni.connectSocket({
       url: url,
+      // 小程序/App 端在握手头附带令牌；H5 端通过建连后首帧 AUTH 握手认证，彻底避免令牌出现在 URL
+      header: {
+        accessToken: token,
+      },
       complete: () => {},
     })
     socketTask = task
     task.onOpen(function () {
       if (socketTask !== task) return
+      task.send({
+        data: JSON.stringify({
+          operation_type: 'AUTH',
+          context: token,
+        }),
+      })
       socketOpen.value = true
       reconnectCount.value = 0
     })
@@ -525,24 +539,25 @@ function socket() {
     task.onMessage(function (res) {
       if (socketTask !== task) return
       const data = JSON.parse(res.data as string)
-      console.log(data.result)
+      if (data.messageResultType == 'AUTH_SUCCESS') {
+        return
+      }
       if (data.messageResultType == 'MESSAGE') {
         msgList.value.push(data.result)
-        console.log(msgList.value)
       } else if (data.messageResultType == 'SYSTEM_TIPS') {
         uni.showToast({
           title: data.result?.message || '消息发送失败',
           icon: 'none',
         })
       }
-      console.log(data)
       msgGo()
     })
     task.onClose((res) => {
       if (socketTask !== task) return
       socketTask = null
       socketOpen.value = false
-      if (!isUnloading && res.code != null && res.code != 1000) {
+      // 1000 正常关闭、1008 鉴权失败/策略拒绝时不自动重连
+      if (!isUnloading && res.code != null && res.code != 1000 && res.code != 1008) {
         socket()
       }
     })

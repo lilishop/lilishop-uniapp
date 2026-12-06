@@ -4,7 +4,8 @@ class socketIO {
   constructor(data, time, url) {
     this.socketTask = null
     this.is_open_socket = false //避免重复连接
-    this.url = config.baseWsUrl + '/' + storage.getAccessToken()  //连接地址
+    // 令牌通过握手头与首帧 AUTH 发送，不再拼接在 URL 路径中
+    this.url = String(config.baseWsUrl || '').replace(/\/+$/, '')  //连接地址
     this.data = data ? data : null
     this.connectNum = 1 // 重连次数
     this.traderDetailIndex = 100 // traderDetailIndex ==2 重连
@@ -18,8 +19,10 @@ class socketIO {
   // 进入这个页面的时候创建websocket连接【整个页面随时使用】
   connectSocketInit (data) {
     this.data = data
+    const token = storage.getAccessToken()
     this.socketTask = uni.connectSocket({
       url: this.url,
+      header: token ? { accessToken: token } : {},
       success: () => {
         console.log("正准备建立websocket中...");
         // 返回实例
@@ -29,7 +32,12 @@ class socketIO {
     this.socketTask.onOpen((res) => {
       this.connectNum = 1
       console.log("WebSocket连接正常！");
-      this.send(data)
+      if (token) {
+        this.send({ operation_type: 'AUTH', context: token })
+      }
+      if (data) {
+        this.send(data)
+      }
       clearInterval(this.reconnectTimeOut)
       clearInterval(this.heartbeatInterval)
       this.is_open_socket = true;
