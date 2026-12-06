@@ -14,7 +14,8 @@
     <a href="https://pickmall.cn">🏠 官方网站</a> ·
     <a href="https://bdwx2tfwwt.feishu.cn/wiki/space/7675179368632617952?ccm_open_type=lark_wiki_spaceLink&open_tab_from=wiki_home">📖 产品文档</a> ·
     <a href="#2-在线演示">📱 在线演示</a> ·
-    <a href="#7-社区与支持">💬 微信交流群</a>
+    <a href="#4-快速开始quick-start">🚀 快速开始</a> ·
+    <a href="#8-社区与支持">💬 微信交流群</a>
   </p>
 
   <p>
@@ -85,20 +86,51 @@
 | 核心框架 | `uni-app` + `Vue 3` | 跨端开发框架（支持 Vue 3 语法与渲染） |
 | 状态管理 | `Vuex 4` | 全局登录态、购物车与用户状态管理 |
 | UI 组件库 | `uview-plus 3.x` | 适配 Vue 3 的 uni-app 多端 UI 组件库 |
-| 即时通讯 | `mqtt 5.x` / `@tencentcloud/chat` | 客服消息与实时通知推送 |
+| 即时通讯 | 原生 `WebSocket`（首帧 `AUTH` 握手）/ `mqtt 5.x` / `@tencentcloud/chat` | 在线客服消息收发、直播弹幕与实时通知推送 |
 | 音视频流 | `hls.js` | 直播流播放支持 |
-| 样式预处理 | `Sass (SCSS)` | 全局主题变量（`uni.scss`）与组件样式定制 |
+| 样式与质量 | `Sass (SCSS)` + `TypeScript (vue-tsc)` + Node 自动化测试 | 全局主题变量（`uni.scss`）、静态类型检查与核心工具单测 |
 
 ---
 
-## 4. 目录结构
+## 4. 快速开始（Quick Start）
+
+### 环境要求
+
+- **Node.js 18+**（用于安装依赖、运行 `postinstall` 补丁、单测与 `vue-tsc` 类型检查）
+- **HBuilderX**（推荐最新正式版，用于运行/发行 H5、微信小程序与 Android / iOS App）
+- 配套运行中的后端 API（`buyer-api :8888`、`manager-api :8887`、`im-api :8885`，参见 [`docker` 仓库一键联调](https://gitee.com/beijing_hongye_huicheng/docker)）
+
+### 本地配置与运行
+
+```bash
+# 1. 安装依赖（自动触发 postinstall 应用 patches/ 与 scripts/patch-mqtt-abort.js）
+npm install
+
+# 2. 复制环境变量模板并填写本地/自有配置（.env.local 已被 gitignore，切勿提交真实密钥）
+cp .env.example .env.local
+# 常用项：VITE_BUYER_API_URL / VITE_STORE_API_URL / VITE_IM_API_URL / VITE_MQTT_URL / VITE_MP_WEIXIN_APPID
+
+# 3. 可选：按 manifest.example.json 调整自有小程序 AppID 与三方 SDK 权限
+```
+
+- 在 **HBuilderX** 中导入本仓库，选择菜单 `运行 -> 运行到浏览器 / 微信开发者工具 / 手机或模拟器` 即可本地调试（使用 `docker/start-dev` 联调时会自动生成 `.env.local` 指向本地后端）。
+- 执行单元测试与静态类型检查：
+
+```bash
+npm test
+npm run typecheck
+```
+
+---
+
+## 5. 目录结构
 
 ```text
 lilishop-uniapp
 ├── api/                  # 各业务模块接口定义（会员、商品、订单、促销、IM 等）
 ├── components/           # 公共业务与基础组件
 ├── config/               # 全局配置目录
-│   ├── api.js            # 接口域名配置（buyer / im / mqtt）
+│   ├── api.js            # 接口域名配置（支持 VITE_* / VUE_APP_* 环境变量覆盖）
 │   └── config.js         # 商城名称、小程序 AppID、高德 Key、主题色等全局参数
 ├── hybrid/               # App 端本地 HTML 资源（如异常页、WebView 辅助页）
 ├── js_sdk/               # 第三方及 uni-app 插件 SDK
@@ -110,45 +142,49 @@ lilishop-uniapp
 │   ├── cart/             # 购物车与结算页分包
 │   ├── order/            # 订单列表、详情、售后、物流、发票分包
 │   ├── promotion/        # 秒杀、拼团、砍价、积分商城、分销、直播等营销分包
-│   ├── mine/             # 个人中心、钱包、积分、收藏、地址管理分包
+│   ├── mine/             # 个人中心、钱包、积分、收藏、地址管理、IM 客服分包
 │   ├── floor/            # 可视化装修楼层组件与专题页
 │   └── navigation/       # 导航与搜索相关页面
 ├── patches/              # patch-package 第三方依赖补丁
-├── scripts/              # 构建与依赖修补脚本（如 postinstall 补丁）
+├── scripts/              # 依赖修补脚本与自动化测试入口 (run-tests.mjs)
 ├── static/               # 静态图片与字体资源
 ├── store/                # Vuex 状态管理
 ├── styles/               # 公共样式文件
 ├── uni_modules/          # uni_modules 模块（含 uview-plus 等）
 ├── utils/                # 请求拦截器、加密、校验、存储等工具函数
-├── App.vue               # 应用入口组件
-├── main.js               # 应用初始化入口
+├── .env.example          # 本地与三方配置环境变量示例模板
+├── manifest.example.json # 多端应用配置参考模板（脱敏示例）
 ├── manifest.json         # uni-app 多端应用配置（AppID、权限、SDK 配置等）
 ├── pages.json            # 页面路由、分包加载与导航栏配置
+├── tsconfig.json         # TypeScript / vue-tsc 类型检查配置
+├── vite.config.js        # Vite 构建与 envPrefix（VITE_ / VUE_APP_）配置
+├── App.vue               # 应用入口组件
+├── main.js               # 应用初始化入口
 └── uni.scss              # 全局 SCSS 变量与主题色定义
 ```
 
 ---
 
-## 5. 配套源码仓库
+## 6. 配套源码仓库
 
 本仓库专注于买家端 **H5 / 小程序 / APP**（`lilishop-uniapp`）。完整系统由以下四个核心仓库组成：
 
 | 仓库名称 | 职责说明 | 仓库地址 |
 | :--- | :--- | :--- |
 | **`lilishop`** | 后端服务源码（Spring Boot 4 / Java 21） | [Gitee](https://gitee.com/beijing_hongye_huicheng/lilishop) · [GitHub](https://github.com/lilishop/lilishop) |
-| **`lilishop-ui`** | PC 商城 / 商家端 / 运营管理端 / IM Web 前端 | [Gitee](https://gitee.com/beijing_hongye_huicheng/lilishop-ui) |
+| **`lilishop-ui`** | PC 商城 / 商家端 / 运营管理端 / IM Web 前端 | [Gitee](https://gitee.com/beijing_hongye_huicheng/lilishop-ui) · [GitHub](https://github.com/lilishop/lilishop-ui) |
 | **`lilishop-uniapp`** | 买家端 H5 / 微信小程序 / Android & iOS APP | [Gitee](https://gitee.com/beijing_hongye_huicheng/lilishop-uniapp) |
 | **`docker`** | 容器化部署编排、镜像与数据库脚本 | [Gitee](https://gitee.com/beijing_hongye_huicheng/docker) · [MySQL 脚本](https://gitee.com/beijing_hongye_huicheng/docker/tree/master/init/mysql) |
 
 ---
 
-## 6. 开源与授权
+## 7. 开源与授权
 
-本项目遵循 [Apache-2.0](./LICENSE) 开源协议，版权归 **北京宏业汇成科技有限公司** 所有。允许个人及企业免费用于学习、研究、修改和商业用途（需保留原始版权和许可声明）。
+本项目遵循 [Apache-2.0](./LICENSE) 开源协议（版权声明见 [NOTICE](./NOTICE)），版权归 **北京宏业汇成科技有限公司** 所有。允许个人及企业免费用于学习、研究、修改和商业用途（需保留原始版权和许可声明）。参与贡献与安全漏洞上报请参见 [CONTRIBUTING.md](./CONTRIBUTING.md) 与 [SECURITY.md](./SECURITY.md)。
 
 ---
 
-## 7. 社区与支持
+## 8. 社区与支持
 
 我们欢迎任何形式的交流与贡献。在提问前，请先查阅 [产品文档](https://bdwx2tfwwt.feishu.cn/wiki/space/7675179368632617952?ccm_open_type=lark_wiki_spaceLink&open_tab_from=wiki_home)，并参考 [《提问的智慧》](https://github.com/ryanhanwu/How-To-Ask-Questions-The-Smart-Way/blob/master/README-zh_CN.md) 以便高效沟通。
 
@@ -158,7 +194,7 @@ lilishop-uniapp
 
 ---
 
-## 8. 升级计划
+## 9. 升级计划
 
 > 更新日期：2026-11-27，依据各端提交记录及当前代码实现同步。
 

@@ -1,0 +1,40 @@
+name: 功能建议（Feature Request）
+description: 提出移动端业务能力、小程序原生体验或交互优化建议
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: dropdown
+    id: platform
+    attributes:
+      label: 目标平台
+      options:
+        - 全端（H5 / 微信小程序 / App）
+        - 微信小程序（MP-WEIXIN）
+        - H5
+        - Android / iOS App
+    validations:
+      required: true
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: 使用场景与痛点
+      description: 描述你希望解决的用户体验或业务流程问题
+    validations:
+      required: true
+
+  - type: textarea
+    id: solution
+    attributes:
+      label: 期望方案
+      description: 描述期望的页面交互或功能行为
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: contribute
+    attributes:
+      label: 参与共建意愿
+      options:
+        - label: 我愿意在方案达成一致后提交 PR 参与实现
+          required: false

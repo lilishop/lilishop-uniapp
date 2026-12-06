@@ -14,6 +14,7 @@
     <a href="https://pickmall.cn">🏠 Official Website</a> ·
     <a href="https://bdwx2tfwwt.feishu.cn/wiki/space/7675179368632617952?ccm_open_type=lark_wiki_spaceLink&open_tab_from=wiki_home">📖 Product Documentation</a> ·
     <a href="#2-online-demo">📱 Online Demo</a> ·
+    <a href="#4-quick-start">🚀 Quick Start</a> ·
     <a href="https://github.com/lilishop/lilishop">💻 GitHub</a>
   </p>
 
@@ -80,20 +81,51 @@ This repository (`lilishop-uniapp`) is the **Mobile Buyer Client** of Lilishop, 
 | Core Framework | `uni-app` + `Vue 3` | Cross-platform framework with Vue 3 support |
 | State Management | `Vuex 4` | Global auth, cart, and user state management |
 | UI Library | `uview-plus 3.x` | Vue 3 compatible uni-app multi-platform UI library |
-| Messaging & IM | `mqtt 5.x` / `@tencentcloud/chat` | Real-time customer service and notification push |
+| Messaging & IM | Native `WebSocket` (first-frame `AUTH`) / `mqtt 5.x` / `@tencentcloud/chat` | Customer service chat, live-room messaging, and real-time push |
 | Video Streaming | `hls.js` | Live streaming playback support |
-| CSS Preprocessor | `Sass (SCSS)` | Global theme variables (`uni.scss`) and styling |
+| Styling & Quality | `Sass (SCSS)` + `TypeScript (vue-tsc)` + Node test suite | Global theme variables (`uni.scss`), type checking, and unit tests |
 
 ---
 
-## 4. Directory Structure
+## 4. Quick Start
+
+### Prerequisites
+
+- **Node.js 18+** (for dependency install, `postinstall` patches, tests, and `vue-tsc` type checking)
+- **HBuilderX** (latest stable release for running/building H5, WeChat Mini Program, and Android/iOS apps)
+- Running backend APIs (`buyer-api :8888`, `manager-api :8887`, `im-api :8885` — see the [`docker` repository](https://gitee.com/beijing_hongye_huicheng/docker) for one-click local orchestration)
+
+### Configure & Run Locally
+
+```bash
+# 1. Install dependencies (automatically runs postinstall patches)
+npm install
+
+# 2. Copy the environment template and fill in your local/own settings (.env.local is gitignored)
+cp .env.example .env.local
+# Common variables: VITE_BUYER_API_URL / VITE_STORE_API_URL / VITE_IM_API_URL / VITE_MQTT_URL / VITE_MP_WEIXIN_APPID
+
+# 3. Optional: adjust your own Mini Program AppID and SDK permissions based on manifest.example.json
+```
+
+- Open the project in **HBuilderX** and run to Browser (H5), WeChat DevTools, or a mobile device/emulator (`docker/start-dev` automatically generates `.env.local` for local joint debugging).
+- Run automated tests and type checks:
+
+```bash
+npm test
+npm run typecheck
+```
+
+---
+
+## 5. Directory Structure
 
 ```text
 lilishop-uniapp
 ├── api/                  # API module definitions (member, goods, order, promotion, IM, etc.)
 ├── components/           # Shared business and base components
 ├── config/               # Global configuration
-│   ├── api.js            # API base URLs (buyer / im / mqtt)
+│   ├── api.js            # API base URLs (supports VITE_* / VUE_APP_* env overrides)
 │   └── config.js         # Mall name, Mini Program AppID, AMap Key, theme colors, etc.
 ├── hybrid/               # Local HTML assets for App WebView
 ├── js_sdk/               # Third-party and uni-app SDKs
@@ -105,43 +137,48 @@ lilishop-uniapp
 │   ├── cart/             # Shopping cart and checkout
 │   ├── order/            # Order list, detail, after-sales, logistics, invoice
 │   ├── promotion/        # Flash sale, group buy, bargain, points mall, distribution, live
-│   ├── mine/             # User center, wallet, points, favorites, addresses
+│   ├── mine/             # User center, wallet, points, favorites, addresses, IM chat
 │   ├── floor/            # Visual decoration floor components and topic pages
 │   └── navigation/       # Navigation and search pages
 ├── patches/              # patch-package patches for dependencies
-├── scripts/              # Build and postinstall runtime patch scripts
+├── scripts/              # Postinstall patch scripts and automated test runner (run-tests.mjs)
 ├── static/               # Static images and fonts
 ├── store/                # Vuex store modules
 ├── styles/               # Global stylesheets
 ├── uni_modules/          # uni_modules plugins (including uview-plus)
 ├── utils/                # Request interceptors, encryption, validators, storage helpers
-├── App.vue               # Root application component
-├── main.js               # Application entry point
+├── .env.example          # Environment variable template for local & third-party settings
+├── manifest.example.json # Sanitized multi-platform manifest template
 ├── manifest.json         # uni-app multi-platform configuration
 ├── pages.json            # Page routes, sub-packages, and navigation bar settings
+├── tsconfig.json         # TypeScript / vue-tsc configuration
+├── vite.config.js        # Vite build and envPrefix (VITE_ / VUE_APP_) configuration
+├── App.vue               # Root application component
+├── main.js               # Application entry point
 └── uni.scss              # Global SCSS variables and theme color definitions
 ```
 
 ---
 
-## 5. Related Repositories
+## 6. Related Repositories
 
 | Repository | Description | Links |
 | :--- | :--- | :--- |
 | **`lilishop`** | Backend Services (Spring Boot 4 / Java 21) | [Gitee](https://gitee.com/beijing_hongye_huicheng/lilishop) · [GitHub](https://github.com/lilishop/lilishop) |
-| **`lilishop-ui`** | PC Mall / Seller / Admin / IM Web Frontend | [Gitee](https://gitee.com/beijing_hongye_huicheng/lilishop-ui) |
+| **`lilishop-ui`** | PC Mall / Seller / Admin / IM Web Frontend | [Gitee](https://gitee.com/beijing_hongye_huicheng/lilishop-ui) · [GitHub](https://github.com/lilishop/lilishop-ui) |
 | **`lilishop-uniapp`** | Mobile Buyer Client (H5 / Mini Program / App) | [Gitee](https://gitee.com/beijing_hongye_huicheng/lilishop-uniapp) |
 | **`docker`** | Docker Compose, Images & SQL Init Scripts | [Gitee](https://gitee.com/beijing_hongye_huicheng/docker) · [MySQL Scripts](https://gitee.com/beijing_hongye_huicheng/docker/tree/master/init/mysql) |
 
 ---
 
-## 6. License
+## 7. License & Contributing
 
-Lilishop is licensed under the [Apache-2.0](./LICENSE) License. Copyright © 2020-2026 **Beijing Hongye Huicheng Technology Co., Ltd.**
+Lilishop is licensed under the [Apache-2.0](./LICENSE) License (see [NOTICE](./NOTICE)). Copyright © 2020-2026 **Beijing Hongye Huicheng Technology Co., Ltd.**  
+See [CONTRIBUTING.md](./CONTRIBUTING.md) and [SECURITY.md](./SECURITY.md) for contribution workflow and private vulnerability reporting.
 
 ---
 
-## 7. Recent Updates
+## 8. Recent Updates
 
 Dates indicate feature updates, not production releases.
 

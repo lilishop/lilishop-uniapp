@@ -1,0 +1,67 @@
+name: Bug 反馈（Bug Report）
+description: 反馈 H5、微信小程序或 Android / iOS App 端的程序缺陷与兼容问题
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        感谢反馈问题！请务必说明目标运行平台与复现步骤。
+        > ⚠️ 如涉及安全漏洞（鉴权缺陷、敏感信息泄露等），**切勿**公开提交 Issue，请查阅 `SECURITY.md` 通过私密渠道上报。
+
+  - type: dropdown
+    id: platform
+    attributes:
+      label: 运行平台
+      options:
+        - H5（手机浏览器 / 微信内置浏览器）
+        - 微信小程序（MP-WEIXIN）
+        - Android App
+        - iOS App
+        - 全端通用逻辑 / 构建脚本
+    validations:
+      required: true
+
+  - type: input
+    id: env
+    attributes:
+      label: 运行与构建环境
+      description: 请填写分支/提交哈希、HBuilderX 版本、Node.js 版本、设备型号与系统/微信版本
+      placeholder: "例如：master @ abc1234, HBuilderX 4.x, Node 20, iOS 18 / 微信 8.0.x"
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: 复现步骤
+      placeholder: |
+        1. 进入页面 ...
+        2. 执行操作 ...
+        3. 出现异常表现 ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: 预期行为与实际结果
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: 控制台报错或截图（请先脱敏 Token、AppSecret 与个人隐私）
+    validations:
+      required: false
+
+  - type: checkboxes
+    id: checklist
+    attributes:
+      label: 提交前确认
+      options:
+        - label: 我已检索过历史 Issue 与产品文档，确认不是重复问题
+          required: true
+        - label: 我已脱敏日志与截图中的真实 Token、密钥与个人隐私信息
+          required: true
