@@ -4,6 +4,10 @@
   "description": "Lilishop uni-app mobile client (Vue 3)",
   "main": "main.js",
   "scripts": {
+    "dev:h5": "node scripts/uni-cli.mjs",
+    "build:h5": "node scripts/uni-cli.mjs build",
+    "dev:mp-weixin": "node scripts/uni-cli.mjs -p mp-weixin",
+    "build:mp-weixin": "node scripts/uni-cli.mjs build -p mp-weixin",
     "typecheck": "vue-tsc --noEmit",
     "test": "node scripts/run-tests.mjs",
     "test:api-config": "node --experimental-detect-module scripts/test-api-config.mjs",
@@ -22,18 +26,26 @@
   },
   "license": "Apache-2.0",
   "dependencies": {
+    "@dcloudio/uni-app": "3.0.0-5030420261029002",
+    "@dcloudio/uni-components": "3.0.0-5030420261029002",
+    "@dcloudio/uni-h5": "3.0.0-5030420261029002",
+    "@dcloudio/uni-mp-weixin": "3.0.0-5030420261029002",
     "@tencentcloud/chat": "^3.5.5",
     "hls.js": "^1.6.16",
     "mqtt": "5.15.1",
     "sass": "^1.89.2",
     "uview-plus": "3.8.42",
+    "vue": "3.4.21",
     "vuex": "^4.1.0"
   },
   "devDependencies": {
-    "@dcloudio/types": "^3.4.32",
+    "@dcloudio/types": "3.4.31",
+    "@dcloudio/uni-cli-shared": "3.0.0-5030420261029002",
+    "@dcloudio/vite-plugin-uni": "3.0.0-5030420261029002",
     "patch-package": "^8.0.1",
     "postinstall-postinstall": "^2.1.0",
     "typescript": "~5.8.3",
+    "vite": "5.2.8",
     "vue-tsc": "^3.4.0"
   }
 }

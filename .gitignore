@@ -1,5 +1,6 @@
 node_modules/
 unpackage/
+dist/
 .DS_Store
 .idea/
 .env.local

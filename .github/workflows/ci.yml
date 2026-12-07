@@ -1,4 +1,4 @@
-# Lilishop 移动端（uni-app Vue 3）CI：执行 vue-tsc 静态类型门禁与回归脚本测试
+# Lilishop 移动端（uni-app Vue 3）CI：执行 vue-tsc 静态类型门禁、回归脚本测试与 H5/微信小程序纯 CLI 构建
 # @author Bulbasaur
 # @since 2026-12-05
 
@@ -21,7 +21,7 @@ concurrency:
 
 jobs:
   typecheck-and-test:
-    name: Typecheck & Unit Tests (Node 22)
+    name: Typecheck, Unit Tests & CLI Builds (Node 22)
     runs-on: ubuntu-latest
 
     steps:
@@ -42,3 +42,9 @@ jobs:
 
       - name: Run unit tests
         run: npm test
+
+      - name: Build H5 via CLI
+        run: npm run build:h5
+
+      - name: Build WeChat Mini Program via CLI
+        run: npm run build:mp-weixin

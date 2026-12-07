@@ -91,8 +91,8 @@ This repository (`lilishop-uniapp`) is the **Mobile Buyer Client** of Lilishop, 
 
 ### Prerequisites
 
-- **Node.js 18+** (for dependency install, `postinstall` patches, tests, and `vue-tsc` type checking)
-- **HBuilderX** (latest stable release for running/building H5, WeChat Mini Program, and Android/iOS apps)
+- **Node.js 22+** (22 LTS recommended for dependency install, `postinstall` patches, pure CLI builds for H5/WeChat Mini Program, tests, and `vue-tsc` type checking)
+- **HBuilderX** (optional: H5 and WeChat Mini Program now build cleanly via pure CLI without HBuilderX; HBuilderX remains supported for IDE debugging and Android/iOS App cloud builds)
 - Running backend APIs (`buyer-api :8888`, `manager-api :8887`, `im-api :8885` — see the [`docker` repository](https://gitee.com/beijing_hongye_huicheng/docker) for one-click local orchestration)
 
 ### Configure & Run Locally
@@ -108,7 +108,19 @@ cp .env.example .env.local
 # 3. Optional: adjust your own Mini Program AppID and SDK permissions based on manifest.example.json
 ```
 
-- Open the project in **HBuilderX** and run to Browser (H5), WeChat DevTools, or a mobile device/emulator (`docker/start-dev` automatically generates `.env.local` for local joint debugging).
+- **Option 1: Pure CLI dev & build (recommended, no HBuilderX required, CI-ready)**:
+
+```bash
+# H5 dev server / production build (outputs to dist/build/h5)
+npm run dev:h5
+npm run build:h5
+
+# WeChat Mini Program dev / production build (outputs to dist/build/mp-weixin for WeChat DevTools)
+npm run dev:mp-weixin
+npm run build:mp-weixin
+```
+
+- **Option 2: HBuilderX dual-mode**: Open the project in **HBuilderX** to run in Browser, WeChat DevTools, or a mobile device/emulator, or run Android/iOS cloud builds (`docker/start-dev` auto-detects `dev:h5` and generates `.env.local`).
 - Run automated tests and type checks:
 
 ```bash
@@ -141,7 +153,7 @@ lilishop-uniapp
 │   ├── floor/            # Visual decoration floor components and topic pages
 │   └── navigation/       # Navigation and search pages
 ├── patches/              # patch-package patches for dependencies
-├── scripts/              # Postinstall patch scripts and automated test runner (run-tests.mjs)
+├── scripts/              # Pure CLI wrapper (uni-cli.mjs), postinstall patches & test runner (run-tests.mjs)
 ├── static/               # Static images and fonts
 ├── store/                # Vuex store modules
 ├── styles/               # Global stylesheets

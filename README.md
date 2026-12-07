@@ -96,8 +96,8 @@
 
 ### 环境要求
 
-- **Node.js 18+**（用于安装依赖、运行 `postinstall` 补丁、单测与 `vue-tsc` 类型检查）
-- **HBuilderX**（推荐最新正式版，用于运行/发行 H5、微信小程序与 Android / iOS App）
+- **Node.js 22+**（推荐 22 LTS，用于安装依赖、运行 `postinstall` 补丁、纯 CLI 构建 H5/微信小程序、单测与 `vue-tsc` 类型检查）
+- **HBuilderX**（可选：H5 与微信小程序现已支持脱离 HBuilderX 纯 CLI 构建；Android / iOS App 云打包及真机基座调试仍可使用 HBuilderX）
 - 配套运行中的后端 API（`buyer-api :8888`、`manager-api :8887`、`im-api :8885`，参见 [`docker` 仓库一键联调](https://gitee.com/beijing_hongye_huicheng/docker)）
 
 ### 本地配置与运行
@@ -113,7 +113,19 @@ cp .env.example .env.local
 # 3. 可选：按 manifest.example.json 调整自有小程序 AppID 与三方 SDK 权限
 ```
 
-- 在 **HBuilderX** 中导入本仓库，选择菜单 `运行 -> 运行到浏览器 / 微信开发者工具 / 手机或模拟器` 即可本地调试（使用 `docker/start-dev` 联调时会自动生成 `.env.local` 指向本地后端）。
+- **方式一：纯 CLI 运行与构建（推荐，无需安装 HBuilderX，支持 CI 与 Docker 自动化）**：
+
+```bash
+# H5 本地热更新开发 / 生产构建（产物输出至 dist/build/h5）
+npm run dev:h5
+npm run build:h5
+
+# 微信小程序本地编译 / 生产构建（产物输出至 dist/build/mp-weixin，直接导入微信开发者工具）
+npm run dev:mp-weixin
+npm run build:mp-weixin
+```
+
+- **方式二：HBuilderX 双模兼容**：直接将本仓库导入 **HBuilderX**，选择 `运行 -> 运行到浏览器 / 微信开发者工具 / 手机或模拟器`，或执行 Android / iOS App 云打包（使用 `docker/start-dev` 联调时会自动探测 `dev:h5` 并生成 `.env.local`）。
 - 执行单元测试与静态类型检查：
 
 ```bash
@@ -146,7 +158,7 @@ lilishop-uniapp
 │   ├── floor/            # 可视化装修楼层组件与专题页
 │   └── navigation/       # 导航与搜索相关页面
 ├── patches/              # patch-package 第三方依赖补丁
-├── scripts/              # 依赖修补脚本与自动化测试入口 (run-tests.mjs)
+├── scripts/              # 纯 CLI 构建入口 (uni-cli.mjs)、依赖修补与自动化测试 (run-tests.mjs)
 ├── static/               # 静态图片与字体资源
 ├── store/                # Vuex 状态管理
 ├── styles/               # 公共样式文件
