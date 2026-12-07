@@ -223,10 +223,11 @@ http.interceptors.response.use(
 				duration: 1500
 			});
 
-			// 业务失败 / 参数异常 / 服务端 500
+			// 业务失败 / 参数异常 / 触发限流 429 / 服务端 500
 		} else if (
 			(response.statusCode == 200 && !response.data.success) ||
 			response.statusCode == 400 ||
+			response.statusCode === 429 ||
 			response.statusCode >= 500
 		) {
 			const msg = (response.data && response.data.message) || (response.statusCode >= 500 ? "系统异常，请稍后重试" : "");
