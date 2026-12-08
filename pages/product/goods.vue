@@ -677,31 +677,67 @@ function getGoodsCollectionFun(goodsId: any) {
   }
 }
 
+/** 从商品分类路径提取二级（兜底一级）分类 ID，用于同品类推荐匹配 */
+function resolveRecommendCategoryId(categoryPath: unknown): string {
+  if (typeof categoryPath !== 'string' || !categoryPath.trim()) {
+    return ''
+  }
+  const parts = categoryPath.split(',').map((part) => part.trim()).filter(Boolean)
+  if (parts.length >= 2) return parts[1]
+  return parts[0] || ''
+}
+
+/** 推荐列表按商品 SPU 去重并排除当前正在浏览的商品 */
+function normalizeRecommendGoods(records: any[], excludeGoodsId: unknown, limit: number) {
+  const exclude = excludeGoodsId != null ? String(excludeGoodsId) : ''
+  const seen = new Set<string>()
+  const result: any[] = []
+  for (const item of records || []) {
+    if (!item) continue
+    const gid = item.goodsId != null ? String(item.goodsId) : String(item.id || '')
+    if ((exclude && gid === exclude) || (gid && seen.has(gid))) continue
+    if (gid) seen.add(gid)
+    result.push({
+      ...item,
+      thumbnail: parseGoodsImageUrl(item.thumbnail),
+    })
+    if (result.length >= limit) break
+  }
+  return result
+}
+
 function getStoreRecommend() {
   getGoodsList({
     pageNumber: 1,
-    pageSize: 6,
+    pageSize: 12,
     storeId: goodsDetail.value.storeId,
     recommend: true,
   }).then((res: any) => {
-    recommendList.value = (res.data.result.records || []).map((item: any) => ({
-      ...item,
-      thumbnail: parseGoodsImageUrl(item.thumbnail),
-    }))
+    recommendList.value = normalizeRecommendGoods(
+      res.data?.result?.records || [],
+      goodsDetail.value.goodsId,
+      6,
+    )
   })
 }
 
 function getOtherLikeGoods() {
-  getGoodsList({
+  const categoryId = resolveRecommendCategoryId(goodsDetail.value.categoryPath)
+  const params: Record<string, any> = {
     pageNumber: 1,
-    pageSize: 10,
-    currentGoodsId: goodsDetail.value.id,
-    keyword: goodsDetail.value.name
-  }).then((res: any) => {
-    likeGoodsList.value = (res.data.result.records || []).map((item: any) => ({
-      ...item,
-      thumbnail: parseGoodsImageUrl(item.thumbnail),
-    }))
+    pageSize: 16,
+  }
+  if (categoryId) {
+    params.categoryId = categoryId
+  } else if (goodsDetail.value.goodsName) {
+    params.keyword = goodsDetail.value.goodsName
+  }
+  getGoodsList(params).then((res: any) => {
+    likeGoodsList.value = normalizeRecommendGoods(
+      res.data?.result?.records || [],
+      goodsDetail.value.goodsId,
+      10,
+    )
   })
 }
 
