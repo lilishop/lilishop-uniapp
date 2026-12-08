@@ -1,6 +1,6 @@
 <template>
   <view class="tool-wrapper">
-    <!-- 卡片 1: 资产与常用 -->
+    <!-- 卡片 1: 资产与常用（精简与顶部资产栏重复的“我的足迹”，将高频资产入口“礼品卡”顺移补位，保持 2×4 齐整） -->
     <view class="service-card">
       <view class="service-title-bar">
         <text class="service-title-text">资产与常用</text>
@@ -8,18 +8,8 @@
 
       <view class="service-grid">
         <view class="service-grid-item" @click="navigateTo('/pages/cart/coupon/couponCenter')">
-          <view class="grid-icon"><u-icon name="coupon" size="23" color="#555e6b" /></view>
+          <view class="grid-icon"><u-icon name="rmb-circle" size="23" color="#555e6b" /></view>
           <text class="grid-label">领券中心</text>
-        </view>
-
-        <view class="service-grid-item" @click="navigateTo('/pages/mine/point/myPoint')">
-          <view class="grid-icon"><u-icon name="integral" size="23" color="#555e6b" /></view>
-          <text class="grid-label">我的积分</text>
-        </view>
-
-        <view class="service-grid-item" @click="navigateTo('/pages/mine/signIn')">
-          <view class="grid-icon"><u-icon name="calendar" size="23" color="#555e6b" /></view>
-          <text class="grid-label">每日签到</text>
         </view>
 
         <view class="service-grid-item" @click="navigateTo('/pages/cart/coupon/myCoupon')">
@@ -27,14 +17,24 @@
           <text class="grid-label">优惠券</text>
         </view>
 
+        <view class="service-grid-item" @click="navigateTo('/pages/mine/point/myPoint')">
+          <view class="grid-icon"><u-icon name="integral" size="23" color="#555e6b" /></view>
+          <text class="grid-label">我的积分</text>
+        </view>
+
+        <view class="service-grid-item" @click="navigateTo('/pages/cart/gift-card/myGiftCards')">
+          <view class="grid-icon"><u-icon name="red-packet" size="23" color="#555e6b" /></view>
+          <text class="grid-label">礼品卡</text>
+        </view>
+
+        <view class="service-grid-item" @click="navigateTo('/pages/mine/signIn')">
+          <view class="grid-icon"><u-icon name="calendar" size="23" color="#555e6b" /></view>
+          <text class="grid-label">每日签到</text>
+        </view>
+
         <view class="service-grid-item" @click="navigateTo('/pages/mine/address/addressManage')">
           <view class="grid-icon"><u-icon name="map" size="23" color="#555e6b" /></view>
           <text class="grid-label">地址管理</text>
-        </view>
-
-        <view class="service-grid-item" @click="navigateTo('/pages/mine/myTracks')">
-          <view class="grid-icon"><u-icon name="clock" size="23" color="#555e6b" /></view>
-          <text class="grid-label">我的足迹</text>
         </view>
 
         <view class="service-grid-item" @click="navigateTo('/pages/mine/myCollect')">
@@ -66,11 +66,6 @@
           <text class="grid-label">抽奖活动</text>
         </view>
 
-        <view class="service-grid-item" @click="navigateTo('/pages/cart/gift-card/myGiftCards')">
-          <view class="grid-icon"><u-icon name="red-packet" size="23" color="#555e6b" /></view>
-          <text class="grid-label">礼品卡</text>
-        </view>
-
         <view class="service-grid-item" @click="navigateTo('/pages/promotion/bargain/log')">
           <view class="grid-icon"><u-icon name="tags" size="23" color="#555e6b" /></view>
           <text class="grid-label">砍价记录</text>
@@ -82,7 +77,7 @@
         </view>
 
         <view v-if="hasMerchantPermission" class="service-grid-item" @click="toMerchantWorkbench">
-          <view class="grid-icon"><u-icon name="setting" size="23" color="#555e6b" /></view>
+          <view class="grid-icon"><u-icon name="server-man" size="23" color="#555e6b" /></view>
           <text class="grid-label">商家工作台</text>
         </view>
 
@@ -97,7 +92,7 @@
         </view>
 
         <view class="service-grid-item" @click="navigateTo('/pages/mine/set/feedBack')">
-          <view class="grid-icon"><u-icon name="edit-pen" size="23" color="#555e6b" /></view>
+          <view class="grid-icon"><u-icon name="question-circle" size="23" color="#555e6b" /></view>
           <text class="grid-label">意见反馈</text>
         </view>
 
