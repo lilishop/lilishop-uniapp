@@ -16,12 +16,34 @@
       <text class="cart-summary">已选 {{ selectedCount }} 件</text>
       <button class="cart-edit" @click="toggleEdit">{{ isEdit ? '完成' : '编辑' }}</button>
     </view>
-    <!-- 空白页-->
-    <view v-if="!loading && !hasCartItems" class="empty">
-      <image src="/static/emptyCart.png" mode="aspectFit"></image>
-      <view class="empty-tips">
-        空空如也
-        <navigator class="navigator" url="/pages/tabbar/home/index" open-type="switchTab">随便逛逛</navigator>
+    <!-- 空白页与猜你喜欢推荐区 -->
+    <view v-if="!loading && !hasCartItems" class="empty-page">
+      <view class="empty">
+        <image src="/static/emptyCart.png" mode="aspectFit"></image>
+        <text class="empty-title">{{ loggedIn ? '购物车还是空的' : '登录后可同步购物车商品' }}</text>
+        <view class="empty-actions">
+          <view v-if="!loggedIn" class="empty-btn empty-btn--primary" @click="goLogin">去登录</view>
+          <view
+            class="empty-btn"
+            :class="loggedIn ? 'empty-btn--primary' : 'empty-btn--ghost'"
+            @click="goHome"
+          >
+            {{ loggedIn ? '去逛逛' : '随便逛逛' }}
+          </view>
+        </view>
+      </view>
+      <!-- 猜你喜欢双列推荐流（复用公共 m-goods-list 组件） -->
+      <view v-if="recommendGoods.length" class="cart-recommend">
+        <view class="recommend-header">
+          <view class="recommend-line"></view>
+          <text class="recommend-title">猜你喜欢</text>
+          <view class="recommend-line"></view>
+        </view>
+        <m-goods-list
+          :res="recommendGoods"
+          :store-name="false"
+          :tab-bar-gap="true"
+        />
       </view>
     </view>
     <!-- 店铺商品信息 -->
@@ -169,11 +191,13 @@
 import { ref, reactive, computed, onMounted } from 'vue'
 import { onShow, onPullDownRefresh } from '@dcloudio/uni-app'
 import * as API_Trade from '@/api/trade'
+import { getGoodsList } from '@/api/goods.js'
 import { debounce } from '@/utils/tools.js'
 import uniNumberBox from '@/components/uni-number-box.vue'
+import MGoodsList from '@/components/m-goods-list/list.vue'
 import config from '@/config/config'
 import { useStore } from '@/store'
-import { unitPrice, goodsFormatPrice, isLogin, forceLogin } from '@/utils/filters.js'
+import { unitPrice, goodsFormatPrice, isLogin, forceLogin, navigateToLogin, parseGoodsImageUrl } from '@/utils/filters.js'
 import { getThemeStyle } from '@/utils/theme'
 
 const store = useStore()
@@ -181,6 +205,9 @@ const store = useStore()
 const themeStyle = computed(() => getThemeStyle(store.state.theme))
 const lightColor = computed(() => store.getters.lightColor)
 const loading = ref(false)
+const loggedIn = ref(Boolean(isLogin('auth')))
+const recommendGoods = ref<any[]>([])
+const recommendLoaded = ref(false)
 const discountDetailsFlag = ref(false)
 const isInvalid = (val: any): boolean => {
   if (!val) return false
@@ -534,11 +561,48 @@ function formatNumber(val: any): string {
   return String(parseFloat(num.toFixed(2)))
 }
 
+/** 跳转登录页（兼容 H5 与微信小程序登录入口）。 */
+function goLogin() {
+  navigateToLogin()
+}
+
+/** 切回首页浏览商品。 */
+function goHome() {
+  uni.switchTab({
+    url: '/pages/tabbar/home/index',
+  })
+}
+
+/** 加载空态下方“猜你喜欢”推荐商品（仅首次空态加载一次，避免重复请求）。 */
+function loadRecommendGoods() {
+  if (recommendLoaded.value) return
+  recommendLoaded.value = true
+  getGoodsList({
+    pageNumber: 1,
+    pageSize: 10,
+    sort: 'buyCount',
+    order: 'desc',
+  })
+    .then((res: any) => {
+      const records = res?.data?.result?.records || []
+      recommendGoods.value = Array.isArray(records)
+        ? records.map((item: any) => ({
+            ...item,
+            thumbnail: parseGoodsImageUrl(item.thumbnail),
+          }))
+        : []
+    })
+    .catch(() => {
+      recommendLoaded.value = false
+    })
+}
+
 /**
  * 获取购物车数据
  */
 function getCardData() {
-  if (isLogin("auth")) {
+  loggedIn.value = Boolean(isLogin("auth"))
+  if (loggedIn.value) {
     uni.showLoading({
       title: "加载中",
     })
@@ -548,6 +612,9 @@ function getCardData() {
         uni.stopPullDownRefresh()
         if (result.data.success) {
           cartDetail.value = result.data.result
+          if (!cartDetail.value?.cartList?.length) {
+            loadRecommendGoods()
+          }
           let checkOuted = true
           for (let i = 0; i < cartDetail.value.cartList.length; i++) {
             let item = cartDetail.value.cartList[i]
@@ -576,9 +643,16 @@ function getCardData() {
           uni.stopPullDownRefresh()
         }
       })
-      .catch(() => { loading.value = false })
+      .catch(() => {
+        loading.value = false
+        loadRecommendGoods()
+      })
      if (store.state.isShowToast){ uni.hideLoading() }
   } else {
+     cartDetail.value = ""
+     loading.value = false
+     uni.stopPullDownRefresh()
+     loadRecommendGoods()
      if (store.state.isShowToast){ uni.hideLoading() }
   }
 }
@@ -1106,11 +1180,18 @@ page {
   }
 }
 
-/* 空白页（位于导航栏占位下方正常流式排布，避免覆盖顶部“购物车”标题栏） */
-.empty {
+/* 空白页与猜你喜欢推荐区（位于导航栏占位下方流式排布，避免大面积留白） */
+.empty-page {
   width: 100%;
   min-height: calc(100vh - 200rpx);
-  padding: 0 32rpx var(--window-bottom);
+  background: #f5f6f7;
+  padding-bottom: calc(32rpx + var(--window-bottom));
+  box-sizing: border-box;
+}
+
+.empty {
+  width: 100%;
+  padding: 64rpx 32rpx 52rpx;
   box-sizing: border-box;
   display: flex;
   justify-content: center;
@@ -1119,20 +1200,70 @@ page {
   background: #fff;
 
   image {
-    width: 240rpx;
-    height: 160rpx;
-    margin-bottom: 30rpx;
+    width: 220rpx;
+    height: 150rpx;
+    margin-bottom: 24rpx;
   }
 
-  .empty-tips {
-    display: flex;
-    font-size: $font-sm + 2rpx;
-    color: $font-color-disabled;
+  .empty-title {
+    font-size: 28rpx;
+    color: #606266;
+    margin-bottom: 28rpx;
+  }
 
-    .navigator {
-      color: $uni-color-primary;
-      margin-left: 16rpx;
+  .empty-actions {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 24rpx;
+  }
+
+  .empty-btn {
+    min-width: 196rpx;
+    height: 68rpx;
+    line-height: 68rpx;
+    padding: 0 36rpx;
+    border-radius: 34rpx;
+    font-size: 26rpx;
+    font-weight: 500;
+    text-align: center;
+    box-sizing: border-box;
+
+    &--primary {
+      background: linear-gradient(135deg, $light-color 0%, $aider-light-color 100%);
+      color: #ffffff;
+      box-shadow: 0 6rpx 16rpx rgba(255, 60, 42, 0.22);
     }
+
+    &--ghost {
+      background: #ffffff;
+      color: #4e5969;
+      border: 1rpx solid #d9dce0;
+    }
+  }
+}
+
+.cart-recommend {
+  padding: 28rpx 0 0;
+
+  .recommend-header {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 20rpx;
+    margin-bottom: 20rpx;
+  }
+
+  .recommend-line {
+    width: 48rpx;
+    height: 2rpx;
+    background: #d9dce0;
+  }
+
+  .recommend-title {
+    font-size: 28rpx;
+    font-weight: 600;
+    color: #1d2129;
   }
 }
 

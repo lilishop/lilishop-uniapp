@@ -51,8 +51,14 @@
         class="header-only-back"
         :bg-color="navbarOnlyBack.background"
         :auto-back="false"
+        left-icon=""
         @leftClick="back"
       >
+        <template #left>
+          <view class="floating-back-btn" aria-label="返回" @tap.stop="back">
+            <u-icon name="arrow-left" size="18" color="#ffffff"></u-icon>
+          </view>
+        </template>
       </u-navbar>
     </view>
 
@@ -140,13 +146,12 @@
           </view>
 
           <view v-if="paidQuote && !isSeckill && !isGroup" class="card-box"><PaidMemberPrice :quote="paidQuote" /></view>
-          <!-- 促销/领券入口 -->
-          <view class="card-box">
+          <!-- 促销/领券入口（无促销活动或可领券时隐藏整张卡片，避免无效占位） -->
+          <view v-if="hasPromotion" class="card-box">
             <view class="card-flex" @click="shutMask(1)">
               <view class="card-title"> 促销 </view>
               <view class="card-content">
-                <span v-if="PromotionList && emptyPromotion()">暂无促销信息</span>
-                <PromotionLayout v-else @shutMasks="shutMask" :res="PromotionList" />
+                <PromotionLayout @shutMasks="shutMask" :res="PromotionList" />
               </view>
               <view class="card-bottom">
                 <u-icon name="more-dot-fill"></u-icon>
@@ -182,7 +187,7 @@
             :res="goodsDetail"
             :goodsParams="goodsParams"
             :goodsId="goodsDetail.goodsId"
-            v-if="goodsDetail.id && (goodsDetail.mobileIntro || (goodsParams && goodsParams.length))"
+            v-if="hasGoodsIntro"
           />
 
           <!-- 宝贝推荐 -->
@@ -368,14 +373,28 @@ const navbar = reactive({ background: "#fff" })
 const header = reactive({ top: 0, height: 50 })
 const goodsParams = ref<any[]>([])
 const headerFlag = ref(false)
-const headerList = [
-  { text: "商品", id: "1" },
-  { text: "评价", id: "2" },
-  { text: "详情", id: "3" },
-  { text: "推荐", id: "4" },
-]
+// 是否存在图文详情或规格参数，供详情模块与吸顶“详情”Tab 共同判断
+const hasGoodsIntro = computed(() =>
+  Boolean(goodsDetail.value?.id && (goodsDetail.value?.mobileIntro || (goodsParams.value && goodsParams.value.length)))
+)
+// 是否存在可用促销/优惠券，空促销时隐藏整张卡片
+const hasPromotion = computed(() => !emptyPromotion())
+// 吸顶导航动态匹配页面实际存在的区块，避免点击空“详情”Tab 错跳到店铺区
+const headerList = computed(() => {
+  const tabs = [
+    { text: "商品", id: "1" },
+    { text: "评价", id: "2" },
+  ]
+  if (hasGoodsIntro.value) {
+    tabs.push({ text: "详情", id: "3" })
+  }
+  if (likeGoodsList.value.length) {
+    tabs.push({ text: "推荐", id: "4" })
+  }
+  return tabs
+})
 const tabScrollTop = ref<any>(null)
-const scrollArr = ref<number[]>([])
+const scrollOffsets = ref<Record<string, number>>({})
 const scrollId = ref("1")
 const scrollFlag = ref(true)
 const current = ref("1")
@@ -487,10 +506,12 @@ function share() {
   return `/pages/product/goods?id=${routerVal.value.id}&goodsId=${routerVal.value.goodsId}`
 }
 
+/** 判断当前商品是否无任何促销活动或可领优惠券（兼容空数组与空对象）。 */
 function emptyPromotion(): boolean {
-  if (!PromotionList.value || (Array.isArray(PromotionList.value) && PromotionList.value.length === 0)) {
-    return true
-  }
+  const val = PromotionList.value
+  if (!val) return true
+  if (Array.isArray(val)) return val.length === 0
+  if (typeof val === "object") return Object.keys(val).length === 0
   return false
 }
 
@@ -771,28 +792,29 @@ function pageScroll(e: any) {
   if (scrollFlag.value) {
     calcSize()
   }
-  if (e.detail.scrollTop > 200) {
-    headerFlag.value = true
-  } else {
-    headerFlag.value = false
+  const top = e.detail.scrollTop
+  headerFlag.value = top > 200
+  const tabs = headerList.value
+  let activeId = tabs[0]?.id || "1"
+  for (const tab of tabs) {
+    const offset = scrollOffsets.value[tab.id]
+    if (typeof offset === "number" && top >= offset - 10) {
+      activeId = tab.id
+    }
   }
-  if (e.detail.scrollTop < scrollArr.value[0] - 10) {
-    scrollId.value = "1"
-  }
-  if (e.detail.scrollTop > scrollArr.value[1] - 10) {
-    scrollId.value = "2"
-  }
-  if (e.detail.scrollTop > scrollArr.value[2] - 10) {
-    scrollId.value = "3"
-  }
-  if (e.detail.scrollTop > scrollArr.value[3] - 10) {
-    scrollId.value = "4"
-  }
+  scrollId.value = activeId
 }
 
+/** 计算详情页各实际存在区块的纵向偏移量，映射至吸顶导航 Tab id。 */
 function calcSize() {
-  scrollArr.value = []
+  const nextOffsets: Record<string, number> = {}
   let h = 0
+  const anchorMap: Record<string, string> = {
+    main1: "1",
+    main5: "2",
+    main9: "3",
+    main11: "4",
+  }
   const arr = [
     "main1", "main2", "main3", "main4", "main5",
     "main6", "main7", "main8", "main9", "main10", "main11",
@@ -802,12 +824,13 @@ function calcSize() {
       .in(instance?.proxy)
       .select("#" + item)
       .fields({ size: true }, (data: any) => {
-        if (item === "main1" || item === "main5" || item === "main9" || item === "main11") {
-          scrollArr.value.push(h)
+        if (anchorMap[item] && (item === "main1" || (data && data.height))) {
+          nextOffsets[anchorMap[item]] = h
         }
         if (data && data.height) {
           h += data.height
         }
+        scrollOffsets.value = nextOffsets
       })
       .exec()
   })
@@ -820,7 +843,10 @@ function headerTab(id: string) {
   }
   scrollId.value = id
   nextTick(() => {
-    tabScrollTop.value = scrollArr.value[parseInt(id) - 1]
+    const target = scrollOffsets.value[id]
+    if (typeof target === "number") {
+      tabScrollTop.value = target
+    }
   })
 }
 
@@ -836,4 +862,14 @@ async function shareChange() {
 
 @import "./product/style.scss";
 @import "./product/product.scss";
+
+.floating-back-btn {
+  width: 64rpx;
+  height: 64rpx;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.36);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
 </style>
