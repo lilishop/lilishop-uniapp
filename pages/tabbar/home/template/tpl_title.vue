@@ -3,7 +3,11 @@
     <!-- 新样式：左标题+副标题，右侧更多 -->
     <view v-if="styled" class="title-bar" :style="barStyle">
       <view class="title-left">
-        <text class="title-main" :style="mainStyle">{{ item.title }}</text>
+        <text
+          class="title-main"
+          :class="{ 'has-sub': Boolean(item.title1) }"
+          :style="mainStyle"
+        >{{ item.title }}</text>
         <text class="title-sub" :style="subStyle" v-if="item.title1">{{ item.title1 }}</text>
       </view>
       <view
@@ -57,14 +61,18 @@ const wrapperStyle = computed(() => {
 
 const barStyle = computed(() => {
   const it = item.value;
+  // 外层已带左右留白时收紧内边距，避免双重水平缩进挤压主副标题空间
+  const horizontalPadding = Number(props.res?.paddingX) > 0 ? "12rpx" : "24rpx";
+  const baseStyle = { padding: `0 ${horizontalPadding}` };
   if (it.bgType === "image" && it.bgImage) {
     return {
+      ...baseStyle,
       backgroundImage: `url(${it.bgImage})`,
       backgroundSize: "cover",
       backgroundPosition: "center",
     };
   }
-  return { backgroundColor: it.bk_color || "#FFFFFF" };
+  return { ...baseStyle, backgroundColor: it.bk_color || "#FFFFFF" };
 });
 
 const mainStyle = computed(() => ({
@@ -109,18 +117,28 @@ function goMore() {
   overflow: hidden;
 }
 .title-main {
+  flex: 0 1 auto;
+  min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+.title-main.has-sub {
+  flex-shrink: 0;
+  max-width: 68%;
+}
 .title-sub {
-  margin-left: 12rpx;
+  flex: 1;
+  min-width: 0;
+  margin-left: 10rpx;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 .title-more {
   flex-shrink: 0;
+  margin-left: 12rpx;
+  white-space: nowrap;
 }
 .background {
   position: relative;

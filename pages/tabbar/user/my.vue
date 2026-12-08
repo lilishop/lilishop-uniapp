@@ -12,30 +12,37 @@
         @load="gradeBackgroundLoaded = true"
         @error="onGradeBackgroundError"
       />
-      <!-- 用户信息区保持在微信胶囊安全区下方 -->
-      <view class="user-profile" @click="userDetail">
-        <view class="avatar-container">
-          <image class="avatar-img" :src="userInfo.face || userImage" mode="aspectFill"></image>
-        </view>
-
-        <view class="user-detail-info">
-          <view class="user-title-row">
-            <text class="user-nickname">{{ userInfo.id ? userInfo.nickName : '登录 / 注册' }}</text>
+      <!-- 用户信息区保持在微信胶囊安全区下方，右侧提供快捷消息与设置入口 -->
+      <view class="user-profile">
+        <view class="user-profile-main" @click="userDetail">
+          <view class="avatar-container">
+            <image class="avatar-img" :src="userInfo.face || userImage" mode="aspectFill"></image>
           </view>
-          <view class="user-sub-row">
-            <view class="badge-tag" v-if="userInfo.id" @click.stop="navigateTo('/pages/mine/memberBenefits')">
-              <image v-if="gradeIconUrl && !gradeIconFailed" :key="gradeIconUrl" class="grade-icon" :src="gradeIconUrl" mode="aspectFit" @error="gradeIconFailed = true" />
-              <u-icon v-else name="level" size="16" :color="memberHeaderColor"></u-icon>
-              <text class="grade-name">{{ memberGradeName }}</text>
+
+          <view class="user-detail-info">
+            <view class="user-title-row">
+              <text class="user-nickname">{{ userInfo.id ? userInfo.nickName : '登录 / 注册' }}</text>
             </view>
-            <text class="user-sub-text" v-else>
-              登录享受更多会员权益
-            </text>
+            <view class="user-sub-row">
+              <view class="badge-tag" v-if="userInfo.id" @click.stop="navigateTo('/pages/mine/memberBenefits')">
+                <image v-if="gradeIconUrl && !gradeIconFailed" :key="gradeIconUrl" class="grade-icon" :src="gradeIconUrl" mode="aspectFit" @error="gradeIconFailed = true" />
+                <u-icon v-else name="level" size="16" :color="memberHeaderColor"></u-icon>
+                <text class="grade-name">{{ memberGradeName }}</text>
+              </view>
+              <text class="user-sub-text" v-else>
+                登录享受更多会员权益
+              </text>
+            </view>
           </view>
         </view>
 
-        <view class="profile-arrow">
-            <u-icon name="arrow-right" size="14" :color="memberHeaderColor"></u-icon>
+        <view class="header-actions">
+          <view class="header-action-btn" @click.stop="openMessageCenter">
+            <u-icon name="chat" size="21" :color="memberHeaderColor"></u-icon>
+          </view>
+          <view class="header-action-btn" @click.stop="openSettings">
+            <u-icon name="setting" size="21" :color="memberHeaderColor"></u-icon>
+          </view>
         </view>
       </view>
 
@@ -145,7 +152,7 @@ import { getUserWallet } from '@/api/members'
 import configs from '@/config/config'
 import { useStore } from '@/store'
 import { getThemeStyle } from '@/utils/theme'
-import { isLogin, navigateToLogin, unitPrice } from '@/utils/filters.js'
+import { isLogin, navigateToLogin, tipsToLogin, unitPrice } from '@/utils/filters.js'
 
 import { getCurrentMemberBenefits } from '@/api/members'
 const memberGrade = ref<any>({})
@@ -343,6 +350,18 @@ function userDetail() {
     : navigateToLogin()
 }
 
+/** 打开顶部快捷消息入口，未登录时复用统一登录提示 */
+function openMessageCenter() {
+  if (tipsToLogin('normal')) {
+    navigateTo('/pages/tabbar/home/title')
+  }
+}
+
+/** 打开顶部快捷系统设置入口，支持未登录直接进入 */
+function openSettings() {
+  navigateTo('/pages/mine/set/setUp')
+}
+
 async function getUserOrderNum() {
   const memberId = String(userInfo.value.id || '')
   try {
@@ -415,10 +434,17 @@ async function getUserOrderNum() {
   display: flex;
   align-items: center;
   padding: 4rpx 6rpx;
-  transition: opacity 0.2s;
 
-  &:active {
-    opacity: 0.88;
+  .user-profile-main {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    transition: opacity 0.2s;
+
+    &:active {
+      opacity: 0.88;
+    }
   }
 
   .avatar-container {
@@ -505,10 +531,27 @@ async function getUserOrderNum() {
     }
   }
 
-  .profile-arrow {
+  .header-actions {
     flex-shrink: 0;
-    margin-left: 16rpx;
-    opacity: 0.85;
+    display: flex;
+    align-items: center;
+    gap: 10rpx;
+    margin-left: 12rpx;
+
+    .header-action-btn {
+      width: 64rpx;
+      height: 64rpx;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.15s, background-color 0.15s;
+
+      &:active {
+        transform: scale(0.9);
+        background-color: rgba(255, 255, 255, 0.18);
+      }
+    }
   }
 }
 

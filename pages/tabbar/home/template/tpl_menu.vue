@@ -12,10 +12,21 @@
         v-for="(item, index) in visibleList"
         :key="index"
       >
-        <view class="menu-img-wrap" :style="imgStyle">
-          <u-image width="88rpx" height="88rpx" class="menu-img" :src="item.img">
-            <template #loading><u-loading-icon></u-loading-icon></template>
-          </u-image>
+        <view class="menu-icon-box">
+          <view class="menu-img-wrap" :style="imgWrapStyle">
+            <u-image
+              :width="iconSize"
+              :height="iconSize"
+              mode="aspectFit"
+              class="menu-img"
+              :src="item.img"
+            >
+              <template #loading><u-loading-icon></u-loading-icon></template>
+            </u-image>
+          </view>
+          <text v-if="resolveBadgeText(item)" class="menu-badge">
+            {{ resolveBadgeText(item) }}
+          </text>
         </view>
         <view class="menu-title" :style="titleStyle">{{ item.title }}</view>
       </view>
@@ -47,6 +58,16 @@ const cols = computed(() =>
   styled.value ? Number(props.res.menuCols) || 4 : 4
 );
 const rows = computed(() => Number(props.res.menuRows) || 3);
+/** 按列数自适应图标尺寸，提升图标及内置小角标可读性，老数据维持 88rpx */
+const iconSize = computed(() => {
+  if (!styled.value) return "88rpx";
+  return cols.value >= 5 ? "96rpx" : "100rpx";
+});
+const imgWrapStyle = computed(() => ({
+  ...imgStyle.value,
+  width: iconSize.value,
+  height: iconSize.value,
+}));
 const itemStyle = computed(() =>
   styled.value ? { flex: `0 0 ${100 / cols.value}%` } : {}
 );
@@ -56,6 +77,12 @@ const visibleList = computed(() => {
   const limit = isSingle.value ? cols.value : rows.value * cols.value;
   return list.slice(0, limit);
 });
+
+/** 解析金刚区条目可选的结构化角标文案 */
+function resolveBadgeText(entry: any): string {
+  const raw = entry?.badge ?? entry?.tag ?? "";
+  return typeof raw === "string" ? raw.trim() : "";
+}
 </script>
 <style lang="scss" scoped>
 @import "./tpl.scss";
@@ -88,12 +115,40 @@ const visibleList = computed(() => {
   }
 }
 
+.menu-icon-box {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
 .menu-img-wrap {
   width: 88rpx;
   height: 88rpx;
   display: flex;
   align-items: center;
   justify-content: center;
+}
+
+.menu-badge {
+  position: absolute;
+  top: -8rpx;
+  right: -12rpx;
+  z-index: 2;
+  max-width: 88rpx;
+  height: 30rpx;
+  padding: 0 8rpx;
+  border-radius: 15rpx 15rpx 15rpx 4rpx;
+  background: linear-gradient(90deg, #ff3b30 0%, #ff6b35 100%);
+  color: #ffffff;
+  font-size: 20rpx;
+  font-weight: 600;
+  line-height: 30rpx;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  box-shadow: 0 2rpx 6rpx rgba(255, 59, 48, 0.28);
+  pointer-events: none;
 }
 
 .menu-img {
@@ -112,5 +167,8 @@ const visibleList = computed(() => {
   line-height: 1.3;
   width: 100%;
   text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 </style>

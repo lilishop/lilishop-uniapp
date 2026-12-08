@@ -2,17 +2,65 @@
   <view class="layout" :class="{ styled: styled }" v-if="texts.length" :style="wrapperStyle">
     <view class="notice-bar">
       <image
-        v-if="styled && item.img"
+        v-if="hasCustomIcon"
         class="notice-icon"
         :src="item.img"
         mode="aspectFit"
       />
-      <view class="notice-body" :style="{ textAlign: alignValue }">
+      <view v-if="hasCustomIcon" class="notice-divider"></view>
+      <view
+        v-if="isHorizontal"
+        class="notice-body notice-body--row"
+        :style="{ backgroundColor: styled ? 'transparent' : item.bk_color }"
+      >
+        <view v-if="!hasCustomIcon" class="notice-volume-icon">
+          <u-icon name="volume" :color="noticeColor" size="18"></u-icon>
+        </view>
+        <view
+          class="notice-marquee"
+          :class="{ 'notice-marquee--fade': shouldMarquee }"
+          :style="staticAlignStyle"
+        >
+          <view
+            v-if="shouldMarquee"
+            class="notice-marquee-track"
+            :style="marqueeTrackStyle"
+          >
+            <view
+              v-for="copyIndex in 2"
+              :key="copyIndex"
+              class="notice-marquee-group"
+            >
+              <text
+                v-for="(notice, idx) in titleList"
+                :key="`${copyIndex}-${idx}`"
+                class="notice-marquee-item"
+                :style="noticeTextStyle"
+                @click="clickNotice(idx)"
+              >
+                {{ notice.context }}
+              </text>
+            </view>
+          </view>
+          <text
+            v-else
+            class="notice-static-text"
+            :style="noticeTextStyle"
+            @click="clickNotice(0)"
+          >
+            {{ titleList[0]?.context }}
+          </text>
+        </view>
+      </view>
+      <view v-else class="notice-body">
         <u-notice-bar
-          :direction="directionValue"
+          direction="column"
+          :icon="hasCustomIcon ? '' : 'volume'"
           :bg-color="styled ? 'transparent' : item.bk_color"
-          :color="item.color"
-          :text="noticeText"
+          :color="noticeColor"
+          :text="texts"
+          :justify-content="justifyContentValue"
+          :custom-style="noticeBarCustomStyle"
           @click="clickNotice"
         ></u-notice-bar>
       </view>
@@ -31,6 +79,14 @@ const item = computed(() => props.res?.list?.[0] || {});
 // 面板保存过样式字段才启用自定义样式，老数据保持原样
 const styled = computed(() => props.res && props.res.paddingX !== undefined);
 
+const hasCustomIcon = computed(() => Boolean(styled.value && item.value.img));
+
+const isHorizontal = computed(
+  () => styled.value && item.value.direction === "horizontal"
+);
+
+const noticeColor = computed(() => item.value.color || "#f9ae3d");
+
 const wrapperStyle = computed(() => {
   const res = props.res || {};
   if (!styled.value) return {};
@@ -48,11 +104,16 @@ const wrapperStyle = computed(() => {
   };
 });
 
-const directionValue = computed(() =>
-  styled.value && item.value.direction === "horizontal" ? "row" : "column"
-);
-const alignValue = computed(() =>
-  styled.value ? item.value.textAlign || "left" : "left"
+/** 将文本对齐方式转换为 u-column-notice 支持的 flex 对齐值 */
+const justifyContentValue = computed(() => {
+  const align = styled.value ? item.value.textAlign || "left" : "left";
+  if (align === "center") return "center";
+  if (align === "right") return "flex-end";
+  return "flex-start";
+});
+
+const noticeBarCustomStyle = computed(() =>
+  styled.value ? { padding: "12rpx 8rpx" } : {}
 );
 
 const titleList = computed(() => {
@@ -67,14 +128,34 @@ const texts = computed(() =>
   titleList.value.map((t: any) => String(t.context))
 );
 
-// uView-plus 的 notice-bar 在横向滚动（direction="row"）时要求 text 为字符串，竖向（column）可为数组
-const noticeText = computed(() => {
-  if (directionValue.value === "row") {
-    return texts.value.join("    ");
-  }
-  return texts.value;
+/** 单条极短公告静态对齐展示，多条或较长公告启用首帧左对齐的无缝横滚 */
+const shouldMarquee = computed(() => {
+  if (texts.value.length > 1) return true;
+  return (texts.value[0] || "").length > 16;
 });
 
+/** 根据公告总字数动态计算滚动周期，保持平稳阅读速度 */
+const marqueeTrackStyle = computed(() => {
+  const totalChars = texts.value.reduce((sum, text) => sum + text.length, 0);
+  const durationSeconds = Math.max(10, Math.round(totalChars * 0.28));
+  return {
+    animationDuration: `${durationSeconds}s`,
+  };
+});
+
+const staticAlignStyle = computed(() =>
+  shouldMarquee.value
+    ? {}
+    : {
+        justifyContent: justifyContentValue.value,
+      }
+);
+
+const noticeTextStyle = computed(() => ({
+  color: noticeColor.value,
+}));
+
+/** 点击公告条目时跳转到对应配置链接 */
 function clickNotice(index?: number) {
   const target =
     typeof index === "number"
@@ -98,17 +179,97 @@ function clickNotice(index?: number) {
 }
 .notice-bar {
   width: 100%;
+  min-height: 68rpx;
   display: flex;
   align-items: center;
 }
 .notice-icon {
-  width: 130rpx;
+  width: 126rpx;
   height: 36rpx;
   flex-shrink: 0;
-  margin: 0 16rpx;
+  margin-right: 12rpx;
+}
+.notice-divider {
+  width: 2rpx;
+  height: 24rpx;
+  flex-shrink: 0;
+  margin-right: 14rpx;
+  background: rgba(0, 0, 0, 0.08);
 }
 .notice-body {
   flex: 1;
   min-width: 0;
+  overflow: hidden;
+}
+.notice-body--row {
+  display: flex;
+  align-items: center;
+  padding: 12rpx 4rpx;
+}
+.notice-volume-icon {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  margin-right: 10rpx;
+}
+.notice-marquee {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+}
+.notice-marquee--fade {
+  -webkit-mask-image: linear-gradient(
+    90deg,
+    #000000 0%,
+    #000000 calc(100% - 28rpx),
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    90deg,
+    #000000 0%,
+    #000000 calc(100% - 28rpx),
+    transparent 100%
+  );
+}
+.notice-marquee-track {
+  display: inline-flex;
+  align-items: center;
+  white-space: nowrap;
+  will-change: transform;
+  animation-name: notice-marquee-scroll;
+  animation-timing-function: linear;
+  animation-delay: 0.6s;
+  animation-iteration-count: infinite;
+}
+.notice-marquee-group {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+.notice-marquee-item {
+  font-size: 26rpx;
+  line-height: 38rpx;
+  white-space: nowrap;
+  padding-right: 72rpx;
+}
+.notice-static-text {
+  font-size: 26rpx;
+  line-height: 38rpx;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+@keyframes notice-marquee-scroll {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+:deep(.u-notice__swiper) {
+  height: 40rpx !important;
 }
 </style>
