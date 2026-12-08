@@ -7,14 +7,17 @@
       :border="false"
       left-icon=""
       title="购物车"
+      bg-color="#ffffff"
+      title-color="#1d2129"
+      :title-style="{ color: '#1d2129', fontWeight: '600', fontSize: '34rpx' }"
     ></u-navbar>
     <!-- 编辑操作放在导航下方，避开微信胶囊，与足迹页保持相同位置。 -->
-    <view v-if="cartDetail && cartDetail.cartList && cartDetail.cartList.length" class="cart-toolbar">
+    <view v-if="hasCartItems" class="cart-toolbar">
       <text class="cart-summary">已选 {{ selectedCount }} 件</text>
       <button class="cart-edit" @click="toggleEdit">{{ isEdit ? '完成' : '编辑' }}</button>
     </view>
     <!-- 空白页-->
-    <view v-if="!loading && (!cartDetail || !cartDetail.cartList || !cartDetail.cartList.length)" class="empty">
+    <view v-if="!loading && !hasCartItems" class="empty">
       <image src="/static/emptyCart.png" mode="aspectFit"></image>
       <view class="empty-tips">
         空空如也
@@ -104,8 +107,8 @@
     </div>
     <u-modal v-if="deleteShow" v-model:show="deleteShow" :confirm-style="modalConfirmStyle" @confirm="deleteConfirm" show-cancel-button
       :content="deleteContent" :async-close="true"></u-modal>
-    <!-- 结账 -->
-    <div class="box box6">
+    <!-- 结账（仅购物车非空时展示，避免空态误导点击结算） -->
+    <div v-if="hasCartItems" class="box box6">
       <view class="navL">
         <u-checkbox class="checkout-all" usedAlone shape="circle" :active-color="lightColor" v-model:checked="checkout"
           :label-size="12" label="全选" @change="checkOut">
@@ -156,7 +159,7 @@
       </view>
 
       <view v-else @click="submitOrder()">
-        <div class="settlement">去结算{{ selectedCount > 0 ? ` (${selectedCount})` : '' }}</div>
+        <div class="settlement" :class="{ 'settlement-disabled': selectedCount === 0 }">去结算{{ selectedCount > 0 ? ` (${selectedCount})` : '' }}</div>
       </view>
     </div>
     <u-toast />
@@ -195,6 +198,13 @@ const isEdit = ref(false)
 const checkout = ref(false)
 const WEIXIN_num = ref("")
 const defaultGoodsImage = config.logo
+
+/**
+ * 判断购物车是否存在商品分组
+ */
+const hasCartItems = computed(() =>
+  Boolean(cartDetail.value && Array.isArray(cartDetail.value.cartList) && cartDetail.value.cartList.length)
+)
 
 /**
  * 统计已选中的有效商品总件数
@@ -1088,17 +1098,20 @@ page {
     box-shadow: none;
     border: 1rpx solid rgba(245, 63, 63, 0.2);
   }
+
+  &.settlement-disabled {
+    background: #d9dbe0;
+    color: #ffffff;
+    box-shadow: none;
+  }
 }
 
-/* 空白页 */
+/* 空白页（位于导航栏占位下方正常流式排布，避免覆盖顶部“购物车”标题栏） */
 .empty {
-  position: fixed;
-  left: 0;
-  top: 0;
   width: 100%;
-  height: 100vh;
-  z-index: 99;
-  padding-bottom: var(--window-bottom);
+  min-height: calc(100vh - 200rpx);
+  padding: 0 32rpx var(--window-bottom);
+  box-sizing: border-box;
   display: flex;
   justify-content: center;
   flex-direction: column;

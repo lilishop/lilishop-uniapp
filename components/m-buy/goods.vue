@@ -203,6 +203,12 @@ watch(selectSkuList, (_val) => {
 	emit('changed', selectSkuList.value)
 }, { deep: true })
 
+watch(num, (val) => {
+	if (selectSkuList.value && typeof selectSkuList.value === 'object') {
+		selectSkuList.value.num = val
+	}
+})
+
 watch(
 	() => availableStock.value,
 	(val) => {
@@ -243,14 +249,24 @@ const handleClickSpec = (val: any, index: number, specValue: any) => {
 	})
 	if (selectedSkuId?.skuId) {
 		currentSelected.value[index] = specValue.value
+		const matchedValues = Array.isArray(selectedSkuId.specValues)
+			? selectedSkuId.specValues.filter((j: any) => j.specName !== 'images')
+			: []
 		selectSkuList.value = {
 			spec: {
 				specName: val.name,
 				specValue: specValue.value
 			},
+			specs: matchedValues,
+			specText: matchedValues.length
+				? matchedValues.map((item: any) => item.specValue).join(' · ')
+				: specValue.value,
+			num: num.value,
 			data: props.goodsDetail
 		}
-		selectName.value = specValue.value
+		selectName.value = matchedValues.length
+			? matchedValues.map((item: any) => item.specValue).join('，')
+			: specValue.value
 
 		emit('handleClickSku', {
 			skuId: selectedSkuId.skuId,
@@ -416,6 +432,9 @@ const formatSku = (list: any[]) => {
 		// 以接口返回且匹配当前 ID 的 SKU 为依据，不能依赖可选规格循环建立选中状态。
 		selectSkuList.value = {
 			spec: values[values.length - 1] || null,
+			specs: values,
+			specText: values.length ? values.map(value => value.specValue).join(' · ') : '',
+			num: num.value,
 			data: props.goodsDetail
 		}
 	}

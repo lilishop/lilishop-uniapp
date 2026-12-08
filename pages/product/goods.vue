@@ -162,10 +162,7 @@
             <view class="card-flex" @click="shutMask(4)">
               <view class="card-title"> 已选 </view>
               <view class="card-content">
-                <span v-if="selectedGoods.spec">{{ selectedGoods.spec.specName }}-{{
-                  selectedGoods.spec.specValue
-                }}</span>
-                <span v-else>默认</span>
+                <span>{{ selectedSpecDisplay }}</span>
               </view>
               <view class="card-bottom">
                 <u-icon name="more-dot-fill"></u-icon>
@@ -325,6 +322,43 @@ const takeDownSaleRef = ref()
 const promotionShow = ref(false)
 const enableShare = ref(false)
 const selectedGoods = ref<any>("")
+
+/**
+ * 格式化详情页“已选”完整多维规格与件数，与 SKU 规格弹窗展示保持一致。
+ */
+const selectedSpecDisplay = computed(() => {
+  const count = Number(selectedGoods.value?.num) || 1
+  const fromPopup = typeof selectedGoods.value?.specText === 'string'
+    ? selectedGoods.value.specText.trim()
+    : ''
+  if (fromPopup) {
+    return `${fromPopup}，${count}件`
+  }
+  const specListData = Array.isArray(goodsSpec.value) ? goodsSpec.value : []
+  const currentSku = specListData.find(
+    (item: any) => goodsDetail.value?.id && String(item.skuId) === String(goodsDetail.value.id)
+  )
+  if (currentSku && Array.isArray(currentSku.specValues)) {
+    const vals = currentSku.specValues
+      .filter((s: any) => s?.specName !== 'images' && s?.specValue)
+      .map((s: any) => String(s.specValue).trim())
+      .filter(Boolean)
+    if (vals.length) {
+      return `${vals.join(' · ')}，${count}件`
+    }
+  }
+  const simpleSpecs = typeof goodsDetail.value?.simpleSpecs === 'string'
+    ? goodsDetail.value.simpleSpecs.trim().replace(/\s+/g, ' · ')
+    : ''
+  if (simpleSpecs) {
+    return `${simpleSpecs}，${count}件`
+  }
+  if (selectedGoods.value?.spec?.specValue) {
+    const { specName, specValue } = selectedGoods.value.spec
+    return `${specName ? `${specName}-` : ''}${specValue}，${count}件`
+  }
+  return `默认，${count}件`
+})
 const isGroup = ref(false)
 const isSeckill = ref(false)
 const pointDetail = ref<any>("")
