@@ -31,7 +31,7 @@
     <!-- 2. 分类选项卡 -->
     <view v-if="res.showTabs !== false" class="comb-tabs-wrap">
       <view class="comb-tabs">
-        <scroll-view scroll-x class="comb-tabs-scroll" :show-scrollbar="false">
+        <scroll-view scroll-x enable-flex class="comb-tabs-scroll" :show-scrollbar="false">
           <view class="comb-tabs-inner">
             <view
               v-for="(tab, idx) in displayTabs"
@@ -46,7 +46,7 @@
               }"
               @click="onTabTap(tab, idx)"
             >
-              <text>{{ tab.title || "未命名" }}</text>
+              <text class="comb-tab-text">{{ tab.title || "未命名" }}</text>
               <view
                 v-if="activeTabIndex === idx"
                 class="comb-tab-line"
@@ -367,12 +367,18 @@ const bannerImgStyle = computed(() => ({
 .comb-tabs-scroll {
   flex: 1;
   min-width: 0;
+  height: 72rpx;
   white-space: nowrap;
 }
 
 .comb-tabs-inner {
   display: inline-flex;
+  flex-wrap: nowrap;
+  flex-shrink: 0;
   align-items: center;
+  width: max-content;
+  min-width: 100%;
+  height: 72rpx;
   gap: 32rpx;
 }
 
@@ -380,12 +386,18 @@ const bannerImgStyle = computed(() => ({
   position: relative;
   display: inline-flex;
   align-items: center;
+  flex-shrink: 0;
   height: 68rpx;
   font-size: 26rpx;
   white-space: nowrap;
   &.active {
     font-size: 28rpx;
     font-weight: 600;
+  }
+  .comb-tab-text {
+    white-space: nowrap;
+    word-break: keep-all;
+    flex-shrink: 0;
   }
   .comb-tab-line {
     position: absolute;

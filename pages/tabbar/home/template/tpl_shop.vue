@@ -56,7 +56,7 @@
             :src="item.storeLogo"
             mode="aspectFit"
           />
-          <view v-if="showName" class="shop-card-name" :style="nameStyle">{{ item.storeName }}</view>
+          <view v-if="showName" class="shop-card-name" :style="cardNameStyle">{{ item.storeName }}</view>
         </view>
       </view>
     </view>
@@ -151,9 +151,48 @@ const wrapperStyle = computed(() => {
 const titleStyle = computed(() =>
   styled.value && props.res.titleColor ? { color: props.res.titleColor } : {}
 );
+/**
+ * 为样式一（暗色渐变遮罩）解析可读的店铺名文字颜色。
+ * 装修面板默认 nameColor 通常面向浅底样式二（如 #333333），直接套在暗底遮罩上会导致低对比度不可读；
+ * 仅当配置的自定义颜色本身为浅色（感知亮度 >= 160）时保留，其余情况统一回退为 #FFFFFF。
+ *
+ * @param color 装修配置的文字颜色
+ * @returns 满足暗底可读性的文字颜色
+ */
+function resolveOverlayNameColor(color?: string): string {
+  if (!color || typeof color !== "string") return "#FFFFFF";
+  const trimmed = color.trim();
+  let r = 0;
+  let g = 0;
+  let b = 0;
+  const hex3 = /^#([0-9a-fA-F]{3})$/.exec(trimmed);
+  const hex6 = /^#([0-9a-fA-F]{6})$/.exec(trimmed);
+  const rgb = /^rgba?\(\s*(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})/i.exec(trimmed);
+  if (hex3) {
+    r = parseInt(hex3[1][0] + hex3[1][0], 16);
+    g = parseInt(hex3[1][1] + hex3[1][1], 16);
+    b = parseInt(hex3[1][2] + hex3[1][2], 16);
+  } else if (hex6) {
+    r = parseInt(hex6[1].slice(0, 2), 16);
+    g = parseInt(hex6[1].slice(2, 4), 16);
+    b = parseInt(hex6[1].slice(4, 6), 16);
+  } else if (rgb) {
+    r = Math.min(255, Number(rgb[1]));
+    g = Math.min(255, Number(rgb[2]));
+    b = Math.min(255, Number(rgb[3]));
+  } else {
+    return "#FFFFFF";
+  }
+  const luminance = 0.299 * r + 0.587 * g + 0.114 * b;
+  return luminance >= 160 ? trimmed : "#FFFFFF";
+}
+
 const nameStyle = computed(() =>
   styled.value && props.res.nameColor ? { color: props.res.nameColor } : {}
 );
+const cardNameStyle = computed(() => ({
+  color: styled.value ? resolveOverlayNameColor(props.res.nameColor) : "#FFFFFF",
+}));
 const moreStyle = computed(() =>
   styled.value && props.res.moreColor ? { color: props.res.moreColor } : {}
 );
@@ -299,11 +338,16 @@ function goMore() {
   right: 0;
   bottom: 0;
   z-index: 2;
-  padding: 32rpx 12rpx 12rpx;
+  padding: 36rpx 12rpx 12rpx;
   display: flex;
   align-items: center;
   gap: 8rpx;
-  background: linear-gradient(180deg, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 0.25) 35%, rgba(0, 0, 0, 0.72) 100%);
+  background: linear-gradient(
+    180deg,
+    rgba(0, 0, 0, 0) 0%,
+    rgba(0, 0, 0, 0.36) 40%,
+    rgba(0, 0, 0, 0.78) 100%
+  );
 }
 .shop-card-logo {
   flex-shrink: 0;
@@ -324,7 +368,7 @@ function goMore() {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  text-shadow: 0 2rpx 4rpx rgba(0, 0, 0, 0.6);
+  text-shadow: 0 2rpx 6rpx rgba(0, 0, 0, 0.45);
 }
 
 // 样式二：大牌名店街 + 精品橱窗

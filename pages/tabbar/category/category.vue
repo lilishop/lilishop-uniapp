@@ -18,59 +18,80 @@
       </template>
     </u-navbar>
     <view class="content" v-if="pageTemplate === 1">
-      <scroll-view scroll-y scroll-with-animation class="left-aside">
-        <view
-          v-for="(item, index) in tabList"
-          :key="item.id"
-          class="f-item"
-          :class="{ active: item.id === currentId }"
-          @click="tabtap(item, index)"
-        >
-          <text class="f-text">{{ item.name }}</text>
+      <!-- 模板 1 首次加载骨架占位，避免切入首帧出现左右白屏 -->
+      <template v-if="categoryLoading && !tabList.length">
+        <view class="left-aside sk-left-aside">
+          <view v-for="n in 8" :key="'cat-l-' + n" class="sk-side-item">
+            <view class="sk-shimmer sk-side-bar"></view>
+          </view>
         </view>
-      </scroll-view>
-      <scroll-view scroll-with-animation scroll-y class="right-aside" :upper-threshold="-100" :lower-threshold="-100">
-        <!-- 头部营销大图 -->
-        <view class="top-img" id="main-top" v-if="topImg && topImg.image">
-          <u-image width="100%" height="200rpx" border-radius="16rpx" @click="navigateToList(topImg.id, topImg.id)" :src="topImg.image" mode="aspectFill">
-          </u-image>
-        </view>
-        <view v-for="item in categoryList" :key="item.id" class="s-list" :id="'main-' + item.id">
-          <!-- 分类标题 -->
-          <view class="s-header" @click="navigateToList(item.id, item.id)">
-            <view class="s-title-wrap">
-              <span class="s-indicator"></span>
-              <text class="s-item">{{ item.name }}</text>
-            </view>
-            <view class="s-more">
-              <text class="s-more-text">查看全部</text>
-              <u-icon name="arrow-right" size="11" color="#86909c"></u-icon>
+        <view class="right-aside sk-right-aside">
+          <view class="sk-shimmer sk-banner-box"></view>
+          <view class="sk-shimmer sk-section-title"></view>
+          <view class="sk-grid-list">
+            <view v-for="n in 9" :key="'cat-r-' + n" class="sk-grid-cell">
+              <view class="sk-shimmer sk-grid-thumb"></view>
+              <view class="sk-shimmer sk-grid-text"></view>
             </view>
           </view>
-          <!-- 分类详情网格 -->
-          <view class="t-list">
-            <template v-for="(children, cIndex) in item.children" :key="children.id">
-              <view
-                @click="navigateToList(item.id, children.id)"
-                v-if="children.parentId === item.id"
-                class="t-item"
-              >
-                <view class="t-img-box">
-                  <u-image width="116rpx" height="116rpx" border-radius="10rpx" :src="children.image" :lazy-load="true" mode="aspectFit">
-                    <template #loading><u-loading-icon></u-loading-icon></template>
-                  </u-image>
-                </view>
-                <text class="t-name">{{ children.name }}</text>
+        </view>
+      </template>
+      <template v-else>
+        <scroll-view scroll-y scroll-with-animation class="left-aside">
+          <view
+            v-for="(item, index) in tabList"
+            :key="item.id"
+            class="f-item"
+            :class="{ active: item.id === currentId }"
+            @click="tabtap(item, index)"
+          >
+            <text class="f-text">{{ item.name }}</text>
+          </view>
+        </scroll-view>
+        <scroll-view scroll-with-animation scroll-y class="right-aside" :upper-threshold="-100" :lower-threshold="-100">
+          <!-- 头部营销大图 -->
+          <view class="top-img" id="main-top" v-if="topImg && topImg.image">
+            <u-image width="100%" height="200rpx" border-radius="16rpx" @click="navigateToList(topImg.id, topImg.id)" :src="topImg.image" mode="aspectFill">
+            </u-image>
+          </view>
+          <view v-for="item in categoryList" :key="item.id" class="s-list" :id="'main-' + item.id">
+            <!-- 分类标题 -->
+            <view class="s-header" @click="navigateToList(item.id, item.id)">
+              <view class="s-title-wrap">
+                <span class="s-indicator"></span>
+                <text class="s-item">{{ item.name }}</text>
               </view>
-            </template>
+              <view class="s-more">
+                <text class="s-more-text">查看全部</text>
+                <u-icon name="arrow-right" size="11" color="#86909c"></u-icon>
+              </view>
+            </view>
+            <!-- 分类详情网格 -->
+            <view class="t-list">
+              <template v-for="(children, cIndex) in item.children" :key="children.id">
+                <view
+                  @click="navigateToList(item.id, children.id)"
+                  v-if="children.parentId === item.id"
+                  class="t-item"
+                >
+                  <view class="t-img-box">
+                    <u-image width="116rpx" height="116rpx" border-radius="10rpx" :src="children.image" :lazy-load="true" mode="aspectFit">
+                      <template #loading><u-loading-icon></u-loading-icon></template>
+                    </u-image>
+                  </view>
+                  <text class="t-name">{{ children.name }}</text>
+                </view>
+              </template>
+            </view>
           </view>
-        </view>
-      </scroll-view>
+        </scroll-view>
+      </template>
     </view>
     <tpl-category-goods
       v-else
       class="tpl-goods-wrapper"
       :category-list="tabList"
+      :category-loading="categoryLoading"
       :setting="categoryPageSetting"
       :template="pageTemplate"
     />
@@ -96,6 +117,7 @@ const pageTemplate = computed(() => categoryPageSetting.value.template || 1)
 const currentId = ref(0)
 const tabList = ref<any[]>([]) // 左侧标题列表
 const categoryList = ref<any[]>([]) // 右侧分类数据列表
+const categoryLoading = ref(true) // 类目树首次加载状态，避免首帧闪白或误显空态
 const topImg = ref<any>("") // 顶部图片
 const searchBarWidth = ref(0) // 导航栏搜索框宽度（避让微信胶囊）
 
@@ -155,14 +177,22 @@ function search() {
 }
 
 /**
- * 加载图片
+ * 加载类目树数据，结束后关闭 categoryLoading 状态
  */
 async function loadData() {
-  let list = await getCategoryList(0)
-  tabList.value = list.data.result
-  if (tabList.value && tabList.value.length) {
-    currentId.value = tabList.value[0].id
-    loadListContent(0)
+  categoryLoading.value = true
+  try {
+    const list = await getCategoryList(0)
+    const result = Array.isArray(list?.data?.result) ? list.data.result : []
+    tabList.value = result
+    if (result.length) {
+      currentId.value = result[0].id
+      loadListContent(0)
+    }
+  } catch (e) {
+    console.error('loadCategoryList failed', e)
+  } finally {
+    categoryLoading.value = false
   }
 }
 
@@ -254,6 +284,90 @@ uni-scroll-view .uni-scroll-view::-webkit-scrollbar {
     font-size: 28rpx;
     background: #ffffff;
     overflow: hidden;
+  }
+
+  .sk-shimmer {
+    background: linear-gradient(90deg, #eeeeee 25%, #f6f6f6 50%, #eeeeee 75%);
+    background-size: 200% 100%;
+    animation: cat-skeleton-shimmer 1.4s ease-in-out infinite;
+  }
+
+  .sk-left-aside {
+    padding: 16rpx 20rpx;
+    box-sizing: border-box;
+  }
+
+  .sk-side-item {
+    height: 92rpx;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .sk-side-bar {
+    width: 110rpx;
+    height: 28rpx;
+    border-radius: 14rpx;
+  }
+
+  .sk-right-aside {
+    padding: 20rpx 24rpx;
+    box-sizing: border-box;
+  }
+
+  .sk-banner-box {
+    width: 100%;
+    height: 180rpx;
+    border-radius: 16rpx;
+    margin-bottom: 28rpx;
+  }
+
+  .sk-section-title {
+    width: 160rpx;
+    height: 30rpx;
+    border-radius: 12rpx;
+    margin-bottom: 24rpx;
+  }
+
+  .sk-grid-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 24rpx 0;
+  }
+
+  .sk-grid-cell {
+    width: 33.33%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .sk-grid-thumb {
+    width: 116rpx;
+    height: 116rpx;
+    border-radius: 12rpx;
+    margin-bottom: 12rpx;
+  }
+
+  .sk-grid-text {
+    width: 88rpx;
+    height: 22rpx;
+    border-radius: 11rpx;
+  }
+
+  @keyframes cat-skeleton-shimmer {
+    0% {
+      background-position: 100% 0;
+    }
+    100% {
+      background-position: -100% 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .sk-shimmer {
+      animation: none;
+    }
   }
 
   .left-aside {

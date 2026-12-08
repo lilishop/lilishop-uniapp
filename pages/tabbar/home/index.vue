@@ -1,57 +1,101 @@
 <template>
   <view class="home-page" :style="[themeStyle, pageBgStyle]">
-    <view
-      v-for="(item, index) in pageData.list"
-      :key="`${item.type}-${index}`"
-      class="floor-block"
-    >
-      <u-navbar
-        class="navbar"
-        v-if="item.type == 'search'"
-        :auto-back="false"
-        :fixed="index === 1 ? false : true"
-        :placeholder="index === 1 ? false : true"
-        left-icon=""
-        title=""
-        :bg-color="topColor"
-      >
-        <template #left>
-          <view class="navbar-search-wrap" :style="searchBarStyle" @click.stop>
-            <search :res="item.options" />
+    <!-- 首屏骨架屏：在首次楼层数据返回前展示轻量占位，消除白屏感 -->
+    <view v-if="showSkeleton" class="home-skeleton" aria-busy="true" aria-label="首页加载中">
+      <view v-if="statusBarHeight" :style="{ height: statusBarHeight + 'px' }"></view>
+      <!-- 搜索栏占位 -->
+      <view class="sk-search-row">
+        <view class="sk-box sk-logo"></view>
+        <view class="sk-box sk-search-bar"></view>
+      </view>
+      <!-- 顶部导航条占位 -->
+      <view class="sk-tabs-row">
+        <view v-for="n in 5" :key="'tab-' + n" class="sk-box sk-tab-pill"></view>
+      </view>
+      <!-- 轮播主图占位 -->
+      <view class="sk-box sk-banner"></view>
+      <!-- 5x2 金刚区占位 -->
+      <view class="sk-card sk-grid-card">
+        <view v-for="n in 10" :key="'menu-' + n" class="sk-grid-item">
+          <view class="sk-box sk-grid-dot"></view>
+          <view class="sk-box sk-grid-label"></view>
+        </view>
+      </view>
+      <!-- 双列商品卡占位 -->
+      <view class="sk-goods-grid">
+        <view v-for="n in 4" :key="'goods-' + n" class="sk-card sk-goods-card">
+          <view class="sk-box sk-goods-cover"></view>
+          <view class="sk-goods-body">
+            <view class="sk-box sk-goods-title"></view>
+            <view class="sk-box sk-goods-title short"></view>
+            <view class="sk-box sk-goods-price"></view>
           </view>
-        </template>
-      </u-navbar>
-      <homeComb v-if="item.type == 'homeComb'" :res="item.options" />
-      <carousel v-if="item.type == 'carousel'" :res="item.options" />
-      <titleLayout v-if="item.type == 'title'" :res="item.options" />
-      <leftOneRightTwo v-if="item.type == 'leftOneRightTwo'" :res="item.options" />
-      <leftTwoRightOne v-if="item.type == 'leftTwoRightOne'" :res="item.options" />
-      <topOneBottomTwo v-if="item.type == 'topOneBottomTwo'" :res="item.options" />
-      <topTwoBottomOne v-if="item.type == 'topTwoBottomOne'" :res="item.options" />
-      <flexThree v-if="item.type == 'flexThree'" :res="item.options" />
-      <flexFive v-if="item.type == 'flexFive'" :res="item.options" />
-      <flexFour v-if="item.type == 'flexFour'" :res="item.options" />
-      <flexTwo v-if="item.type == 'flexTwo'" :res="item.options" />
-      <textPicture v-if="item.type == 'textPicture'" :res="item.options" />
-      <menuLayout v-if="item.type == 'menu'" :res="item.options" />
-      <flexOne v-if="item.type == 'flexOne'" :res="item.options" />
-      <goods
-        v-if="item.type == 'goods'"
-        :enableBottomLoad="enableLoad"
-        :res="item.options"
-      />
-      <group v-if="item.type == 'group'" :res="item.options" />
-      <notice v-if="item.type == 'notice'" :res="item.options" />
-      <promotions v-if="item.type == 'promotionDetail'" :res="item.options" />
-      <videoLayout v-if="item.type == 'video'" :res="item.options" />
-      <blank v-if="item.type == 'blank'" :res="item.options" />
-      <lineLayout v-if="item.type == 'line'" :res="item.options" />
-      <richText v-if="item.type == 'richText'" :res="item.options" />
-      <integral v-if="item.type == 'integral'" :res="item.options" />
-      <coupon v-if="item.type == 'coupon'" :res="item.options" />
-      <articleList v-if="item.type == 'article'" :res="item.options" />
-      <shopList v-if="item.type == 'shop'" :res="item.options" />
+        </view>
+      </view>
     </view>
+
+    <!-- 真实楼层内容 -->
+    <view v-else-if="pageData.list.length" class="home-content">
+      <view
+        v-for="(item, index) in pageData.list"
+        :key="`${item.type}-${index}`"
+        class="floor-block"
+      >
+        <u-navbar
+          class="navbar"
+          v-if="item.type == 'search'"
+          :auto-back="false"
+          :fixed="index === 1 ? false : true"
+          :placeholder="index === 1 ? false : true"
+          left-icon=""
+          title=""
+          :bg-color="topColor"
+        >
+          <template #left>
+            <view class="navbar-search-wrap" :style="searchBarStyle" @click.stop>
+              <search :res="item.options" />
+            </view>
+          </template>
+        </u-navbar>
+        <homeComb v-if="item.type == 'homeComb'" :res="item.options" />
+        <carousel v-if="item.type == 'carousel'" :res="item.options" />
+        <titleLayout v-if="item.type == 'title'" :res="item.options" />
+        <leftOneRightTwo v-if="item.type == 'leftOneRightTwo'" :res="item.options" />
+        <leftTwoRightOne v-if="item.type == 'leftTwoRightOne'" :res="item.options" />
+        <topOneBottomTwo v-if="item.type == 'topOneBottomTwo'" :res="item.options" />
+        <topTwoBottomOne v-if="item.type == 'topTwoBottomOne'" :res="item.options" />
+        <flexThree v-if="item.type == 'flexThree'" :res="item.options" />
+        <flexFive v-if="item.type == 'flexFive'" :res="item.options" />
+        <flexFour v-if="item.type == 'flexFour'" :res="item.options" />
+        <flexTwo v-if="item.type == 'flexTwo'" :res="item.options" />
+        <textPicture v-if="item.type == 'textPicture'" :res="item.options" />
+        <menuLayout v-if="item.type == 'menu'" :res="item.options" />
+        <flexOne v-if="item.type == 'flexOne'" :res="item.options" />
+        <goods
+          v-if="item.type == 'goods'"
+          :enableBottomLoad="enableLoad"
+          :res="item.options"
+        />
+        <group v-if="item.type == 'group'" :res="item.options" />
+        <notice v-if="item.type == 'notice'" :res="item.options" />
+        <promotions v-if="item.type == 'promotionDetail'" :res="item.options" />
+        <videoLayout v-if="item.type == 'video'" :res="item.options" />
+        <blank v-if="item.type == 'blank'" :res="item.options" />
+        <lineLayout v-if="item.type == 'line'" :res="item.options" />
+        <richText v-if="item.type == 'richText'" :res="item.options" />
+        <integral v-if="item.type == 'integral'" :res="item.options" />
+        <coupon v-if="item.type == 'coupon'" :res="item.options" />
+        <articleList v-if="item.type == 'article'" :res="item.options" />
+        <shopList v-if="item.type == 'shop'" :res="item.options" />
+      </view>
+    </view>
+
+    <!-- 首次加载失败或无楼层数据时的重试兜底 -->
+    <view v-else class="home-empty">
+      <text class="home-empty-text">首页内容加载失败，请稍后重试</text>
+      <view class="home-empty-btn" @click="init">重新加载</view>
+    </view>
+
     <fetchCoupon ref="couponRef" />
   </view>
 </template>
@@ -105,7 +149,14 @@ const couponRef = ref<InstanceType<typeof fetchCoupon>>()
 const pageData = ref<Record<string, any>>({ list: [] })
 const enableLoad = ref(false)
 const loading = ref(false)
+const initialized = ref(false)
+const statusBarHeight = ref(0)
 const searchBarWidth = ref(0)
+
+// 首次进入或加载中且尚无楼层数据时展示骨架屏，下拉刷新保留原内容不闪烁
+const showSkeleton = computed(
+  () => !pageData.value.list.length && (loading.value || !initialized.value)
+)
 
 const topColor = computed(() => pageData.value?.topColor || '#ffffff')
 
@@ -141,7 +192,11 @@ const searchBarStyle = computed(() => {
 
 function setCapsuleInset() {
   try {
-    const { windowWidth } = uni.getWindowInfo()
+    const info = uni.getWindowInfo()
+    const { windowWidth } = info
+    // #ifdef MP-WEIXIN || APP-PLUS
+    statusBarHeight.value = info.statusBarHeight || 0
+    // #endif
     const leftPadding = uni.upx2px(HOME_LAYOUT_PADDING_RPX)
     const rightPadding = uni.upx2px(HOME_LAYOUT_PADDING_RPX)
     // #ifdef MP-WEIXIN
@@ -160,10 +215,15 @@ function fetchCouponFn() {
   couponRef.value?.firstGetAuto()
 }
 
+/**
+ * 加载首页楼层装修数据；首次请求期间展示轻量骨架屏，返回后平滑替换为真实楼层。
+ *
+ * @returns 楼层加载 Promise
+ */
 function init() {
-  if (loading.value) return
+  if (loading.value) return Promise.resolve()
   loading.value = true
-  getFloorData()
+  return getFloorData()
     .then((res) => {
       const payload = res?.data != null ? res.data : res
       const pageDataStr = payload?.result?.pageData
@@ -198,6 +258,7 @@ function init() {
     })
     .finally(() => {
       loading.value = false
+      initialized.value = true
     })
 }
 
@@ -220,8 +281,9 @@ onReachBottom(() => {
 })
 
 onPullDownRefresh(() => {
-  init()
-  uni.stopPullDownRefresh()
+  init().finally(() => {
+    uni.stopPullDownRefresh()
+  })
 })
 </script>
 
@@ -232,6 +294,180 @@ onPullDownRefresh(() => {
   width: 100%;
   min-height: 100%;
   background: #f9f9f9;
+}
+
+.home-content {
+  animation: home-content-enter 0.18s ease-out both;
+}
+
+.home-skeleton {
+  padding: 20rpx 24rpx 40rpx;
+  box-sizing: border-box;
+}
+
+.sk-box {
+  background: linear-gradient(90deg, #eeeeee 25%, #f6f6f6 50%, #eeeeee 75%);
+  background-size: 200% 100%;
+  animation: home-skeleton-shimmer 1.4s ease-in-out infinite;
+}
+
+.sk-card {
+  background: #ffffff;
+  border-radius: 16rpx;
+}
+
+.sk-search-row {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+  margin-bottom: 20rpx;
+}
+
+.sk-logo {
+  width: 120rpx;
+  height: 56rpx;
+  border-radius: 12rpx;
+  flex-shrink: 0;
+}
+
+.sk-search-bar {
+  flex: 1;
+  height: 64rpx;
+  border-radius: 32rpx;
+}
+
+.sk-tabs-row {
+  display: flex;
+  align-items: center;
+  gap: 24rpx;
+  margin-bottom: 20rpx;
+}
+
+.sk-tab-pill {
+  width: 84rpx;
+  height: 30rpx;
+  border-radius: 15rpx;
+}
+
+.sk-banner {
+  width: 100%;
+  height: 300rpx;
+  border-radius: 16rpx;
+  margin-bottom: 24rpx;
+}
+
+.sk-grid-card {
+  display: flex;
+  flex-wrap: wrap;
+  padding: 28rpx 12rpx 12rpx;
+  margin-bottom: 24rpx;
+}
+
+.sk-grid-item {
+  width: 20%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-bottom: 24rpx;
+}
+
+.sk-grid-dot {
+  width: 80rpx;
+  height: 80rpx;
+  border-radius: 50%;
+  margin-bottom: 12rpx;
+}
+
+.sk-grid-label {
+  width: 72rpx;
+  height: 22rpx;
+  border-radius: 11rpx;
+}
+
+.sk-goods-grid {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 20rpx 0;
+}
+
+.sk-goods-card {
+  width: 48.5%;
+  overflow: hidden;
+}
+
+.sk-goods-cover {
+  width: 100%;
+  height: 320rpx;
+}
+
+.sk-goods-body {
+  padding: 16rpx;
+}
+
+.sk-goods-title {
+  width: 100%;
+  height: 26rpx;
+  border-radius: 8rpx;
+  margin-bottom: 12rpx;
+  &.short {
+    width: 68%;
+  }
+}
+
+.sk-goods-price {
+  width: 42%;
+  height: 30rpx;
+  border-radius: 8rpx;
+  margin-top: 8rpx;
+}
+
+.home-empty {
+  min-height: 60vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 24rpx;
+  padding: 40rpx;
+}
+
+.home-empty-text {
+  font-size: 28rpx;
+  color: #909399;
+}
+
+.home-empty-btn {
+  padding: 14rpx 44rpx;
+  border-radius: 36rpx;
+  font-size: 26rpx;
+  color: #ffffff;
+  background: var(--main-color, #e93323);
+}
+
+@keyframes home-skeleton-shimmer {
+  0% {
+    background-position: 100% 0;
+  }
+  100% {
+    background-position: -100% 0;
+  }
+}
+
+@keyframes home-content-enter {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sk-box,
+  .home-content {
+    animation: none;
+  }
 }
 
 .floor-block {

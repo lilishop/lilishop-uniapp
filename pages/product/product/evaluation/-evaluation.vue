@@ -3,8 +3,8 @@
     <view class="eva-section" @click="toComment(goodsDetail.goodsId, goodsDetail.grade)">
       <view class="e-header">
         <view class="evaluate-title">评价</view>
-        <text class="evaluate-num">{{ commDetail.total || '0' }}+</text>
-        <text class="tip">好评率 {{ grade || '100' }}%</text>
+        <text class="evaluate-num">{{ hasComments ? `${totalCount}+` : '(0)' }}</text>
+        <text class="tip">{{ hasComments ? `好评率 ${grade || '100'}%` : '暂无评价' }}</text>
       </view>
       <view v-if="commDetail && commDetail.records && commDetail.records.length">
         <view class="eva-box" v-for="(commItem, commIndex) in commDetail.records.slice(0, 2)" :key="commIndex">
@@ -51,7 +51,8 @@
       </view>
 
       <view v-else class="goodsNoMore">
-        <u-empty text="该商品暂无评论" mode="message"></u-empty>
+        <u-icon name="chat" size="30rpx" color="#c0c4cc"></u-icon>
+        <text class="empty-hint-text">暂无买家评价，下单收货后可发表首条评价</text>
       </view>
     </view>
     <view
@@ -85,6 +86,14 @@ const params = {
   grade: '',
 }
 const uReadMore = ref<any>()
+
+// 统计当前商品有效评价数，0 条时避免展示“0+”与“好评率 100%”的矛盾文案
+const totalCount = computed(() => {
+  const raw = Number(commDetail.value?.total ?? 0)
+  if (Number.isFinite(raw) && raw > 0) return raw
+  return Array.isArray(commDetail.value?.records) ? commDetail.value.records.length : 0
+})
+const hasComments = computed(() => totalCount.value > 0)
 
 watch(
   () => props.goodsDetail,
@@ -173,9 +182,18 @@ function previewImg(urls: string[], index: number | string) {
 }
 
 .goodsNoMore {
-  padding: 20rpx 0;
-  text-align: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10rpx;
+  padding: 28rpx 0 12rpx;
   color: $u-tips-color;
+
+  .empty-hint-text {
+    font-size: 24rpx;
+    color: #909399;
+    line-height: 1.4;
+  }
 }
 
 .eva-section {
