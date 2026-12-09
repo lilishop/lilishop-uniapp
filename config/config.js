@@ -1,4 +1,5 @@
-const env = (typeof import.meta !== "undefined" && import.meta.env) || {};
+// 仅直接访问 import.meta.env，禁止使用 `typeof import.meta`，避免微信小程序 CJS 构建注入 require("url") 导致启动白屏
+const env = import.meta.env || {};
 const name = "lilishop"; //全局商城name
 const schemeName = "lilishop"; //唤醒app需要的schemeName
 export default {

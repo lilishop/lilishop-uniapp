@@ -55,33 +55,35 @@ function pickFirstOrigin(candidates) {
 }
 
 /**
- * 安全读取当前运行/构建环境的环境变量（直接访问 import.meta.env 属性以确保 Vite/HBuilderX 静态替换生效，
- * 同时兼容 Node 单元测试环境下的 process.env）。
+ * 安全读取当前运行/构建环境的环境变量。
+ * 注意：禁止出现裸 `import.meta`（如 `typeof import.meta !== "undefined"`），
+ * 否则 Vite/Rollup 打小程序 CJS 包时会将其转译为 `require("url").pathToFileURL(...)`，
+ * 在微信小程序运行时因缺少 Node 内置 `url` 模块而导致启动白屏；
+ * 仅直接访问 `import.meta.env` 及其属性即可由 Vite 静态替换，同时兼容 Node ESM 单测环境。
  *
  * @returns {Record<string, string | undefined>} 环境变量映射
  */
 function readRuntimeEnv() {
-  const hasImportMetaEnv = typeof import.meta !== "undefined" && Boolean(import.meta.env);
   const procEnv = typeof process !== "undefined" && process.env ? process.env : {};
   return {
-    NODE_ENV: (hasImportMetaEnv ? import.meta.env.MODE : undefined) || procEnv.NODE_ENV,
+    NODE_ENV: (import.meta.env && import.meta.env.MODE) || procEnv.NODE_ENV,
     VITE_BUYER_API_URL:
-      (hasImportMetaEnv ? import.meta.env.VITE_BUYER_API_URL : undefined) ||
+      (import.meta.env && import.meta.env.VITE_BUYER_API_URL) ||
       procEnv.VITE_BUYER_API_URL,
     VITE_API_BASE_URL:
-      (hasImportMetaEnv ? import.meta.env.VITE_API_BASE_URL : undefined) ||
+      (import.meta.env && import.meta.env.VITE_API_BASE_URL) ||
       procEnv.VITE_API_BASE_URL,
     VUE_APP_API_BASE_URL:
-      (hasImportMetaEnv ? import.meta.env.VUE_APP_API_BASE_URL : undefined) ||
+      (import.meta.env && import.meta.env.VUE_APP_API_BASE_URL) ||
       procEnv.VUE_APP_API_BASE_URL,
     VITE_STORE_API_URL:
-      (hasImportMetaEnv ? import.meta.env.VITE_STORE_API_URL : undefined) ||
+      (import.meta.env && import.meta.env.VITE_STORE_API_URL) ||
       procEnv.VITE_STORE_API_URL,
     VITE_IM_API_URL:
-      (hasImportMetaEnv ? import.meta.env.VITE_IM_API_URL : undefined) ||
+      (import.meta.env && import.meta.env.VITE_IM_API_URL) ||
       procEnv.VITE_IM_API_URL,
     VITE_MQTT_URL:
-      (hasImportMetaEnv ? import.meta.env.VITE_MQTT_URL : undefined) ||
+      (import.meta.env && import.meta.env.VITE_MQTT_URL) ||
       procEnv.VITE_MQTT_URL,
   };
 }

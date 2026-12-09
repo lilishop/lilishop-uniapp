@@ -5,6 +5,9 @@
  * @since 2026-12-06
  */
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import defaultApi, { resolveApiConfig } from '../config/api.js';
 
 // 1. 未设置环境变量时保持原有默认值与导出字段结构
@@ -70,5 +73,19 @@ assert.equal(blankOverrides.buyerHost, 'https://buyer-api.pickmall.cn');
 assert.equal(blankOverrides.storeHost, 'https://admin-api.pickmall.cn');
 assert.equal(blankOverrides.im, 'https://im-api.pickmall.cn/im');
 assert.equal(blankOverrides.mqtt, 'wss://lilishop-mqtt-pull.dllll.xyz/mqtt');
+
+// 4. 禁止在配置文件中出现裸 import.meta（非 import.meta.env），避免微信小程序 CJS 构建注入 require("url") 导致启动白屏
+const currentDir = path.dirname(fileURLToPath(import.meta.url));
+for (const relPath of ['../config/api.js', '../config/config.js']) {
+  const source = fs.readFileSync(path.resolve(currentDir, relPath), 'utf8');
+  const codeOnly = source
+    .replace(/\/\*[\s\S]*?\*\//g, '')
+    .replace(/(^|[^:])\/\/.*$/gm, '$1');
+  assert.equal(
+    /import\.meta(?!\.env\b)/.test(codeOnly),
+    false,
+    `${relPath} 不允许出现非 import.meta.env 的裸 import.meta 引用`
+  );
+}
 
 console.log('api config tests passed');
