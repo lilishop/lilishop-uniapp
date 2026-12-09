@@ -228,9 +228,15 @@
             class="goods-detail"
           >
             <div class="flex">
-              <p class="goods-name">{{ val.goodsSku.goodsName }}</p>
+              <p class="goods-name wes-2">{{ val.goodsSku.goodsName }}</p>
               <span class="nums">x{{ val.num }}</span>
             </div>
+            <view
+              class="goods-specs-wrap"
+              v-if="val.goodsSku && val.goodsSku.simpleSpecs"
+            >
+              <text class="goods-specs-tag">{{ val.goodsSku.simpleSpecs }}</text>
+            </view>
             <p class="goods-prices">
               <span>¥</span>
               <span class="goods-price">{{
@@ -414,7 +420,12 @@
         </view>
       </view>
       <div class="navRiv" @click="createTradeFun()">
-        <div class="tabbar-right">提交订单</div>
+        <div
+          class="tabbar-right"
+          :class="{ 'tabbar-right--disabled': isSubmitting }"
+        >
+          {{ isSubmitting ? '提交中...' : '提交订单' }}
+        </div>
       </div>
     </div>
   </div>
@@ -462,6 +473,7 @@ const userImage = configs.defaultUserPhoto
 const invoiceFlag = ref(false)
 const shippingText = ref('LOGISTICS')
 const shippingSwitching = ref(false)
+const isSubmitting = ref(false)
 const shippingMethod = ref<ShippingOption[]>([])
 const isAssemble = ref(false)
 const routerVal = ref<Record<string, any>>({})
@@ -641,6 +653,7 @@ onBackPress((e) => {
 })
 
 onShow(async () => {
+  isSubmitting.value = false
   uni.showLoading({
     mask: true,
   })
@@ -736,28 +749,33 @@ function openGiftCards() {
   navigateTo(`/pages/cart/gift-card/index?way=${routerVal.value.way}`)
 }
 
+/**
+ * 跳转优惠券选择页，汇总平台券及多店合并结算下全部店铺的已选券回显状态
+ */
 function GET_Discount() {
   let storeIds: any[] = []
   let skus: any[] = []
   const selectedCoupon: any[] = []
-  if (orderMessage.value.platformCoupon) {
+  if (orderMessage.value?.platformCoupon?.memberCoupon?.id) {
     selectedCoupon.push(orderMessage.value.platformCoupon.memberCoupon.id)
   }
-  if (
-    orderMessage.value.storeCoupons &&
-    Object.keys(orderMessage.value.storeCoupons)[0]
-  ) {
-    const storeMemberCouponsId = Object.keys(
-      orderMessage.value.storeCoupons
-    )[0]
-    const storeCouponId =
-      orderMessage.value.storeCoupons[storeMemberCouponsId].memberCoupon.id
-    selectedCoupon.push(storeCouponId)
+  if (orderMessage.value?.storeCoupons) {
+    Object.values(orderMessage.value.storeCoupons).forEach((storeCoupon: any) => {
+      const couponId = storeCoupon?.memberCoupon?.id
+      if (couponId && !selectedCoupon.includes(couponId)) {
+        selectedCoupon.push(couponId)
+      }
+    })
   }
-  orderMessage.value.cartList.forEach((item: any) => {
-    item.skuList.forEach((sku: any) => {
-      storeIds.push(sku.storeId)
-      skus.push(sku.goodsSku.id)
+  ;(orderMessage.value?.cartList || []).forEach((item: any) => {
+    const skuList = item?.checkedSkuList || item?.skuList || []
+    skuList.forEach((sku: any) => {
+      if (sku?.storeId) {
+        storeIds.push(sku.storeId)
+      }
+      if (sku?.goodsSku?.id) {
+        skus.push(sku.goodsSku.id)
+      }
     })
   })
   storeIds = Array.from(new Set(storeIds))
@@ -777,110 +795,119 @@ function navigateTo(url: string) {
   })
 }
 
-function createTradeFun() {
-  proxy!.$u.throttle(() => {
-    if (shippingText.value === 'SELF_PICK_UP') {
-      if (!storeAddress.value || !storeAddress.value.id) {
-        uni.showToast({
-          title: '请选择提货点',
-          duration: 2000,
-          icon: 'none',
-        })
-        return false
-      }
-    } else if (
-      shippingText.value === 'LOGISTICS' &&
-      !hidePhysicalCheckout.value
-    ) {
-      if (!address.value || !address.value.id) {
-        uni.showToast({
-          title: '请选择地址',
-          duration: 2000,
-          icon: 'none',
-        })
-        return false
-      }
-    }
-
-    let client
-    // #ifdef H5
-    client = 'H5'
-    // #endif
-    // #ifdef MP-WEIXIN
-    client = 'WECHAT_MP'
-    // #endif
-    // #ifdef APP-PLUS
-    client = 'APP'
-    // #endif
-
-    const submit: Record<string, any> = {
-      client,
-      way: routerVal.value.way,
-      remark: remarkVal.value,
-      parentOrderSn: '',
-    }
-    if (routerVal.value.parentOrder && routerVal.value.parentOrder.orderSn) {
-      submit.parentOrderSn = routerVal.value.parentOrder.orderSn
-    } else {
-      delete submit.parentOrderSn
-    }
-
-    const runCreate = () =>
-      API_Trade.createTrade(submit).then((res) => {
-        if (res.data.success) {
-          uni.removeStorageSync('appointment_checkout_context')
-          uni.showToast({
-            title: '创建订单成功!',
-            duration: 2000,
-            icon: 'none',
-          })
-          // 以服务端返回的买家实付流水金额 flowPrice 判断是否为 0 元单，避免礼品卡等全额抵扣时误用商家结算额 billPrice
-          // 使用 redirectTo 替换当前填写订单页，避免用户在收银台或订单页返回时再次回到已清空的结算页
-          const actualFlowPrice =
-            res.data.result?.flowPrice ??
-            orderMessage.value?.priceDetailDTO?.flowPrice
-          if (Number(actualFlowPrice) === 0) {
-            uni.redirectTo({
-              url: '/pages/order/myOrder?status=0',
-            })
-          } else {
-            uni.redirectTo({
-              url: `/pages/cart/payment/payOrder?trade_sn=${res.data.result.sn}`,
-            })
-          }
-        } else {
-          uni.showToast({
-            title: res.data.message,
-            duration: 2000,
-            icon: 'none',
-          })
-        }
+/**
+ * 提交订单：先执行收货/自提与预约前置校验，再加异步提交锁防重提交
+ */
+async function createTradeFun() {
+  if (isSubmitting.value) {
+    return
+  }
+  if (shippingText.value === 'SELF_PICK_UP') {
+    if (!storeAddress.value || !storeAddress.value.id) {
+      uni.showToast({
+        title: '请选择自提点',
+        duration: 2000,
+        icon: 'none',
       })
-
-    if (isAppointmentCheckout.value) {
-      const ctx =
-        appointmentCheckoutContext.value ||
-        uni.getStorageSync('appointment_checkout_context')
-      if (!ctx) {
-        uni.showToast({
-          title: '预约信息不完整，请返回重选时段',
-          icon: 'none',
-        })
-        return
-      }
-      bindCheckout(ctx)
-        .then(runCreate)
-        .catch((e: any) => {
-          uni.showToast({
-            title: e?.data?.message || e?.message || '预约信息提交失败',
-            icon: 'none',
-          })
-        })
       return
     }
+  } else if (
+    shippingText.value === 'LOGISTICS' &&
+    !hidePhysicalCheckout.value
+  ) {
+    if (!address.value || !address.value.id) {
+      uni.showToast({
+        title: '请选择收货地址',
+        duration: 2000,
+        icon: 'none',
+      })
+      return
+    }
+  }
 
-    runCreate()
-  }, 3000)
+  let appointmentCtx: any = null
+  if (isAppointmentCheckout.value) {
+    appointmentCtx =
+      appointmentCheckoutContext.value ||
+      uni.getStorageSync('appointment_checkout_context')
+    if (!appointmentCtx) {
+      uni.showToast({
+        title: '预约信息不完整，请返回重选时段',
+        icon: 'none',
+      })
+      return
+    }
+  }
+
+  let client
+  // #ifdef H5
+  client = 'H5'
+  // #endif
+  // #ifdef MP-WEIXIN
+  client = 'WECHAT_MP'
+  // #endif
+  // #ifdef APP-PLUS
+  client = 'APP'
+  // #endif
+
+  const submit: Record<string, any> = {
+    client,
+    way: routerVal.value.way,
+    remark: remarkVal.value,
+    parentOrderSn: '',
+  }
+  if (routerVal.value.parentOrder && routerVal.value.parentOrder.orderSn) {
+    submit.parentOrderSn = routerVal.value.parentOrder.orderSn
+  } else {
+    delete submit.parentOrderSn
+  }
+
+  isSubmitting.value = true
+  let redirected = false
+  try {
+    if (isAppointmentCheckout.value) {
+      await bindCheckout(appointmentCtx)
+    }
+    const res = await API_Trade.createTrade(submit)
+    if (res?.data?.success) {
+      uni.removeStorageSync('appointment_checkout_context')
+      // 以服务端返回的买家实付流水金额 flowPrice 判断是否为 0 元单，避免礼品卡等全额抵扣时误用商家结算额 billPrice
+      // 使用 redirectTo 替换当前填写订单页，避免用户在收银台或订单页返回时再次回到已清空的结算页
+      const actualFlowPrice =
+        res.data.result?.flowPrice ??
+        orderMessage.value?.priceDetailDTO?.flowPrice
+      const targetUrl =
+        Number(actualFlowPrice) === 0
+          ? '/pages/order/myOrder?status=0'
+          : `/pages/cart/payment/payOrder?trade_sn=${res.data.result.sn}`
+      redirected = true
+      uni.redirectTo({
+        url: targetUrl,
+        fail: () => {
+          isSubmitting.value = false
+        },
+      })
+    } else {
+      uni.showToast({
+        title: res?.data?.message || '提交订单失败',
+        duration: 2000,
+        icon: 'none',
+      })
+    }
+  } catch (e: any) {
+    uni.showToast({
+      title:
+        e?.data?.message ||
+        e?.message ||
+        (isAppointmentCheckout.value ? '预约信息提交失败' : '提交订单失败'),
+      duration: 2000,
+      icon: 'none',
+    })
+  } finally {
+    if (!redirected) {
+      isSubmitting.value = false
+    }
+  }
 }
 
 /**
@@ -1439,6 +1466,29 @@ page {
   margin-right: 32rpx;
 }
 
+.tabbar-right--disabled {
+  opacity: 0.65;
+}
+
+.goods-specs-wrap {
+  margin-top: 10rpx;
+}
+
+.goods-specs-tag {
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  padding: 4rpx 14rpx;
+  border-radius: 8rpx;
+  background: #f4f5f7;
+  color: #86909c;
+  font-size: 22rpx;
+  line-height: 1.4;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .sp_tag {
   display: inline;
   background: #f2f2f2;
@@ -1731,9 +1781,9 @@ page {
 .goods-detail {
   display: flex;
   flex-direction: column;
-
   justify-content: center;
   flex: 8;
+  min-width: 0;
   margin-left: 20rpx !important;
 
   > p {
