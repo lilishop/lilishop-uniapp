@@ -1,72 +1,112 @@
 <template>
   <div class="wrapper" :style="themeStyle">
-    <!-- 选择地址 -->
-    <div
-      class="address-box"
-      @click="clickToAddress()"
-      v-if="shippingText == 'LOGISTICS' && !hidePhysicalCheckout"
+    <!-- 顶部收货/自提方式卡片（单店支持自提时展示双 Tab，多店或不支持自提时自动隐藏 Tab） -->
+    <view
+      class="fulfillment-card"
+      :class="{ 'fulfillment-card--with-tabs': supportsSelfPick }"
+      v-if="!hidePhysicalCheckout"
     >
-      <div class="user-box flex">
-        <div class="flex-8">
-          <div v-if="!address.id">请选择地址</div>
-          <div v-else>
-            <div class="user-address">
-              <!-- 省市区 -->
-              <div class="flex flex-a-c">
-                <span class="default" v-if="address.isDefault">默认</span>
-                <div
-                  class="address-list"
-                  v-if="address.consigneeAddressPath.length != 0"
+      <!-- 双 Tab 切换栏：快递发货 / 到店自提 -->
+      <view class="fulfillment-tabs" v-if="supportsSelfPick">
+        <view
+          class="fulfillment-tab"
+          :class="{ 'fulfillment-tab--active': shippingText === 'LOGISTICS' }"
+          @click="switchShippingMethod('LOGISTICS')"
+        >
+          <text class="fulfillment-tab__label">快递发货</text>
+          <view class="fulfillment-tab__bar" v-if="shippingText === 'LOGISTICS'"></view>
+        </view>
+        <view
+          class="fulfillment-tab"
+          :class="{ 'fulfillment-tab--active': shippingText === 'SELF_PICK_UP' }"
+          @click="switchShippingMethod('SELF_PICK_UP')"
+        >
+          <text class="fulfillment-tab__label">到店自提</text>
+          <view class="fulfillment-tab__bar" v-if="shippingText === 'SELF_PICK_UP'"></view>
+        </view>
+      </view>
+
+      <!-- 快递发货：收货地址面板 -->
+      <view
+        class="fulfillment-body"
+        v-if="shippingText === 'LOGISTICS'"
+        @click="clickToAddress()"
+      >
+        <view class="fulfillment-body__main">
+          <view class="fulfillment-empty" v-if="!address || !address.id">
+            <text class="fulfillment-empty__title">请选择收货地址</text>
+            <text class="fulfillment-empty__desc">添加或选择收货地址后即可下单</text>
+          </view>
+          <view class="user-address" v-else>
+            <!-- 省市区 -->
+            <view class="address-meta">
+              <text class="default" v-if="address.isDefault">默认</text>
+              <view
+                class="address-list"
+                v-if="address.consigneeAddressPath && address.consigneeAddressPath.length != 0"
+              >
+                <text
+                  class="address-item"
+                  v-for="(item, index) in address.consigneeAddressPath"
+                  :key="index"
                 >
-                  <span
-                    class="address-item"
-                    v-for="(item, index) in address.consigneeAddressPath"
-                    :key="index"
-                  >
-                    {{ item }}
-                  </span>
-                </div>
-              </div>
-              <!-- 详细地址 -->
-              <div class="user-address-detail wes-2">
-                {{ address.detail }}
-              </div>
-              <!-- 姓名 手机号 -->
-              <div>
-                <span>{{ address.name }}</span>
-                <span class="mobile">{{secrecyMobile(address.mobile) }}</span>
-              </div>
-            </div>
-          </div>
-        </div>
-        <u-icon name="arrow-right" style="color: #bababa"></u-icon>
-      </div>
-      <!-- 背景 -->
-      <div class="bar"></div>
-    </div>
-    <!-- 选择自提点 -->
-    <div class="address-box" v-if="shippingText == 'SELF_PICK_UP' && !hidePhysicalCheckout">
-      <div @click="clickToStoreAddress()">
-        <div class="user-box flex">
-          <div class="flex-8">
-            <div v-if="storeAddress">
-              <div class="user-address">
-                <!-- 自提点地址 -->
-                <div class="user-address-detail wes-2">
-                  {{ storeAddress.address }}
-                </div>
-                <!-- 联系手机号 -->
-                <div></div>
-              </div>
-            </div>
-            <div v-else>请选择自提点</div>
-          </div>
-          <u-icon name="arrow-right" style="color: #bababa"></u-icon>
-        </div>
-        <!-- 背景 -->
-        <div class="bar"></div>
-      </div>
-    </div>
+                  {{ item }}
+                </text>
+              </view>
+            </view>
+            <!-- 详细地址 -->
+            <view class="user-address-detail wes-2">
+              {{ address.detail }}
+            </view>
+            <!-- 姓名 手机号 -->
+            <view class="address-contact">
+              <text class="address-contact__name">{{ address.name }}</text>
+              <text class="mobile">{{ secrecyMobile(address.mobile) }}</text>
+            </view>
+          </view>
+        </view>
+        <u-icon name="arrow-right" size="14" color="#bababa"></u-icon>
+      </view>
+
+      <!-- 到店自提：自提点信息面板 -->
+      <view
+        class="fulfillment-body"
+        v-else
+        @click="clickToStoreAddress()"
+      >
+        <view class="fulfillment-body__main">
+          <view class="fulfillment-empty" v-if="!storeAddress || !storeAddress.id">
+            <text class="fulfillment-empty__title">请选择自提点</text>
+            <text class="fulfillment-empty__desc">点击选择当前店铺的到店自提门店</text>
+          </view>
+          <view class="pickup-info" v-else>
+            <view class="pickup-header">
+              <text class="pickup-tag">自提点</text>
+              <text class="pickup-name wes-1">{{ storeAddress.addressName || '门店自提点' }}</text>
+            </view>
+            <view class="pickup-address wes-2" v-if="storeAddress.address">
+              {{ storeAddress.address }}
+            </view>
+            <view class="pickup-contact" v-if="storeAddress.mobile">
+              <text>门店电话：{{ storeAddress.mobile }}</text>
+            </view>
+          </view>
+        </view>
+        <u-icon name="arrow-right" size="14" color="#bababa"></u-icon>
+      </view>
+
+      <!-- 背景彩条 -->
+      <view class="bar"></view>
+    </view>
+
+    <!-- 多店合并结算说明（多店合并时不支持跨店混合自提，给予轻提示） -->
+    <view
+      class="multi-store-shipping-tip"
+      v-if="!hidePhysicalCheckout && isMultiStoreCheckout && !supportsSelfPick"
+    >
+      <u-icon name="info-circle" size="14" color="#909399"></u-icon>
+      <text class="multi-store-shipping-tip__text">多店合并结算暂仅支持快递发货，如需自提请单店下单</text>
+    </view>
 
     <view class="appointment-card" v-if="isAppointmentCheckout && appointmentCheckoutView">
       <view class="appointment-card__title">预约信息</view>
@@ -192,7 +232,7 @@
               <span class="nums">x{{ val.num }}</span>
             </div>
             <p class="goods-prices">
-              <span>￥</span>
+              <span>¥</span>
               <span class="goods-price">{{
                 goodsFormatPrice(val.purchasePrice)[0]
               }}</span>
@@ -205,37 +245,21 @@
           </div>
         </div>
         <u-row>
-          <u-col :offset="0" :span="4">发票信息</u-col>
+          <u-col :offset="0" :span="4" @click="invoice()">发票信息</u-col>
           <u-col
             :span="8"
             class="tipsColor"
             textAlign="right"
             @click="invoice()"
           >
-            <span v-if="receiptList"
-              >{{ receiptList.receiptTitle }} -
-              {{ receiptList.receiptContent }}</span
-            >
-            <span v-else>不开发票</span>
-          </u-col>
-        </u-row>
-        <u-row>
-          <u-col
-            v-if="!hidePhysicalCheckout"
-            :offset="0"
-            :span="9"
-            @click="shippingFlag = true"
-            >配送
-          </u-col>
-          <u-col
-            v-if="!hidePhysicalCheckout"
-            :span="3"
-            textAlign="right"
-            @click="shippingFlag = true"
-          >
-            {{
-              getShippingLabel()
-            }}
+            <view class="coupon-col__content">
+              <text class="invoice-value wes-1" v-if="receiptList"
+                >{{ receiptList.receiptTitle }} -
+                {{ receiptList.receiptContent }}</text
+              >
+              <text v-else>不开发票</text>
+              <u-icon name="arrow-right" size="14" color="#909399"></u-icon>
+            </view>
           </u-col>
         </u-row>
         <u-row>
@@ -259,44 +283,35 @@
       @callbackInvoice="callbackInvoice"
       v-if="invoiceFlag"
     />
-    <u-picker
-      v-model:show="shippingFlag"
-      v-if="shippingMethod.length != 0"
-      :columns="[shippingMethod]"
-      keyName="label"
-      valueName="value"
-      title="配送方式"
-      @confirm="confirmDistribution"
-    ></u-picker>
 
     <div class="box box5" v-if="orderMessage.priceDetailDTO">
       <div>
         <u-row>
-          <u-col :span="9">商品合计</u-col>
-          <u-col :span="3" textAlign="right">
-            <span
-              >￥{{unitPrice(orderMessage.priceDetailDTO.goodsPrice) }}</span
-            >
+          <u-col :span="7">商品合计</u-col>
+          <u-col :span="5" class="tr tipsColor" textAlign="right">
+            <span>¥{{ unitPrice(orderMessage.priceDetailDTO.goodsPrice) }}</span>
           </u-col>
         </u-row>
       </div>
-      <div>
-        <u-row v-if="shippingText == 'LOGISTICS'">
-          <u-col v-if="!hidePhysicalCheckout" :span="7"
-            >运费</u-col
-          >
-          <u-col
-            v-if="!hidePhysicalCheckout"
-            :span="5"
-            class="tr tipsColor"
-            textAlign="right"
-          >
+      <div v-if="shippingText == 'LOGISTICS' && !hidePhysicalCheckout">
+        <u-row>
+          <u-col :span="7">运费</u-col>
+          <u-col :span="5" class="tr tipsColor" textAlign="right">
             <span v-if="orderMessage.priceDetailDTO.freightPrice == 0"
               >包邮</span
             >
             <span v-else
-              >￥{{unitPrice(orderMessage.priceDetailDTO.freightPrice)
-              }}</span
+              >¥{{ unitPrice(orderMessage.priceDetailDTO.freightPrice) }}</span
+            >
+          </u-col>
+        </u-row>
+      </div>
+      <div v-if="promoDiscountAmount > 0">
+        <u-row>
+          <u-col :span="7">活动优惠（含会员优惠）</u-col>
+          <u-col :span="5" class="tr" textAlign="right">
+            <span class="main-color"
+              >-¥{{ unitPrice(promoDiscountAmount) }}</span
             >
           </u-col>
         </u-row>
@@ -307,69 +322,45 @@
           orderMessage.priceDetailDTO.goodsPrice != null
         "
       >
-        <u-col :offset="0" :span="8" @click="GET_Discount()">优惠券</u-col>
+        <u-col :offset="0" :span="7" @click="GET_Discount()">优惠券</u-col>
         <u-col
-          :span="4"
-          v-if="
-            orderMessage.priceDetailDTO &&
-            orderMessage.priceDetailDTO.couponPrice
-          "
+          :span="5"
           textAlign="right"
+          class="coupon-col"
           @click="GET_Discount()"
         >
-          <span class="main-color"
-            >-￥{{unitPrice(orderMessage.priceDetailDTO.couponPrice) }}</span
-          >
-        </u-col>
-        <!--unitPrice(orderMessage.priceDetailDTO.couponPrice)  -->
-        <u-col :span="4" v-else textAlign="right" class="coupon-col" @click="GET_Discount()">
-          <view class="coupon-col__content">
-            <text>{{ orderMessage.canUseCoupons.length || "0" }} 张可用</text>
+          <view class="coupon-col__content" v-if="couponDiscountAmount > 0">
+            <text class="main-color">-¥{{ unitPrice(couponDiscountAmount) }}</text>
+            <u-icon name="arrow-right" size="14" color="#909399"></u-icon>
+          </view>
+          <view class="coupon-col__content" v-else-if="canUseCouponCount > 0">
+            <text class="main-color">{{ canUseCouponCount }} 张可用</text>
+            <u-icon name="arrow-right" size="14" color="#909399"></u-icon>
+          </view>
+          <view class="coupon-col__content" v-else>
+            <text class="muted-text">暂无可用</text>
             <u-icon name="arrow-right" size="14" color="#909399"></u-icon>
           </view>
         </u-col>
       </u-row>
-      <div>
-        <u-row>
-          <u-col :span="9">优惠金额</u-col>
-          <u-col
-            :span="3"
-            textAlign="right"
-            v-if="orderMessage.priceDetailDTO.couponPrice"
-          >
-            <span class="main-color">
-              -￥{{unitPrice(orderMessage.priceDetailDTO.couponPrice) }}</span
-            >
-          </u-col>
-          <u-col :span="3" textAlign="right" v-else>0.00</u-col>
-        </u-row>
-      </div>
-      <div>
-        <u-row>
-          <u-col :span="6">活动优惠（含会员优惠）</u-col>
-          <u-col :span="6" class="tr tipsColor" textAlign="right">
-            <span v-if="orderMessage.priceDetailDTO.discountPrice"
-              >-￥{{unitPrice(orderMessage.priceDetailDTO.discountPrice)
-              }}</span
-            >
-            <span v-else>0.00</span>
-          </u-col>
-        </u-row>
-      </div>
       <u-row>
-        <u-col :span="8" @click="openGiftCards()">使用礼品卡</u-col>
+        <u-col :span="7" @click="openGiftCards()">使用礼品卡</u-col>
         <u-col
-          :span="4"
+          :span="5"
           textAlign="right"
           class="coupon-col"
           @click="openGiftCards()"
         >
           <view class="coupon-col__content" v-if="giftCardDeductAmount > 0">
-            <text class="main-color">-￥{{ unitPrice(giftCardDeductAmount) }}</text>
+            <text class="main-color">-¥{{ unitPrice(giftCardDeductAmount) }}</text>
+            <u-icon name="arrow-right" size="14" color="#909399"></u-icon>
+          </view>
+          <view class="coupon-col__content" v-else-if="giftCardList.length > 0">
+            <text>{{ giftCardList.length }} 张可用</text>
             <u-icon name="arrow-right" size="14" color="#909399"></u-icon>
           </view>
           <view class="coupon-col__content" v-else>
-            <text>{{ giftCardList.length }} 张可用</text>
+            <text class="muted-text">暂无可用</text>
             <u-icon name="arrow-right" size="14" color="#909399"></u-icon>
           </view>
         </u-col>
@@ -389,35 +380,41 @@
     <!-- 结账 -->
 
     <div class="box6 mp-iphonex-bottom" v-if="orderMessage.priceDetailDTO">
-      <div class="tabbar-left">
-        <div v-if="!orderMessage.priceDetailDTO.payPoint" class="number">
-          <span>¥</span>
-          <span class="price">{{
-            goodsFormatPrice(
-              orderMessage.priceDetailDTO.flowPrice
-            )[0]
-          }}</span>
-          <span
-            >.{{
+      <view class="tabbar-left">
+        <view class="summary-main" v-if="!orderMessage.priceDetailDTO.payPoint">
+          <text class="summary-label" v-if="totalPromoDiscount > 0">合计:</text>
+          <text class="summary-label" v-else>{{ totalGoodsCount > 0 ? `共${totalGoodsCount}件 合计:` : '合计:' }}</text>
+          <view class="number">
+            <text class="number-currency">¥</text>
+            <text class="price">{{
               goodsFormatPrice(
                 orderMessage.priceDetailDTO.flowPrice
-              )[1]
-            }}
-          </span>
-        </div>
-        <span v-else class="number"
-          ><span style="margin-right: 10rpx">{{unitPrice(orderMessage.priceDetailDTO.payPoint)
-          }}</span
-          >积分</span
-        >
-      </div>
+              )[0]
+            }}</text>
+            <text class="number-decimal"
+              >.{{
+                goodsFormatPrice(
+                  orderMessage.priceDetailDTO.flowPrice
+                )[1]
+              }}</text
+            >
+          </view>
+        </view>
+        <view class="summary-main" v-else>
+          <text class="summary-label">合计:</text>
+          <text class="number"
+            ><text style="margin-right: 10rpx">{{
+              unitPrice(orderMessage.priceDetailDTO.payPoint)
+            }}</text
+            >积分</text
+          >
+        </view>
+        <view class="summary-saved" v-if="!orderMessage.priceDetailDTO.payPoint && totalPromoDiscount > 0">
+          <text>{{ totalGoodsCount > 0 ? `共${totalGoodsCount}件 · ` : '' }}已优惠 ¥{{ unitPrice(totalPromoDiscount) }}</text>
+        </view>
+      </view>
       <div class="navRiv" @click="createTradeFun()">
-        <!-- #ifndef MP-WEIXIN -->
         <div class="tabbar-right">提交订单</div>
-        <!-- #endif -->
-        <!-- #ifdef MP-WEIXIN -->
-        <div class="tabbar-right">微信支付</div>
-        <!-- #endif -->
       </div>
     </div>
   </div>
@@ -429,6 +426,7 @@ import { useStore } from '@/store'
 import { getThemeStyle } from '@/utils/theme'
 import * as API_Address from '@/api/address'
 import * as API_Order from '@/api/order'
+import * as API_Store from '@/api/store.js'
 import * as API_Trade from '@/api/trade'
 import configs from '@/config/config'
 import invoices from '@/pages/order/invoice/setInvoice.vue'
@@ -456,14 +454,14 @@ interface ShippingOption {
 }
 
 const shippingWay: ShippingOption[] = [
-  { value: 'LOGISTICS', label: '物流' },
-  { value: 'SELF_PICK_UP', label: '自提' },
+  { value: 'LOGISTICS', label: '快递发货' },
+  { value: 'SELF_PICK_UP', label: '到店自提' },
 ]
 
 const userImage = configs.defaultUserPhoto
 const invoiceFlag = ref(false)
 const shippingText = ref('LOGISTICS')
-const shippingFlag = ref(false)
+const shippingSwitching = ref(false)
 const shippingMethod = ref<ShippingOption[]>([])
 const isAssemble = ref(false)
 const routerVal = ref<Record<string, any>>({})
@@ -491,6 +489,22 @@ const isAppointmentCheckout = computed(() => hasAppointmentInCheckout(orderMessa
 const isVirtualCheckout = computed(() => orderMessage.value?.cartTypeEnum === 'VIRTUAL')
 const hidePhysicalCheckout = computed(
   () => isVirtualCheckout.value || isECouponCheckout.value || isAppointmentCheckout.value
+)
+// 当前已勾选参与结算的店铺列表
+const checkedStoreList = computed(() =>
+  (orderMessage.value?.cartList || []).filter((item: any) => item && item.checked)
+)
+// 是否为多店合并结算场景
+const isMultiStoreCheckout = computed(() => checkedStoreList.value.length > 1)
+// 当前结算单店 ID（用于查询及跳转店铺自提点）
+const activeSingleStoreId = computed(
+  () => checkedStoreList.value[0]?.storeId || remarkVal.value[0]?.storeId || ''
+)
+// 当前结算是否同时支持“快递发货”与“到店自提”
+const supportsSelfPick = computed(
+  () =>
+    shippingMethod.value.some((item) => item.value === 'SELF_PICK_UP') &&
+    shippingMethod.value.some((item) => item.value === 'LOGISTICS')
 )
 const appointmentCheckoutContext = ref<any>(null)
 
@@ -562,6 +576,38 @@ const giftCardDeductAmount = computed(() => {
   }
   return Number(dto.giftCardPrice) || 0
 })
+// 当前可用优惠券数量
+const canUseCouponCount = computed(() =>
+  Array.isArray(orderMessage.value?.canUseCoupons)
+    ? orderMessage.value.canUseCoupons.length
+    : 0
+)
+// 活动优惠金额（含付费会员商品优惠，单位：元）
+const promoDiscountAmount = computed(
+  () => Number(orderMessage.value?.priceDetailDTO?.discountPrice) || 0
+)
+// 优惠券实际抵扣金额（单位：元）
+const couponDiscountAmount = computed(
+  () => Number(orderMessage.value?.priceDetailDTO?.couponPrice) || 0
+)
+// 底部展示的促销已优惠合计（活动优惠 + 优惠券，不含储值类礼品卡抵扣，单位：元）
+const totalPromoDiscount = computed(() =>
+  Number((promoDiscountAmount.value + couponDiscountAmount.value).toFixed(2))
+)
+// 当前结算商品总件数
+const totalGoodsCount = computed(() => {
+  const checkedSkus = orderMessage.value?.checkedSkuList
+  if (Array.isArray(checkedSkus) && checkedSkus.length > 0) {
+    return checkedSkus.reduce((sum: number, item: any) => sum + (Number(item?.num) || 0), 0)
+  }
+  return checkedStoreList.value.reduce((storeSum: number, cart: any) => {
+    const skus = Array.isArray(cart?.checkedSkuList) ? cart.checkedSkuList : []
+    return (
+      storeSum +
+      skus.reduce((skuSum: number, item: any) => skuSum + (Number(item?.num) || 0), 0)
+    )
+  }, 0)
+})
 
 watch(
   remarkVal,
@@ -604,6 +650,9 @@ onShow(async () => {
     // E_COUPON / 预约商品不需要配送方式
     if (!isECouponCheckout.value && !isAppointmentCheckout.value) {
       await getDistribution()
+      if (shippingText.value === 'SELF_PICK_UP' && !storeAddress.value?.id) {
+        await ensureDefaultStoreAddress()
+      }
     }
     if (routerVal.value.way == 'PINTUAN') {
       isAssemble.value = true
@@ -617,13 +666,6 @@ onShow(async () => {
   }
 })
 
-function getShippingLabel() {
-  const item =
-    shippingMethod.value.find((e) => e.value === shippingText.value) ||
-    shippingWay.find((e) => e.value === shippingText.value)
-  return item ? item.label : ''
-}
-
 async function callbackInvoice(val: any) {
   invoiceFlag.value = false
   if (!val) return
@@ -634,7 +676,6 @@ async function callbackInvoice(val: any) {
   }
   const receipt = await API_Order.getReceipt(submit)
   if (receipt.data.success) {
-    shippingFlag.value = false
     getOrderList()
   }
 }
@@ -655,9 +696,20 @@ function clickToAddress() {
   )
 }
 
+/**
+ * 跳转当前结算店铺的自提点选择页
+ */
 function clickToStoreAddress() {
+  const storeId = activeSingleStoreId.value
+  if (!storeId) {
+    uni.showToast({
+      title: '未获取到店铺信息',
+      icon: 'none',
+    })
+    return
+  }
   navigateTo(
-    `/pages/mine/address/storeAddress?from=cart&way=${routerVal.value.way}&storeId=${remarkVal.value[0].storeId}`
+    `/pages/mine/address/storeAddress?from=cart&way=${routerVal.value.way}&storeId=${storeId}`
   )
 }
 
@@ -728,7 +780,7 @@ function navigateTo(url: string) {
 function createTradeFun() {
   proxy!.$u.throttle(() => {
     if (shippingText.value === 'SELF_PICK_UP') {
-      if (!storeAddress.value.id) {
+      if (!storeAddress.value || !storeAddress.value.id) {
         uni.showToast({
           title: '请选择提货点',
           duration: 2000,
@@ -740,7 +792,7 @@ function createTradeFun() {
       shippingText.value === 'LOGISTICS' &&
       !hidePhysicalCheckout.value
     ) {
-      if (!address.value.id) {
+      if (!address.value || !address.value.id) {
         uni.showToast({
           title: '请选择地址',
           duration: 2000,
@@ -782,14 +834,19 @@ function createTradeFun() {
             duration: 2000,
             icon: 'none',
           })
-          if (orderMessage.value.priceDetailDTO.billPrice == 0) {
-            uni.navigateTo({
+          // 以服务端返回的买家实付流水金额 flowPrice 判断是否为 0 元单，避免礼品卡等全额抵扣时误用商家结算额 billPrice
+          // 使用 redirectTo 替换当前填写订单页，避免用户在收银台或订单页返回时再次回到已清空的结算页
+          const actualFlowPrice =
+            res.data.result?.flowPrice ??
+            orderMessage.value?.priceDetailDTO?.flowPrice
+          if (Number(actualFlowPrice) === 0) {
+            uni.redirectTo({
               url: '/pages/order/myOrder?status=0',
             })
           } else {
-            navigateTo(
-              `/pages/cart/payment/payOrder?trade_sn=${res.data.result.sn}`
-            )
+            uni.redirectTo({
+              url: `/pages/cart/payment/payOrder?trade_sn=${res.data.result.sn}`,
+            })
           }
         } else {
           uni.showToast({
@@ -826,14 +883,51 @@ function createTradeFun() {
   }, 3000)
 }
 
-function getUserAddress() {
-  API_Address.getAddressDefault().then((res) => {
-    if (res.data.result) {
-      res.data.result.consigneeAddressPath =
-        res.data.result.consigneeAddressPath.split(',')
-      address.value = res.data.result
+/**
+ * 将省市区地址路径统一规整为字符串数组，兼容后端返回逗号分隔字符串或数组
+ * @param path 省市区地址路径
+ * @returns 规整后的地区分段数组
+ */
+function normalizeAddressPath(path: any): string[] {
+  if (Array.isArray(path)) {
+    return path.filter(Boolean)
+  }
+  if (typeof path === 'string' && path.trim()) {
+    return path.split(',').filter(Boolean)
+  }
+  return []
+}
+
+/**
+ * 后端结算上下文尚未绑定收货地址时，查询默认收货地址并同步绑定到交易上下文以触发运费重算
+ * @returns 是否成功绑定默认收货地址
+ */
+async function syncDefaultShippingAddress(): Promise<boolean> {
+  try {
+    const res = await API_Address.getAddressDefault()
+    const defaultAddr = res?.data?.result
+    if (!defaultAddr?.id) {
+      address.value = ''
+      return false
     }
-  })
+    const bindRes = await API_Trade.setAddressId(
+      defaultAddr.id,
+      routerVal.value.way
+    )
+    if (!bindRes?.data?.success) {
+      address.value = ''
+      return false
+    }
+    defaultAddr.consigneeAddressPath = normalizeAddressPath(
+      defaultAddr.consigneeAddressPath
+    )
+    address.value = defaultAddr
+    return true
+  } catch (err) {
+    // 默认地址查询或绑定异常时不阻断页面，允许用户手动进入地址列表选择
+    address.value = ''
+    return false
+  }
 }
 
 async function getDistribution() {
@@ -843,7 +937,6 @@ async function getDistribution() {
   if (shopRes.data.success) {
     const shopList = shopRes.data.result
     const way: ShippingOption[] = []
-    console.log(shopList)
     shippingWay.forEach((item) => {
       shopList.forEach((child: string) => {
         if (item.value == child) {
@@ -858,19 +951,69 @@ async function getDistribution() {
   }
 }
 
-async function confirmDistribution(val: any) {
-  const selected = val?.value?.[0] || val?.[0]
-  if (!selected?.value) {
+/**
+ * 切换到店自提且尚未选中自提点时，自动拉取当前店铺首个自提点并绑定到交易上下文
+ */
+async function ensureDefaultStoreAddress() {
+  if (storeAddress.value?.id) {
     return
   }
-  const res = await API_Trade.setShipMethod({
-    shippingMethod: selected.value,
-    way: routerVal.value.way,
-  })
+  const storeId = activeSingleStoreId.value
+  if (!storeId) {
+    return
+  }
+  try {
+    const addrRes = await API_Store.getStoreAddress(storeId, {
+      pageNumber: 1,
+      pageSize: 20,
+    })
+    const records = addrRes?.data?.result?.records || []
+    if (records.length > 0 && records[0]?.id) {
+      const firstPoint = records[0]
+      await API_Trade.setStoreAddressId(firstPoint.id, routerVal.value.way)
+      storeAddress.value = firstPoint
+    }
+  } catch (err) {
+    // 拉取默认自提点失败时不阻断页面，允许用户手动点击“请选择自提点”
+  }
+}
 
-  shippingText.value = selected.value
-  if (res.data.success) {
-    getOrderList()
+/**
+ * 切换配送方式（快递发货 / 到店自提），并在切到自提时自动匹配默认自提点
+ * @param targetValue 目标配送方式编码（LOGISTICS / SELF_PICK_UP）
+ */
+async function switchShippingMethod(targetValue: string) {
+  if (shippingSwitching.value || shippingText.value === targetValue) {
+    return
+  }
+  if (!shippingMethod.value.some((item) => item.value === targetValue)) {
+    return
+  }
+  shippingSwitching.value = true
+  uni.showLoading({
+    title: '切换中',
+    mask: true,
+  })
+  try {
+    const res = await API_Trade.setShipMethod({
+      shippingMethod: targetValue,
+      way: routerVal.value.way,
+    })
+    if (!res?.data?.success) {
+      uni.showToast({
+        title: res?.data?.message || '切换配送方式失败',
+        icon: 'none',
+      })
+      return
+    }
+    shippingText.value = targetValue
+    if (targetValue === 'SELF_PICK_UP') {
+      await ensureDefaultStoreAddress()
+    }
+    await getOrderList()
+  } finally {
+    shippingSwitching.value = false
+    uni.hideLoading()
   }
 }
 
@@ -890,10 +1033,10 @@ function getSavedRemark(storeId: string, index: number, fallback = '') {
   return fallback ?? ''
 }
 
-function getOrderList() {
+async function getOrderList(skipDefaultAddressSync = false) {
   notSupportFreight.value = []
   notSupportFreightNoticeText.value = ''
-  return API_Trade.getCheckoutParams(routerVal.value.way).then((res) => {
+  const res = await API_Trade.getCheckoutParams(routerVal.value.way)
     originOrderData.value = orderMessage.value
       ? JSON.parse(JSON.stringify(orderMessage.value))
       : null
@@ -935,16 +1078,35 @@ function getOrderList() {
     // E_COUPON / 预约商品免地址，不自动回填 memberAddress
     if (!hasECouponInCheckout(res.data.result) && !hasAppointmentInCheckout(res.data.result)) {
       if (!res.data.result.memberAddress) {
-        getUserAddress()
+        if (!skipDefaultAddressSync) {
+          const bound = await syncDefaultShippingAddress()
+          if (bound) {
+            await getOrderList(true)
+            return
+          }
+        } else {
+          address.value = ''
+        }
       } else {
+        res.data.result.memberAddress.consigneeAddressPath = normalizeAddressPath(
+          res.data.result.memberAddress.consigneeAddressPath
+        )
         address.value = res.data.result.memberAddress
-        res.data.result.memberAddress.consigneeAddressPath =
-          res.data.result.memberAddress.consigneeAddressPath.split(',')
       }
     }
     if (res.data.result.storeAddress) {
       storeAddress.value = res.data.result.storeAddress
-      console.log('storeAddress', storeAddress.value)
+    } else {
+      storeAddress.value = ''
+    }
+    const checkedCart = (res.data.result.cartList || []).find(
+      (item: any) => item && item.checked
+    )
+    if (
+      checkedCart?.deliveryMethod &&
+      shippingWay.some((opt) => opt.value === checkedCart.deliveryMethod)
+    ) {
+      shippingText.value = checkedCart.deliveryMethod
     }
     if (
       res.data.result.notSupportFreight &&
@@ -956,7 +1118,6 @@ function getOrderList() {
         notSupportFreightNoticeText.value += item.goodsSku.goodsName
       })
     }
-  })
 }
 </script>
 <style scoped>
@@ -1178,6 +1339,14 @@ page {
   white-space: nowrap;
 }
 
+.invoice-value {
+  max-width: 360rpx;
+}
+
+.muted-text {
+  color: #909399;
+}
+
 .bar {
   height: 4rpx;
   overflow: hidden;
@@ -1219,19 +1388,47 @@ page {
   bottom: 0;
   left: 0;
   width: 100%;
-  height: 100rpx;
-  overflow: hidden;
-  line-height: 100rpx;
+  min-height: 108rpx;
+  padding-top: 12rpx;
+  padding-bottom: calc(12rpx + constant(safe-area-inset-bottom));
+  padding-bottom: calc(12rpx + env(safe-area-inset-bottom));
+  box-sizing: border-box;
   margin-bottom: 0px !important;
   background: #fff;
   color: #333;
   display: flex;
+  align-items: center;
   justify-content: space-between;
   box-shadow: 0 -4rpx 16rpx rgba(0, 0, 0, 0.06);
 }
 
+.tabbar-left {
+  margin-left: 32rpx;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.summary-main {
+  display: flex;
+  align-items: baseline;
+  gap: 8rpx;
+  line-height: 1.2;
+}
+
+.summary-label {
+  font-size: 24rpx;
+  color: #666666;
+}
+
+.summary-saved {
+  margin-top: 4rpx;
+  font-size: 22rpx;
+  line-height: 1.2;
+  color: $main-color;
+}
+
 .tabbar-right {
-  margin-top: 10rpx;
   height: 80rpx;
   color: #fff;
   line-height: 80rpx;
@@ -1288,10 +1485,13 @@ page {
   color: $main-color;
   font-size: 26rpx;
   font-weight: bold;
+  display: inline-flex;
+  align-items: baseline;
+}
 
-  > span {
-    font-size: 36rpx;
-  }
+.number-currency,
+.number-decimal {
+  font-size: 26rpx;
 }
 
 .goods-prices {
@@ -1352,14 +1552,158 @@ page {
   margin-right: 20rpx;
 }
 
-.address-box {
-  border-radius: 40rpx;
-  border-top-left-radius: 0 !important;
-  border-top-right-radius: 0 !important;
+.fulfillment-card {
+  background: #ffffff;
+  border-radius: 0 0 36rpx 36rpx;
   overflow: hidden;
-  background: #fff;
   margin-bottom: 20rpx;
-  color: #666;
+  color: #666666;
+}
+
+.fulfillment-tabs {
+  display: flex;
+  align-items: stretch;
+  background: #f0f2f5;
+  padding: 12rpx 20rpx 0;
+}
+
+.fulfillment-tab {
+  position: relative;
+  flex: 1;
+  height: 82rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #666666;
+  font-size: 28rpx;
+  font-weight: 500;
+  border-radius: 20rpx 20rpx 0 0;
+}
+
+.fulfillment-tab--active {
+  background: #ffffff;
+  color: #1f2329;
+  font-size: 30rpx;
+  font-weight: 600;
+}
+
+.fulfillment-tab__label {
+  line-height: 1;
+}
+
+.fulfillment-tab__bar {
+  position: absolute;
+  bottom: 10rpx;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 44rpx;
+  height: 6rpx;
+  border-radius: 6rpx;
+  background: var(--theme-primary, $main-color);
+}
+
+.fulfillment-body {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 32rpx;
+  background: #ffffff;
+}
+
+.fulfillment-body__main {
+  flex: 1;
+  min-width: 0;
+  padding-right: 16rpx;
+}
+
+.fulfillment-empty {
+  display: flex;
+  flex-direction: column;
+  gap: 8rpx;
+}
+
+.fulfillment-empty__title {
+  font-size: 32rpx;
+  font-weight: 600;
+  color: #1f2329;
+}
+
+.fulfillment-empty__desc {
+  font-size: 24rpx;
+  color: #909399;
+}
+
+.address-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.address-contact {
+  font-size: 26rpx;
+  color: #606266;
+}
+
+.address-contact__name {
+  color: #303133;
+  font-weight: 500;
+}
+
+.pickup-info {
+  display: flex;
+  flex-direction: column;
+  gap: 12rpx;
+}
+
+.pickup-header {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+}
+
+.pickup-tag {
+  flex-shrink: 0;
+  padding: 4rpx 12rpx;
+  border-radius: 8rpx;
+  font-size: 22rpx;
+  font-weight: 500;
+  color: var(--theme-primary, $main-color);
+  background: var(--theme-primary-10, rgba(255, 60, 42, 0.1));
+}
+
+.pickup-name {
+  flex: 1;
+  min-width: 0;
+  font-size: 34rpx;
+  font-weight: 600;
+  color: #1f2329;
+}
+
+.pickup-address {
+  font-size: 26rpx;
+  line-height: 1.5;
+  color: #606266;
+}
+
+.pickup-contact {
+  font-size: 24rpx;
+  color: #909399;
+}
+
+.multi-store-shipping-tip {
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
+  margin: -6rpx 24rpx 18rpx;
+  padding: 12rpx 20rpx;
+  border-radius: 12rpx;
+  background: #f2f3f5;
+}
+
+.multi-store-shipping-tip__text {
+  font-size: 24rpx;
+  color: #666666;
+  line-height: 1.4;
 }
 
 .address-item {
@@ -1367,15 +1711,11 @@ page {
   letter-spacing: 1rpx;
 }
 
-.user-box {
-  padding: 32rpx;
-}
-
 .user-address-detail {
   color: #333;
-  font-size: 38rpx;
+  font-size: 36rpx;
   font-weight: bold;
-  margin: 20rpx 0;
+  margin: 16rpx 0;
   letter-spacing: 1rpx;
 }
 
@@ -1384,7 +1724,7 @@ page {
 }
 
 .price {
-  font-size: 50rpx !important;
+  font-size: 44rpx !important;
   margin: 0 2rpx;
 }
 
