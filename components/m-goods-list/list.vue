@@ -1,51 +1,53 @@
 <template>
 	<view>
-		<!-- 一行两列商品展示 -->
+		<!-- 一行两列商品展示（使用原生 navigator 与 image，保证小程序与 H5 整卡可靠跳转） -->
 		<view class="goods-list" :class="{ 'goods-list--embedded': !tabBarGap }" v-if="type == 'twoColumns'">
-			<view v-for="(item, index) in res" :key="index" class="goods-item">
-				<view class="image-wrapper" @click="navigateToDetailPage(item)">
-					<u-image :src="item.thumbnail" width="100%" height="330rpx" mode="aspectFit">
-						<template #loading><u-loading-icon></u-loading-icon></template>
-					</u-image>
-				</view>
+			<view v-for="(item, index) in res" :key="item.id || index" class="goods-item">
+				<navigator class="image-wrapper" :url="getDetailUrl(item)" open-type="navigate" hover-class="none">
+					<image class="goods-thumb" :src="item.thumbnail" mode="aspectFit" lazy-load />
+				</navigator>
 				<view class="goods-detail">
-					<div class="title clamp" @click="navigateToDetailPage(item)">
+					<navigator class="title clamp" :url="getDetailUrl(item)" open-type="navigate" hover-class="none">
 						<text class="self-tag" v-if="item.selfOperated">自营</text>
-						<span v-html="lightSearchStr(keyword, item.goodsName)"></span>
-					</div>
-					<div class="selling-point" v-if="extra('subTitle') && item.sellingPoint">{{ item.sellingPoint }}</div>
-					<div class="promotion" v-if="getPromotion(item) && getPromotion(item).length" @click="navigateToDetailPage(item)">
-						<div v-for="(promotionItem, promotionIndex) in getPromotion(item)" :key="promotionIndex">
-							<span class="promotion-tag" v-if="promotionItem.indexOf('COUPON') != -1">券</span>
-							<span class="promotion-tag" v-if="promotionItem.indexOf('FULL_DISCOUNT') != -1">满优惠</span>
-							<span class="promotion-tag" v-if="promotionItem.indexOf('SINGLE_REDUCTION') != -1">单品立减</span>
-							<span class="promotion-tag" v-if="promotionItem.indexOf('SECKILL') != -1">秒杀</span>
-						</div>
-					</div>
-					<view class="price-box" @click="navigateToDetailPage(item)">
-						<div class="price-left">
-							<div class="price" v-if="item.price != undefined">
-								<span class="price-symbol">¥</span>
-								<span class="price-int">{{ goodsFormatPrice(goodsDisplayPrice(item))[0] }}</span>
-								<span class="price-dec">.{{ goodsFormatPrice(goodsDisplayPrice(item))[1] }}</span>
-							</div>
-							<div class="market-price" v-if="hasMarketPrice(item)">¥{{ item.marketPrice }}</div>
-						</div>
-						<div class="cart-btn" @click.stop="handleCartClick(item)">
+						<span v-if="keyword" v-html="lightSearchStr(keyword, item.goodsName)"></span>
+						<text v-else>{{ item.goodsName }}</text>
+					</navigator>
+					<view class="selling-point" v-if="extra('subTitle') && item.sellingPoint">{{ item.sellingPoint }}</view>
+					<navigator class="promotion" v-if="getPromotion(item) && getPromotion(item).length" :url="getDetailUrl(item)" open-type="navigate" hover-class="none">
+						<view v-for="(promotionItem, promotionIndex) in getPromotion(item)" :key="promotionIndex">
+							<text class="promotion-tag" v-if="promotionItem.indexOf('COUPON') != -1">券</text>
+							<text class="promotion-tag" v-if="promotionItem.indexOf('FULL_DISCOUNT') != -1">满优惠</text>
+							<text class="promotion-tag" v-if="promotionItem.indexOf('SINGLE_REDUCTION') != -1">单品立减</text>
+							<text class="promotion-tag" v-if="promotionItem.indexOf('SECKILL') != -1">秒杀</text>
+						</view>
+					</navigator>
+					<view class="price-box">
+						<navigator class="price-left" :url="getDetailUrl(item)" open-type="navigate" hover-class="none">
+							<view class="price" v-if="item.price != undefined">
+								<text class="price-symbol">¥</text>
+								<text class="price-int">{{ goodsFormatPrice(goodsDisplayPrice(item))[0] }}</text>
+								<text class="price-dec">.{{ goodsFormatPrice(goodsDisplayPrice(item))[1] }}</text>
+							</view>
+							<view class="market-price" v-if="hasMarketPrice(item)">¥{{ item.marketPrice }}</view>
+						</navigator>
+						<view v-if="props.showFields && props.showFields.cart !== undefined" class="cart-btn" @click.stop="handleCartClick(item)">
 							<u-icon name="plus" size="13" color="#1a1d20"></u-icon>
-						</div>
+						</view>
+						<navigator v-else class="cart-btn" :url="getDetailUrl(item)" open-type="navigate" hover-class="none">
+							<u-icon name="plus" size="13" color="#1a1d20"></u-icon>
+						</navigator>
 					</view>
 					<PaidMemberPrice :quote="paidQuotes[item.id]" />
-					<div class="count-config" @click="navigateToDetailPage(item)">
-						<span>已售 {{ item.buyCount || "0" }}</span>
-						<span v-if="item.commentNum">{{ item.commentNum }}条评论</span>
-					</div>
-					<div class="store-seller-name" v-if="storeName && item.storeName" @click="navigateToStoreDetailPage(item)">
+					<navigator class="count-config" :url="getDetailUrl(item)" open-type="navigate" hover-class="none">
+						<text>已售 {{ item.buyCount || "0" }}</text>
+						<text v-if="item.commentNum">{{ item.commentNum }}条评论</text>
+					</navigator>
+					<navigator class="store-seller-name" v-if="storeName && item.storeName" :url="'/pages/product/shopPage?id=' + item.storeId" open-type="navigate" hover-class="none">
 						<view class="store-name-row">
 							<text class="store-name-text">{{ item.storeName }}</text>
 						</view>
 						<u-icon name="arrow-right" size="11" color="#b0b5be"></u-icon>
-					</div>
+					</navigator>
 				</view>
 			</view>
 		</view>
@@ -117,7 +119,7 @@ import { goodsFormatPrice, goodsDisplayPrice } from '@/utils/filters.js'
 const store = useStore()
 const mainColor = computed(() => (store && store.getters && store.getters.mainColor) || '#ff3c2a')
 
-const { lightSearchStr, getPromotion, navigateToDetailPage, navigateToStoreDetailPage } = useGoodsListCommon()
+const { lightSearchStr, getPromotion, getDetailUrl, navigateToDetailPage, navigateToStoreDetailPage } = useGoodsListCommon()
 
 const props = withDefaults(defineProps<{
 	res?: any[]
@@ -208,12 +210,19 @@ watch(() => props.keyword, (val) => {
 				transition: transform 0.15s ease;
 
 				.image-wrapper {
+					display: block;
 					width: 100%;
 					height: 330rpx;
 					border-radius: 20rpx 20rpx 0 0;
 					overflow: hidden;
 					padding: 0;
 					background-color: #fafafc;
+
+					.goods-thumb {
+						width: 100%;
+						height: 330rpx;
+						display: block;
+					}
 				}
 			}
 

@@ -2,6 +2,22 @@
     margin-top: calc(var(--status-bar-height) + 20px) !important;
 }
 
+/* 小程序吸顶锚点导航栏避让左侧返回按钮与右侧微信胶囊 */
+.headerList {
+    padding-left: 88rpx;
+    padding-right: 196rpx;
+    box-sizing: border-box;
+}
+
+.headerRow--tabs {
+    gap: 4rpx;
+}
+
+.nav-item {
+    padding: 0 14rpx;
+    font-size: 26rpx;
+}
+
 /* 商品详情底栏改为 flex 布局后，避免全局 mp-iphonex-bottom 把高度撑乱 */
 .page-bottom.mp-iphonex-bottom {
     height: auto !important;

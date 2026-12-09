@@ -50,24 +50,33 @@ page {
         margin: 0 5rpx;
     }
     > .to-buy {
-        background-image: linear-gradient(135deg, $main-color, $light-color);
+        background-image: linear-gradient(135deg, $main-color, $aider-light-color);
+        color: #fff;
+        font-weight: 500;
     }
     > .to-buy-theme {
         background-image: none;
         background: var(--theme-primary, #ff3c2a);
     }
+    /* 次主按钮采用浅主题底 + 主题色描边，兼容全部主题色预设并与立即购买清晰区分 */
     > .to-store-car {
-        background-image: linear-gradient(91deg, $light-color 1%, $aider-light-color 99%);
+        background-image: none;
+        background-color: var(--theme-primary-10, rgba(255, 60, 42, 0.1));
+        color: var(--theme-primary, #ff3c2a);
+        border: 2rpx solid var(--theme-primary, #ff3c2a);
+        font-weight: 500;
     }
     > .to-store-btn {
         flex: 1;
         width: 100%;
         margin: 0 5rpx;
         height: 80rpx;
-
+        box-sizing: border-box;
+        display: flex;
+        align-items: center;
+        justify-content: center;
         text-align: center;
-        line-height: 80rpx;
-        color: #fff;
+        line-height: 1;
         font-size: 26rpx;
         border-radius: 214px;
         padding: 0;

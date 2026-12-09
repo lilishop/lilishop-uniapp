@@ -26,7 +26,7 @@
 
 				<!-- 操作按钮区 -->
 				<view class="btns">
-					<button :disabled="logingFlag" bindtap="getUserProfile" @click="getUserProfile()"
+					<button :disabled="logingFlag" @click="getUserProfile()"
 						class="btn-auth btn-wx-auth">
 						<u-icon name="weixin-fill" size="20" color="#ffffff"></u-icon>
 						<text class="btn-text">微信快捷授权登录</text>
@@ -89,18 +89,28 @@ const image = ref('')
 
 onMounted(() => {
   uni.showShareMenu({ withShareTicket: true })
-  uni.login({
-    success: (res) => {
-      if (res.errMsg === 'login:ok') {
-        code.value = res.code
-      } else {
-        uni.showToast({
-          title: '系统异常，请联系管理员！',
-        })
-      }
-    },
-  })
+  fetchWxLoginCode()
 })
+
+/** 获取微信小程序登录凭证 code；在游客模式或无 AppID 环境下优雅降级提示 */
+function fetchWxLoginCode(): Promise<string> {
+  return new Promise((resolve) => {
+    uni.login({
+      success: (res) => {
+        if (res.errMsg === 'login:ok' && res.code) {
+          code.value = res.code
+          resolve(res.code)
+        } else {
+          resolve('')
+        }
+      },
+      fail: (err) => {
+        console.warn('[wechatMPLogin] uni.login 失败:', err)
+        resolve('')
+      },
+    })
+  })
+}
 
 function back() {
   whetherNavigate('wx')
@@ -126,7 +136,7 @@ function completeLogin(accessToken: string, refreshToken: string) {
   })
 }
 
-function getUserProfile() {
+async function getUserProfile() {
   if (!checked.value) {
     uni.showToast({
       title: '请勾选协议',
@@ -136,7 +146,17 @@ function getUserProfile() {
   }
   logingFlag.value = true
 
-  if (!code.value) return
+  if (!code.value) {
+    await fetchWxLoginCode()
+  }
+  if (!code.value) {
+    logingFlag.value = false
+    uni.showToast({
+      title: '当前环境不支持微信授权，请使用手机号登录',
+      icon: 'none',
+    })
+    return
+  }
 
   uni.getUserProfile({
     desc: '用于完善会员资料',
@@ -146,6 +166,7 @@ function getUserProfile() {
 
       if (configs.enableFetchMobileLogin) {
         phoneAuthPopup.value = true
+        logingFlag.value = false
         return
       }
 
@@ -157,14 +178,15 @@ function getUserProfile() {
         nickName: nickName.value,
       }).then((apiRes) => {
         completeLogin(apiRes.data.result.accessToken, apiRes.data.result.refreshToken)
+      }).finally(() => {
+        logingFlag.value = false
       })
     },
     fail: (res) => {
       console.log('fail', res)
+      logingFlag.value = false
     },
   })
-
-  logingFlag.value = false
 }
 
 function getPhoneNumber(e: any) {

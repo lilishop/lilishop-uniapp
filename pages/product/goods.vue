@@ -14,19 +14,29 @@
     " :thumbnail="goodsDetail.thumbnail" :goodsName="goodsDetail.goodsName" type="goods"
       @close="enableShare = false" />
     <view class="index">
-      <!-- topBar -->
+      <!-- 顶部导航栏：合并为单个 u-navbar，由 bg-color 与插槽随滚动切换，避免小程序组件样式隔离导致双返回图标重叠 -->
       <u-navbar
         :fixed="true"
         :placeholder="false"
         :safe-area-inset-top="true"
-        :border="false"
-        :bg-color="navbar.background"
+        :border="headerFlag"
+        :bg-color="headerFlag ? '#ffffff' : 'transparent'"
         :auto-back="false"
-        :class="headerFlag ? 'header' : 'header bg-none scroll-hide'"
+        :class="headerFlag ? 'header' : 'header-only-back'"
+        left-icon=""
         @leftClick="back"
       >
+        <template #left>
+          <view
+            :class="headerFlag ? 'nav-back-btn' : 'floating-back-btn'"
+            aria-label="返回"
+            @tap.stop="back"
+          >
+            <u-icon name="arrow-left" size="18" :color="headerFlag ? '#303133' : '#ffffff'"></u-icon>
+          </view>
+        </template>
         <template #center>
-          <view class="headerList" :class="headerFlag ? 'tab-bar' : 'tab-bar scroll-hide'">
+          <view v-if="headerFlag" class="headerList tab-bar">
             <view class="headerRow headerRow--tabs">
               <view
                 class="nav-item"
@@ -38,25 +48,6 @@
                 {{ header.text }}
               </view>
             </view>
-          </view>
-        </template>
-      </u-navbar>
-
-      <u-navbar
-        :border="false"
-        v-show="!headerFlag"
-        :fixed="true"
-        :placeholder="false"
-        :safe-area-inset-top="true"
-        class="header-only-back"
-        :bg-color="navbarOnlyBack.background"
-        :auto-back="false"
-        left-icon=""
-        @leftClick="back"
-      >
-        <template #left>
-          <view class="floating-back-btn" aria-label="返回" @tap.stop="back">
-            <u-icon name="arrow-left" size="18" color="#ffffff"></u-icon>
           </view>
         </template>
       </u-navbar>
@@ -368,8 +359,6 @@ const isGroup = ref(false)
 const isSeckill = ref(false)
 const pointDetail = ref<any>("")
 const assemble = ref<any>("")
-const navbarOnlyBack = reactive({ background: "transparent" })
-const navbar = reactive({ background: "#fff" })
 const header = reactive({ top: 0, height: 50 })
 const goodsParams = ref<any[]>([])
 const headerFlag = ref(false)
@@ -892,20 +881,28 @@ async function shareChange() {
 </script>
 
 <style lang="scss" scoped>
+@import "./product/style.scss";
+@import "./product/product.scss";
+
 // #ifdef MP-WEIXIN
 @import "./product/mp-goods.scss";
 // #endif
 
-@import "./product/style.scss";
-@import "./product/product.scss";
-
-.floating-back-btn {
+.floating-back-btn,
+.nav-back-btn {
   width: 64rpx;
   height: 64rpx;
   border-radius: 50%;
-  background: rgba(0, 0, 0, 0.36);
   display: flex;
   align-items: center;
   justify-content: center;
+}
+
+.floating-back-btn {
+  background: rgba(0, 0, 0, 0.36);
+}
+
+.nav-back-btn {
+  background: transparent;
 }
 </style>

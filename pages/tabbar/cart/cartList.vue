@@ -4,18 +4,38 @@
       :auto-back="false"
       :fixed="true"
       :placeholder="true"
-      :border="false"
+      :border="hasCartItems"
       left-icon=""
-      title="购物车"
+      :title="cartNavTitle"
       bg-color="#ffffff"
       title-color="#1d2129"
       :title-style="{ color: '#1d2129', fontWeight: '600', fontSize: '34rpx' }"
-    ></u-navbar>
-    <!-- 编辑操作放在导航下方，避开微信胶囊，与足迹页保持相同位置。 -->
-    <view v-if="hasCartItems" class="cart-toolbar">
-      <text class="cart-summary">已选 {{ selectedCount }} 件</text>
-      <button class="cart-edit" @click="toggleEdit">{{ isEdit ? '完成' : '编辑' }}</button>
-    </view>
+    >
+      <!-- #ifdef MP-WEIXIN -->
+      <template #left>
+        <view
+          v-if="hasCartItems"
+          class="nav-manage-btn"
+          :class="{ 'is-active': isEdit }"
+          @click.stop="toggleEdit"
+        >
+          {{ isEdit ? '完成' : '管理' }}
+        </view>
+      </template>
+      <!-- #endif -->
+      <!-- #ifndef MP-WEIXIN -->
+      <template #right>
+        <view
+          v-if="hasCartItems"
+          class="nav-manage-btn"
+          :class="{ 'is-active': isEdit }"
+          @click.stop="toggleEdit"
+        >
+          {{ isEdit ? '完成' : '管理' }}
+        </view>
+      </template>
+      <!-- #endif -->
+    </u-navbar>
     <!-- 空白页与猜你喜欢推荐区 -->
     <view v-if="!loading && !hasCartItems" class="empty-page">
       <view class="empty">
@@ -231,6 +251,29 @@ const defaultGoodsImage = config.logo
  */
 const hasCartItems = computed(() =>
   Boolean(cartDetail.value && Array.isArray(cartDetail.value.cartList) && cartDetail.value.cartList.length)
+)
+
+/**
+ * 统计购物车内全部商品总件数，用于顶部标题栏展示“购物车(N)”
+ */
+const totalGoodsCount = computed(() => {
+  if (!cartDetail.value || !cartDetail.value.cartList) return 0
+  let count = 0
+  cartDetail.value.cartList.forEach((store: any) => {
+    if (store.skuList) {
+      store.skuList.forEach((sku: any) => {
+        count += Number(sku.num) || 1
+      })
+    }
+  })
+  return count
+})
+
+/** 购物车顶部导航栏标题：非空时附带总件数，空态展示简洁标题 */
+const cartNavTitle = computed(() =>
+  hasCartItems.value && totalGoodsCount.value > 0
+    ? `购物车(${totalGoodsCount.value})`
+    : '购物车'
 )
 
 /**
@@ -647,13 +690,18 @@ function getCardData() {
         loading.value = false
         loadRecommendGoods()
       })
-     if (store.state.isShowToast){ uni.hideLoading() }
+      .finally(() => {
+        try {
+          uni.hideLoading()
+        } catch (e) {
+          // 忽略重复关闭加载框告警
+        }
+      })
   } else {
      cartDetail.value = ""
      loading.value = false
      uni.stopPullDownRefresh()
      loadRecommendGoods()
-     if (store.state.isShowToast){ uni.hideLoading() }
   }
 }
 </script>
@@ -668,32 +716,19 @@ page {
 @import "./mp-carui.scss";
 // #endif
 
-.cart-toolbar {
-  display: flex;
+.nav-manage-btn {
+  display: inline-flex;
   align-items: center;
-  justify-content: space-between;
-  min-height: 112rpx;
-  padding: 0 28rpx;
-}
-
-.cart-summary {
-  font-size: 26rpx;
-  line-height: 40rpx;
-  color: #687484;
-}
-
-.cart-edit {
-  margin: 0 -12rpx 0 0;
-  padding: 0 16rpx;
-  min-height: 88rpx;
-  line-height: 88rpx;
-  background: transparent;
-  color: #4e5969;
+  justify-content: center;
+  min-width: 64rpx;
+  height: 56rpx;
+  padding: 0 8rpx;
   font-size: 28rpx;
-  border: 0;
+  font-weight: 500;
+  color: #4e5969;
 
-  &::after {
-    border: 0;
+  &.is-active {
+    color: var(--theme-primary, #ff3c2a);
   }
 }
 

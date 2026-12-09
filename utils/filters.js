@@ -509,10 +509,33 @@ export function navigateToLogin (type = "navigateTo") {
   url = "/pages/passport/wechatMPLogin";
   // #endif
 
+  const fallbackToPasswordLogin = (err) => {
+    console.warn("[navigateToLogin] 跳转登录页失败，尝试兜底跳转:", url, err);
+    const fallbackUrl = "/pages/passport/login";
+    uni.navigateTo({
+      url: fallbackUrl,
+      fail: () => {
+        uni.redirectTo({ url: fallbackUrl });
+      },
+    });
+  };
+
   if (type === "redirectTo") {
-    uni.redirectTo({ url });
+    uni.redirectTo({
+      url,
+      fail: fallbackToPasswordLogin,
+    });
   } else {
-    uni.navigateTo({ url });
+    uni.navigateTo({
+      url,
+      fail: (err) => {
+        console.warn("[navigateToLogin] navigateTo 失败，尝试 redirectTo:", url, err);
+        uni.redirectTo({
+          url,
+          fail: fallbackToPasswordLogin,
+        });
+      },
+    });
   }
 }
 

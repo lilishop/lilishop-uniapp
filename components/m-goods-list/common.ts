@@ -64,11 +64,43 @@ export function useGoodsListCommon() {
   }
 
   /**
-   * 跳转到商品详情
+   * 构造商品详情页跳转路径，供点击回调与原生 navigator 复用
+   */
+  const getDetailUrl = (item: any) => {
+    if (!item) return ''
+    const skuId = item.id ?? item.skuId ?? ''
+    const goodsId = item.goodsId ?? ''
+    if (!skuId && !goodsId) return ''
+    return `/pages/product/goods?id=${encodeURIComponent(String(skuId))}&goodsId=${encodeURIComponent(String(goodsId))}`
+  }
+
+  let lastDetailNavAt = 0
+
+  /**
+   * 跳转到商品详情（补齐参数兜底、350ms 防重复跳转与页面栈满时的 redirectTo 兜底）
    */
   const navigateToDetailPage = (item: any) => {
+    if (!item) return
+    const now = Date.now()
+    if (now - lastDetailNavAt < 350) return
+    lastDetailNavAt = now
+
+    const url = getDetailUrl(item)
+    if (!url) {
+      console.warn('[m-goods-list] 商品缺少 id 与 goodsId，无法跳转详情', item)
+      return
+    }
     uni.navigateTo({
-      url: `/pages/product/goods?id=${item.id}&goodsId=${item.goodsId}`,
+      url,
+      fail: (err) => {
+        console.warn('[m-goods-list] navigateTo 跳转商品详情失败，尝试 redirectTo:', url, err)
+        uni.redirectTo({
+          url,
+          fail: (err2) => {
+            console.warn('[m-goods-list] redirectTo 跳转商品详情失败:', url, err2)
+          },
+        })
+      },
     })
   }
 
@@ -84,6 +116,7 @@ export function useGoodsListCommon() {
   return {
     lightSearchStr,
     getPromotion,
+    getDetailUrl,
     navigateToDetailPage,
     navigateToStoreDetailPage,
   }

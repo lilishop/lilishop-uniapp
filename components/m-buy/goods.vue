@@ -461,13 +461,22 @@ defineExpose({
 }
 
 .buy {
-	background-image: linear-gradient(135deg, $main-color, $light-color);
-	box-shadow: 0 2px 6px 0 rgba(255, 65, 66, 0.2);
+	background-image: linear-gradient(135deg, $main-color, $aider-light-color);
+	color: #fff;
+	font-weight: 500;
+	box-shadow: 0 2px 6px 0 var(--theme-primary-20, rgba(255, 65, 66, 0.2));
 }
 
+/* 规格弹窗次主按钮采用浅主题底 + 主题色描边，与商品详情底栏保持一致并适配全部主题色 */
 .card {
-	background-image: linear-gradient(91deg, $light-color 1%, $aider-light-color 99%);
-	box-shadow: 0 2px 6px 0 rgba(255, 65, 66, 0.2);
+	background-image: none;
+	background-color: var(--theme-primary-10, rgba(255, 60, 42, 0.1));
+	color: var(--theme-primary, #ff3c2a);
+	border: 2rpx solid var(--theme-primary, #ff3c2a);
+	box-sizing: border-box;
+	line-height: 76rpx;
+	font-weight: 500;
+	box-shadow: none;
 }
 
 ::v-deep .u-icon-plus,
