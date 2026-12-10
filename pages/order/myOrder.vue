@@ -1,11 +1,9 @@
 <template>
 	<view class="content" :style="themeStyle">
-		<scroll-view class="navbar" scroll-x :show-scrollbar="false">
-			<view class="navbar-inner">
-				<view v-for="(item, index) in navList" :key="index" class="nav-item"
-					:class="{ current: tabCurrentIndex === index }" @click="tabClick(index)">{{ item.text }}</view>
-			</view>
-		</scroll-view>
+		<view class="navbar">
+			<view v-for="(item, index) in navList" :key="index" class="nav-item"
+				:class="{ current: tabCurrentIndex === index }" @click="tabClick(index)">{{ item.text }}</view>
+		</view>
 		<swiper :current="tabCurrentIndex" class="swiper-box" duration="300" @change="changeTab">
 			<swiper-item class="tab-content" v-for="(tabItem, tabIndex) in navList" :key="tabIndex">
 				<scroll-view class="list-scroll-content" scroll-y @scrolltolower="loadData(tabIndex)">
@@ -687,30 +685,25 @@ function reBuy(order: any) {
 	}
 
 	.navbar {
+		display: flex;
+		align-items: stretch;
+		justify-content: space-between;
+		width: 100%;
 		height: 40px;
+		padding: 0 8rpx;
+		box-sizing: border-box;
 		background: #fff;
 		box-shadow: 0 1px 5px rgba(0, 0, 0, 0.06);
 		position: relative;
 		z-index: 10;
-		white-space: nowrap;
-
-		.navbar-inner {
-			display: flex;
-			align-items: stretch;
-			justify-content: space-between;
-			height: 40px;
-			min-width: 100%;
-			padding: 0 12rpx;
-			box-sizing: border-box;
-		}
 
 		.nav-item {
 			flex: 1 0 auto;
-			display: inline-flex;
+			display: flex;
 			justify-content: center;
 			align-items: center;
 			height: 100%;
-			padding: 0 14rpx;
+			padding: 0 10rpx;
 			font-size: 26rpx;
 			color: $font-color-light;
 			position: relative;
