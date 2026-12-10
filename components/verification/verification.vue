@@ -79,7 +79,7 @@
           </view>
         </view>
         <view class="v-mark">
-          <text class="cuIcon-safe v-mark-icon"></text>
+          <u-icon name="lock-fill" size="14" color="#999999"></u-icon>
           <text>Lili-FRAMEWORK 安全验证</text>
         </view>
       </view>
@@ -275,10 +275,6 @@ defineExpose({
 </script>
 
 <style lang="scss" scoped>
-@import "./animation.css";
-@import "./icon.css";
-// @import './main.css';
-
 .v-track {
   position: relative;
   width: 100%;

@@ -151,9 +151,11 @@
         ripple
         shape="circle"
         v-if="applyInfo.refundWay"
+        :disabled="isSubmitting"
+        :loading="isSubmitting"
         :custom-style="{ backgroundColor: lightColor, width: '100%' }"
         @click="onSubmit"
-      >提交申请</u-button>
+      >{{ isSubmitting ? '提交中...' : '提交申请' }}</u-button>
     </view>
     <u-picker
       v-model:show="reasonSelectShow"
@@ -162,6 +164,8 @@
       valueName="value"
       title="申请原因"
       @confirm="reasonSelectConfirm"
+      @cancel="reasonSelectShow = false"
+      @close="reasonSelectShow = false"
     ></u-picker>
     <u-toast ref="toastRef" />
   </view>
@@ -195,6 +199,7 @@ const reasonList = ref<any[]>([])
 const applyInfo = ref<any>({})
 const toastRef = ref<any>(null)
 const isAppointmentAfterSale = ref(false)
+const isSubmitting = ref(false)
 
 const form = reactive({
   orderItemSn: '',
@@ -332,6 +337,7 @@ function reasonSelectConfirm(val: any) {
   if (selected) {
     form.reason = selected.label || selected.text || ''
   }
+  reasonSelectShow.value = false
 }
 
 function valChange(e: { value: number }) {
@@ -362,23 +368,42 @@ function showToast(message: string, type = 'error') {
   })
 }
 
-function onSubmit() {
+/**
+ * 提交售后申请：先校验表单参数，再加异步提交锁防止弱网连点产生重复售后单
+ */
+async function onSubmit() {
+  if (isSubmitting.value) return
   if (!validateFormParams()) return
 
-  uni.showLoading({ title: '加载中' })
+  isSubmitting.value = true
+  let redirected = false
+  uni.showLoading({ title: '提交中', mask: true })
   form.accountType = applyInfo.value.accountType
   form.refundWay = applyInfo.value.refundWay
   form.applyRefundPrice = displayRefundPrice.value
 
-  applyReturn(sn.value, form).then((resp) => {
+  try {
+    const resp = await applyReturn(sn.value, form)
     hideLoadingIfNeeded()
-    if (resp.data.success) {
-      showToast('提交成功', 'success')
-      uni.redirectTo({ url: '/pages/order/afterSales/applySuccess' })
+    if (resp?.data?.success) {
+      redirected = true
+      uni.redirectTo({
+        url: '/pages/order/afterSales/applySuccess',
+        fail: () => {
+          isSubmitting.value = false
+        },
+      })
     } else {
-      showToast(resp.data.message || '提交失败', 'error')
+      showToast(resp?.data?.message || '提交失败', 'error')
     }
-  })
+  } catch (err: any) {
+    hideLoadingIfNeeded()
+    showToast(err?.data?.message || err?.message || '提交失败，请稍后重试', 'error')
+  } finally {
+    if (!redirected) {
+      isSubmitting.value = false
+    }
+  }
 }
 
 function validateFormParams() {

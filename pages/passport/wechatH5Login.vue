@@ -80,16 +80,8 @@ function backToHome() {
   font-weight: bold;
 }
 
-image {
-  width: 100px;
-  height: 100px;
-  text-align: center;
-  -webkit-transform: scale(2.5);
-  transform: scale(2.5);
-}
-
-text.title,
-text.shop {
+.title,
+.shop {
   display: inline-block;
   font-size: 60rpx;
   color: #333;

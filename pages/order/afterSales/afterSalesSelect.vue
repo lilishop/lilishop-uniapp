@@ -23,7 +23,7 @@
           <view class="goods-info">
             <view class="goods-title">{{ getGoodsName(item) }}</view>
             <view class="goods-price">
-              <text v-if="!sku.orderItems || sku.orderItems.length <= 1">￥{{ unitPrice(sku.flowPrice) }}</text>
+              <text>¥{{ unitPrice(applyInfo.goodsPrice ?? item.goodsPrice ?? sku.goodsPrice ?? sku.flowPrice) }}</text>
               <text class="num">购买数量: {{ item.num || 0 }}</text>
             </view>
           </view>
@@ -38,8 +38,8 @@
           <image class="select-icon" src="/pages/order/static/t1.png"></image>
         </view>
         <view class="cell-body">
-          <view class="select-title">退货</view>
-          <view class="select-sub-title">退回收到的商品</view>
+          <view class="select-title">退货退款</view>
+          <view class="select-sub-title">已收到货，需要退回已收到的商品</view>
         </view>
         <u-icon name="arrow-right" color="#bababa" size="28rpx"></u-icon>
       </view>
@@ -48,8 +48,8 @@
           <image class="select-icon" src="/pages/order/static/t3.png"></image>
         </view>
         <view class="cell-body">
-          <view class="select-title">退款</view>
-          <view class="select-sub-title">退款商品返还金额</view>
+          <view class="select-title">仅退款</view>
+          <view class="select-sub-title">未收到货，或与商家协商同意无需退货</view>
         </view>
         <u-icon name="arrow-right" color="#bababa" size="28rpx"></u-icon>
       </view>
