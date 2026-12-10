@@ -31,7 +31,7 @@
             <view class="goods-info">
               <view class="goods-title">{{ getGoodsName(item) }}</view>
               <view class="goods-price">
-                <text>￥{{ unitPrice(displayRefundPrice) }}</text>
+                <text>¥{{ unitPrice(applyInfo.goodsPrice ?? item.goodsPrice ?? sku.goodsPrice ?? applyInfo.applyRefundPrice) }}</text>
                 <text class="num">购买数量: {{ item.num || 0 }}</text>
               </view>
             </view>
@@ -41,7 +41,7 @@
         <view class="after-num">
           <text class="after-num-label">申请数量</text>
           <u-number-box
-            :value="applyNum"
+            v-model="form.num"
             disabled-input
             :min="1"
             :max="maxApplyNum"
@@ -75,8 +75,12 @@
           </up-form-item>
         </view>
 
-        <!-- 退款方式 / 银行信息 -->
+        <!-- 预计退款金额 / 退款方式 / 银行信息 -->
         <view class="opt-view form-block">
+          <view class="form-row refund-amount-row">
+            <text class="form-row-label">预计退款金额</text>
+            <text class="refund-amount-value">¥{{ unitPrice(displayRefundPrice) }}</text>
+          </view>
           <up-form-item label="退款方式" label-width="180rpx" :border-bottom="true">
             <view class="form-value">{{
               applyInfo.refundWay == 'ORIGINAL' ? '原路退回' : '账号退款'
@@ -174,6 +178,7 @@ import { computePartialRefundPrice } from '@/utils/appointmentGoods.js'
 import { handleUploadAfterRead } from '@/utils/uploadHelper.js'
 import storage from '@/utils/storage.js'
 import { getThemeStyle } from '@/utils/theme'
+import { safeHideLoading } from '@/utils/loadingGuard.js'
 
 const store = useStore()
 const themeStyle = computed(() => getThemeStyle(store.state.theme))
@@ -208,12 +213,18 @@ const form = reactive({
   bankAccountNumber: '',
 })
 
+// 按当前申请数量实时计算预计退款金额：预约单走部分退款口径，普通单按单件可退金额乘以申请件数（最终以服务端结算为准）
 const displayRefundPrice = computed(() => {
-  if (!isAppointmentAfterSale.value) return applyInfo.value?.applyRefundPrice
-  return computePartialRefundPrice(applyInfo.value, form.num)
+  if (isAppointmentAfterSale.value) {
+    return computePartialRefundPrice(applyInfo.value, applyNum.value)
+  }
+  const unitRefund = Number(applyInfo.value?.applyRefundPrice) || 0
+  return Number((unitRefund * applyNum.value).toFixed(2))
 })
 
 const maxApplyNum = computed(() => {
+  const fromApplyInfo = Number(applyInfo.value?.num)
+  if (fromApplyInfo > 0) return fromApplyInfo
   const value = Number(sku.value?.num)
   return value > 0 ? value : 1
 })
@@ -253,7 +264,7 @@ onLoad((options) => {
 })
 
 function hideLoadingIfNeeded() {
-  if (store.state.isShowToast) uni.hideLoading()
+  safeHideLoading()
 }
 
 function getGoodsName(item: any) {
@@ -298,6 +309,10 @@ function init(orderItemSn: string) {
       applyInfo.value = {
         ...result,
         totalNum: result.orderItemNum || sku.value?.num,
+      }
+      const allowedMax = Number(result?.num)
+      if (allowedMax > 0 && form.num > allowedMax) {
+        form.num = allowedMax
       }
       form.accountType = result.accountType
     }
@@ -353,9 +368,7 @@ function onSubmit() {
   uni.showLoading({ title: '加载中' })
   form.accountType = applyInfo.value.accountType
   form.refundWay = applyInfo.value.refundWay
-  form.applyRefundPrice = isAppointmentAfterSale.value
-    ? computePartialRefundPrice(applyInfo.value, form.num)
-    : applyInfo.value.applyRefundPrice
+  form.applyRefundPrice = displayRefundPrice.value
 
   applyReturn(sn.value, form).then((resp) => {
     hideLoadingIfNeeded()
@@ -555,6 +568,19 @@ page {
       align-items: center;
       justify-content: flex-end;
       gap: 8rpx;
+    }
+  }
+
+  .refund-amount-row {
+    .form-row-label {
+      width: auto;
+    }
+
+    .refund-amount-value {
+      font-size: 32rpx;
+      font-weight: 600;
+      color: var(--theme-primary, $main-color);
+      font-variant-numeric: tabular-nums;
     }
   }
 
