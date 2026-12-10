@@ -695,19 +695,22 @@ function reBuy(order: any) {
 		white-space: nowrap;
 
 		.navbar-inner {
-			display: inline-flex;
+			display: flex;
 			align-items: stretch;
+			justify-content: space-between;
 			height: 40px;
 			min-width: 100%;
+			padding: 0 12rpx;
+			box-sizing: border-box;
 		}
 
 		.nav-item {
-			flex: none;
+			flex: 1 0 auto;
 			display: inline-flex;
 			justify-content: center;
 			align-items: center;
 			height: 100%;
-			padding: 0 24rpx;
+			padding: 0 14rpx;
 			font-size: 26rpx;
 			color: $font-color-light;
 			position: relative;

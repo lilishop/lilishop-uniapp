@@ -1073,8 +1073,8 @@
 	"globalStyle": {
 		"navigationBarTextStyle": "black",
 		"navigationBarTitleText": "Lili商城",
-		"navigationBarBackgroundColor": "#fff",
-		"backgroundColor": "#fff",
+		"navigationBarBackgroundColor": "#ffffff",
+		"backgroundColor": "#ffffff",
 		"app-plus": {
 			// 全局关闭回弹功能
 			"bounce": "none"

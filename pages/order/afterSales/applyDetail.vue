@@ -407,6 +407,7 @@ function statusFilter(val: string) {
       return '等待平台进行人工退款'
     case 'REFUNDING':
       return '商家退款中，请您耐心等待'
+    case 'COMPLETE':
     case 'COMPLETED':
       return '售后服务已完成，感谢您的支持'
     case 'ERROR_EXCEPTION':
