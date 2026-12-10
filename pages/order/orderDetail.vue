@@ -48,10 +48,13 @@
         <view
           v-else-if="allowOperation.showLogistics"
           @click="handleClickDeliver()"
-          class="info-view logi-view"
+          class="logistics-entry"
         >
-          <view class="verificationCode">{{ deliveryEntryText }}</view>
-          <div>点击此处查看</div>
+          <text class="logistics-entry__text">{{ deliveryEntryText }}</text>
+          <view class="logistics-entry__action">
+            <text>查看物流</text>
+            <u-icon name="arrow-right" size="12" color="#909399"></u-icon>
+          </view>
         </view>
         <view v-else-if="order.orderStatus === 'UNDELIVERED'" class="logistics-wait-row">
           <u-icon name="clock" size="16" color="#909399"></u-icon>
@@ -243,6 +246,11 @@
             v-if="showCancelBtn"
             @click="onCancel(order.sn)"
           >取消订单</view>
+          <view
+            class="cancel-btn"
+            v-if="allowOperation.showLogistics"
+            @click="handleClickDeliver()"
+          >查看物流</view>
           <view
             class="pay-btn"
             v-if="orderDetail.allowOperationVO && orderDetail.allowOperationVO.pay"
@@ -932,6 +940,37 @@ function reBuy(orderItem: any) {
   font-size: 26rpx;
   color: #606266;
   line-height: 1.4;
+}
+
+.logistics-List {
+  width: 100%;
+}
+
+.logistics-entry {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20rpx;
+}
+
+.logistics-entry__text {
+  flex: 1;
+  min-width: 0;
+  font-size: 28rpx;
+  font-weight: 600;
+  color: #1f2329;
+  line-height: 1.45;
+}
+
+.logistics-entry__action {
+  flex-shrink: 0;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  gap: 4rpx;
+  font-size: 24rpx;
+  color: #606266;
 }
 
 .logistics-view {
