@@ -133,8 +133,10 @@
             <u-upload
               :file-list="fileList"
               :auto-upload="false"
-              width="150"
+              width="148rpx"
+              height="148rpx"
               @afterRead="onUploadAfterRead"
+              @delete="onUploadDelete"
               :max-count="5"
             ></u-upload>
           </view>
@@ -179,7 +181,7 @@ import { unitPrice, parseGoodsImageUrl } from '@/utils/filters.js'
 import { getAfterSaleReason, applyReturn, getAfterSaleInfo } from '@/api/after-sale'
 import { isAppointmentOrder } from '@/utils/goodsType.js'
 import { computePartialRefundPrice } from '@/utils/appointmentGoods.js'
-import { handleUploadAfterRead } from '@/utils/uploadHelper.js'
+import { handleUploadAfterRead, getUploadedUrls } from '@/utils/uploadHelper.js'
 import storage from '@/utils/storage.js'
 import { getThemeStyle } from '@/utils/theme'
 import { safeHideLoading } from '@/utils/loadingGuard.js'
@@ -350,10 +352,19 @@ function valChange(e: { value: number }) {
   }
 }
 
+/** 上传售后凭证并同步表单图片列表 */
 function onUploadAfterRead(event: any) {
   handleUploadAfterRead(event, fileList.value, (urls) => {
     form.images = urls
   })
+}
+
+/** 删除已选择的售后凭证并同步表单图片列表 */
+function onUploadDelete(event: any) {
+  if (typeof event?.index === 'number') {
+    fileList.value.splice(event.index, 1)
+    form.images = getUploadedUrls(fileList.value)
+  }
 }
 
 function showToast(message: string, type = 'error') {
@@ -373,6 +384,10 @@ function showToast(message: string, type = 'error') {
  */
 async function onSubmit() {
   if (isSubmitting.value) return
+  if (fileList.value.some((item) => item.status === 'uploading')) {
+    showToast('凭证图片正在上传中，请稍候')
+    return
+  }
   if (!validateFormParams()) return
 
   isSubmitting.value = true

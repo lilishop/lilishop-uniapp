@@ -22,13 +22,14 @@ export function installLoadingGuard() {
 
   uni.addInterceptor('showLoading', {
     invoke() {
-      activeLoadingCount += 1
+      // 微信小程序原生 showLoading 为单例弹窗，多次调用只需配对一次 hideLoading
+      activeLoadingCount = 1
     },
   })
 
   uni.addInterceptor('hideLoading', {
     invoke() {
-      activeLoadingCount = Math.max(0, activeLoadingCount - 1)
+      activeLoadingCount = 0
     },
   })
 

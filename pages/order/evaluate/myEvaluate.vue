@@ -9,68 +9,82 @@
           v-model:current="current"
           class="utabs"
           :lineColor="lightColor"
-          :activeStyle="{ color: lightColor }"
+          :activeStyle="{ color: lightColor, fontWeight: '600' }"
           :bg-color="'#ffffff'"
         ></u-tabs>
       </view>
       <swiper class="swiper-box" :current="current" @change="changeSwiper" duration="500">
         <swiper-item v-for="(item, listIndex) in list" :key="listIndex">
           <scroll-view scroll-y :enable-flex="true" class="evaluate-scroll" @scrolltolower="renderData(listIndex)">
-            <view class="evaluate-scroll-inner">
-            <u-empty text="尚无需要评价的商品" mode="list" v-if="orderList.length == 0"></u-empty>
-            <view class="seller-view" v-for="(order, index) in orderList" :key="index">
-              <!-- 店铺名称 -->
-              <view class="box-title">
-                <view class="title_seller_name">
-                  {{ order.storeName }}
-                </view>
+            <view class="evaluate-scroll-inner" v-if="listIndex === current">
+              <view class="empty-wrap" v-if="!isLoading && orderList.length === 0">
+                <u-empty :text="emptyText" mode="list"></u-empty>
               </view>
-              <view v-for="(sku, _index) in order.orderItems" :key="_index">
-                <view class="goods-item-view">
-                  <view>
-                    <u-image border-radius="6rpx" width="132rpx" height="132rpx" class="goods_img" :src="sku.image"
-                      alt />
-                  </view>
-                  <view class="goods-info">
-                    <view class="goods-title u-line-2">{{ sku.name }}</view>
-                    <view class="text title">{{ gradeList[order.grade] || '' }}</view>
-                  </view>
+              <view class="seller-view" v-for="(order, index) in orderList" :key="order.sn || order.id || index">
+                <!-- 店铺名称 -->
+                <view class="box-title">
+                  <view class="title_seller_name">{{ order.storeName }}</view>
+                  <view class="title_meta" v-if="current === 2 && order.createTime">{{ order.createTime }}</view>
                 </view>
-                <view class="btn-view u-row-between" v-if="current == 2">
-                  <view class="description">
-                    <view class="text title">
-                      <u-read-more ref="uReadMore" :color="lightColor" text-indent="0">
-                        <rich-text :nodes="'评论内容：' + order.content || ''"></rich-text>
-                      </u-read-more>
+                <view
+                  class="goods-block"
+                  :class="{ 'goods-block--bordered': _index > 0 }"
+                  v-for="(sku, _index) in order.orderItems"
+                  :key="sku.sn || sku.skuId || _index"
+                >
+                  <view class="goods-item-view">
+                    <view class="goods-thumb">
+                      <u-image border-radius="12rpx" width="132rpx" height="132rpx" class="goods_img" :src="sku.image" />
                     </view>
-
-                    <view class="goods-imgs-view" v-if="order.image">
-                      <view class="img-view" v-if="order.image" v-for="(img, imgIndex) in order.image.split(',')"
-                        :key="imgIndex">
-                        <u-image v-if="order.image" @click="
-                            preview(order.image.split(','), imgIndex)
-                          " width="160rpx" height="160rpx" :src="img"></u-image>
+                    <view class="goods-info">
+                      <view class="goods-title u-line-2">{{ sku.name }}</view>
+                      <view class="goods-meta" v-if="current !== 2">
+                        <text class="goods-spec-pill" v-if="formatSkuSpecs(sku.specs)">
+                          {{ formatSkuSpecs(sku.specs) }}
+                        </text>
+                        <text class="goods-qty" v-if="sku.num">x{{ sku.num }}</text>
+                      </view>
+                      <view class="goods-meta" v-else-if="getGradeText(order.grade)">
+                        <text class="grade-pill" :class="getGradeClass(order.grade)">
+                          {{ getGradeText(order.grade) }}
+                        </text>
                       </view>
                     </view>
                   </view>
-                </view>
-                <view class="again-btn" @click="onDetail(order)" v-if="current == 2">
-                  <u-tag text="评价详情" shape="circle" mode="plain" type="error" />
-                </view>
-                <view v-if="current != 2 && canEvaluateOrder(order, [sku])">
-                  <view class="evaluate">
-                    <view @click="talkCommont(sku)">
-                      <u-tag text="发表评价" shape="circle" mode="plain" type="error" />
+
+                  <!-- 已评价内容与晒图 -->
+                  <view class="review-box" v-if="current === 2">
+                    <view class="review-content">{{ getCommentContent(order) }}</view>
+                    <view class="goods-imgs-view" v-if="getCommentImages(order).length > 0">
+                      <view
+                        class="img-view"
+                        v-for="(img, imgIndex) in getCommentImages(order)"
+                        :key="imgIndex"
+                      >
+                        <u-image
+                          @click="preview(getCommentImages(order), imgIndex)"
+                          border-radius="10rpx"
+                          width="148rpx"
+                          height="148rpx"
+                          :src="img"
+                        ></u-image>
+                      </view>
                     </view>
                   </view>
-                </view>
-                <view class="tips" v-if="sku.commentStatus">
-                  {{groupCommentStatusWay[sku.commentStatus]}}
+
+                  <!-- 操作栏 -->
+                  <view class="item-footer" v-if="current === 2">
+                    <view class="action-btn action-btn--outline" @click="onDetail(order)">评价详情</view>
+                  </view>
+                  <view class="item-footer" v-else-if="canEvaluateOrder(order, [sku])">
+                    <view class="action-btn action-btn--primary" @click="talkCommont(sku)">发表评价</view>
+                  </view>
+                  <view class="item-footer" v-else-if="getStatusLabel(sku.commentStatus)">
+                    <text class="status-label">{{ getStatusLabel(sku.commentStatus) }}</text>
+                  </view>
                 </view>
               </view>
-
-            </view>
-            <uni-load-more :status="params.loadStatus"></uni-load-more>
+              <uni-load-more v-if="orderList.length > 0" :status="params.loadStatus"></uni-load-more>
             </view>
           </scroll-view>
         </swiper-item>
@@ -82,7 +96,8 @@
 <script setup lang="ts">
 import { ref, reactive, computed, watch } from 'vue'
 import { onLoad, onShow } from '@dcloudio/uni-app'
-import { canEvaluateOrder } from '@/utils/orderEvaluation.js'
+import { canEvaluateOrder, decodeSafePunctuation } from '@/utils/orderEvaluation.js'
+import { safeHideLoading } from '@/utils/loadingGuard.js'
 import { useStore } from '@/store'
 import { getOrderList } from '@/api/order.js'
 import { getComments } from '@/api/members.js'
@@ -93,32 +108,44 @@ const themeStyle = computed(() => getThemeStyle(store.state.theme))
 const lightColor = computed(() => store.getters.lightColor)
 
 const list = [
-  { name: '全部订单' },
+  { name: '全部' },
   { name: '待评价' },
   { name: '已评价' },
 ]
 
+const emptyTextMap: Record<number, string> = {
+  0: '暂无评价记录',
+  1: '暂无待评价商品',
+  2: '暂无已评价商品',
+}
+
 const gradeList: Record<string, string> = {
   GOOD: '好评',
   MODERATE: '中评',
+  NEUTRAL: '中评',
   WORSE: '差评',
+  BAD: '差评',
   haveImage: '有图',
 }
 
 const groupCommentStatusWay: Record<string, string> = {
-  NEW: '新订单，不能进行评论',
-  UNFINISHED: '未完成评论',
-  WAIT_CHASE: '待追评的评论信息',
-  FINISHED: '已经完成评论',
+  NEW: '暂不可评',
+  UNFINISHED: '待评价',
+  WAIT_CHASE: '待追评',
+  FINISHED: '已评价',
 }
 
 const current = ref(1)
 const orderList = ref<any[]>([])
+const isLoading = ref(false)
+let requestSeq = 0
 const params = reactive<Record<string, any>>({
   pageNumber: 1,
   pageSize: 10,
   loadStatus: 'more',
 })
+
+const emptyText = computed(() => emptyTextMap[current.value] || '暂无评价记录')
 
 onLoad((options) => {
   if (options?.orderSn) params.orderSn = options.orderSn
@@ -147,7 +174,9 @@ function refreshEvaluations() {
   }
 }
 
+/** 预览评价晒图 */
 function preview(urls: string[], index: number | string) {
+  if (!urls || urls.length === 0) return
   uni.previewImage({
     current: index,
     urls,
@@ -159,54 +188,89 @@ function preview(urls: string[], index: number | string) {
   })
 }
 
+/** 处理轮播滑动切换标签（兼容小程序与 H5 事件结构） */
 function changeSwiper(e: any) {
-  current.value = e.target.current
+  const next = Number(e?.detail?.current ?? e?.target?.current)
+  if (!Number.isInteger(next) || next < 0 || next >= list.length) return
+  current.value = next
 }
 
+/** 加载全部/待评价订单列表 */
 function loadData() {
+  const seq = ++requestSeq
+  isLoading.value = true
   uni.showLoading({ title: '加载中' })
-  getOrderList(params).then((res) => {
-    if (store.state.isShowToast) uni.hideLoading()
-    const records = res.data.result.records
-    if (records.length < 10) {
+  getOrderList(params)
+    .then((res) => {
+      if (seq !== requestSeq) return
+      const records = res?.data?.result?.records || []
+      if (records.length < params.pageSize) {
+        params.loadStatus = 'noMore'
+      }
+      if (records.length > 0) {
+        orderList.value = orderList.value.concat(records)
+        params.pageNumber += 1
+      }
+    })
+    .catch(() => {
+      if (seq !== requestSeq) return
       params.loadStatus = 'noMore'
-    }
-    if (records.length > 0) {
-      orderList.value = orderList.value.concat(records)
-      params.pageNumber += 1
-    }
-  })
+    })
+    .finally(() => {
+      if (seq === requestSeq) {
+        isLoading.value = false
+      }
+      safeHideLoading()
+    })
 }
 
+/** 跳转发表评价页 */
 function talkCommont(sku: any) {
   uni.navigateTo({
     url: `./releaseEvaluate?sn=${sku.sn}&sku=${encodeURIComponent(JSON.stringify(sku))}`,
   })
 }
 
+/** 加载已评价记录列表 */
 function loadComments() {
+  const seq = ++requestSeq
+  isLoading.value = true
   uni.showLoading({ title: '加载中' })
-  getComments(params).then((res) => {
-    if (store.state.isShowToast) uni.hideLoading()
-    const records = res.data.result.records
-    if (records.length < 10) {
-      params.loadStatus = 'noMore'
-    }
-    records.forEach((item: any) => {
-      item.orderItems = [
-        {
-          image: item.goodsImage,
-          name: item.goodsName,
-          goodsId: item.goodsId,
-          skuId: item.skuId,
-        },
-      ]
+  getComments(params)
+    .then((res) => {
+      if (seq !== requestSeq) return
+      const records = res?.data?.result?.records || []
+      if (records.length < params.pageSize) {
+        params.loadStatus = 'noMore'
+      }
+      records.forEach((item: any) => {
+        item.orderItems = [
+          {
+            image: item.goodsImage,
+            name: item.goodsName,
+            goodsId: item.goodsId,
+            skuId: item.skuId,
+          },
+        ]
+      })
+      if (records.length > 0) {
+        orderList.value = orderList.value.concat(records)
+        params.pageNumber += 1
+      }
     })
-    orderList.value = orderList.value.concat(records)
-    params.pageNumber += 1
-  })
+    .catch(() => {
+      if (seq !== requestSeq) return
+      params.loadStatus = 'noMore'
+    })
+    .finally(() => {
+      if (seq === requestSeq) {
+        isLoading.value = false
+      }
+      safeHideLoading()
+    })
 }
 
+/** 滚动触底分页加载 */
 function renderData(index: number) {
   if (params.loadStatus == 'noMore') return
   if (index != 2) {
@@ -216,37 +280,76 @@ function renderData(index: number) {
   }
 }
 
+/** 跳转评价详情页 */
 function onDetail(comment: any) {
   uni.navigateTo({
     url: './evaluateDetail?comment=' + encodeURIComponent(JSON.stringify(comment)),
   })
+}
+
+/** 提取商品规格简化展示文案 */
+function formatSkuSpecs(specs: any): string {
+  if (!specs) return ''
+  try {
+    const parsed = typeof specs === 'string' ? JSON.parse(specs) : specs
+    if (parsed && typeof parsed === 'object') {
+      return Object.entries(parsed)
+        .filter(([key, val]) => key !== 'images' && val !== null && val !== undefined && String(val).trim() !== '')
+        .map(([, val]) => String(val).trim())
+        .join(' / ')
+    }
+  } catch {
+    return typeof specs === 'string' ? specs.trim() : ''
+  }
+  return ''
+}
+
+/** 获取评价等级中文文案 */
+function getGradeText(grade?: string): string {
+  if (!grade) return ''
+  return gradeList[grade] || ''
+}
+
+/** 获取评价等级样式类名 */
+function getGradeClass(grade?: string): string {
+  if (grade === 'GOOD') return 'grade-pill--good'
+  if (grade === 'WORSE' || grade === 'BAD') return 'grade-pill--bad'
+  return 'grade-pill--neutral'
+}
+
+/** 获取评价正文文案，避免空内容出现 undefined，并兼容历史中文标点实体 */
+function getCommentContent(order: any): string {
+  const text = typeof order?.content === 'string' ? decodeSafePunctuation(order.content).trim() : ''
+  return text || '此用户没有填写评价。'
+}
+
+/** 解析评价晒图列表（兼容 images 与历史 image 字段） */
+function getCommentImages(order: any): string[] {
+  const raw = order?.images || order?.image || ''
+  if (!raw || typeof raw !== 'string') return []
+  return raw
+    .split(',')
+    .map((item) => item.trim())
+    .filter(Boolean)
+}
+
+/** 获取非待评价状态展示文案 */
+function getStatusLabel(commentStatus?: string): string {
+  if (!commentStatus) return ''
+  return groupCommentStatusWay[commentStatus] || ''
 }
 </script>
 <style lang="scss" scoped>
 page {
   height: 100%;
 }
-.tips {
-  text-align: right;
-  font-size: 24rpx;
-  color: #999;
-}
+
 .wrap {
   background: #f6f6f6;
   height: calc(100vh - var(--window-top));
   width: 100%;
 }
 
-.goods-imgs-view {
-  margin: 20rpx 0;
-  display: flex;
-  flex-direction: row;
-  flex-wrap: wrap;
-  align-items: center;
-  .img-view {
-    margin-right: 15rpx;
-  }
-}
 .u-tabs-box {
   position: relative;
   z-index: 10;
@@ -272,19 +375,6 @@ page {
   color: #333;
   font-size: 28rpx;
 }
-.box-content {
-  margin: 20rpx 0;
-}
-.title_seller_name {
-  font-weight: 700;
-  font-size: 28rpx;
-  color: #333;
-  padding-left: 0 !important;
-}
-.box-title {
-  height: 90rpx;
-  line-height: 90rpx;
-}
 
 .swiper-box {
   height: calc(100% - 88rpx);
@@ -298,87 +388,187 @@ page {
 
 .evaluate-scroll-inner {
   width: 100%;
+  padding-bottom: 32rpx;
+  box-sizing: border-box;
 }
 
-.goods-specs {
-  margin-bottom: 10rpx;
-  color: #666666;
-  font-size: 24rpx;
+.empty-wrap {
+  padding-top: 160rpx;
 }
-.goods-price {
-  margin-bottom: 10rpx;
-  font-variant-numeric: tabular-nums;
+
+.seller-view {
+  background-color: #ffffff;
+  margin: 20rpx 24rpx 0;
+  padding: 24rpx;
+  border-radius: 16rpx;
+}
+
+.box-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 18rpx;
+  border-bottom: 1rpx solid #f3f3f3;
+}
+
+.title_seller_name {
+  font-weight: 600;
+  font-size: 28rpx;
+  color: #222222;
+}
+
+.title_meta {
+  font-size: 22rpx;
   color: #999999;
-  font-size: 24rpx;
+  font-variant-numeric: tabular-nums;
 }
+
+.goods-block {
+  padding-top: 22rpx;
+}
+
+.goods-block--bordered {
+  margin-top: 22rpx;
+  border-top: 1rpx solid #f3f3f3;
+}
+
 .goods-item-view {
   display: flex;
-  margin-bottom: 20rpx;
-  .goods-info {
-    padding-left: 30rpx;
-
-    .goods-title {
-      color: $u-main-color;
-      margin-bottom: 10rpx;
-    }
-  }
-  .goods-num {
-    margin: 0rpx 10rpx;
-    display: flex;
-    flex-direction: column;
-    align-items: flex-end;
-    justify-content: space-between;
-    margin-bottom: 10rpx;
-    .u-num {
-      color: $aider-light-color;
-      font-size: 33rpx;
-    }
-  }
+  align-items: flex-start;
 }
-.again-btn {
-  margin: 0rpx 10rpx;
+
+.goods-thumb {
+  width: 132rpx;
+  height: 132rpx;
+  flex-shrink: 0;
+  border-radius: 12rpx;
+  overflow: hidden;
+  background-color: #f7f7f7;
+}
+
+.goods-info {
+  flex: 1;
+  min-width: 0;
+  padding-left: 22rpx;
   display: flex;
   flex-direction: column;
-  align-items: flex-end;
-  margin-bottom: 10rpx;
+  justify-content: space-between;
+  min-height: 132rpx;
 }
-.seller-view {
-  background-color: #fff;
-  margin: 20rpx 0px;
-  padding: 0px 20rpx 20rpx 20rpx;
-  border-radius: 20rpx;
-  .seller-info {
-    height: 70rpx;
-    .seller-name {
-      font-size: 33rpx;
-      font-weight: 600;
-    }
-    .order-sn {
-      color: #666666;
-      font-variant-numeric: tabular-nums;
-    }
-  }
 
-  .btn-view {
-    min-height: 70rpx;
-    margin: 5rpx 5rpx;
-    display: flex;
-    flex-direction: row;
-    .description {
-      size: 25rpx;
-      color: #999999;
-      .text {
-        margin: 20rpx 0rpx;
-      }
-      .title {
-        color: #5f5d5f;
-      }
-    }
-  }
-  .evaluate {
-    padding: 20rpx 0;
-    display: flex;
-    justify-content: flex-end;
-  }
+.goods-title {
+  font-size: 28rpx;
+  line-height: 40rpx;
+  color: #222222;
+}
+
+.goods-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12rpx;
+  margin-top: 12rpx;
+}
+
+.goods-spec-pill {
+  max-width: 78%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding: 4rpx 14rpx;
+  border-radius: 8rpx;
+  background-color: #f5f5f5;
+  color: #666666;
+  font-size: 22rpx;
+  line-height: 32rpx;
+}
+
+.goods-qty {
+  font-size: 24rpx;
+  color: #999999;
+  font-variant-numeric: tabular-nums;
+  margin-left: auto;
+}
+
+.grade-pill {
+  display: inline-block;
+  padding: 4rpx 16rpx;
+  border-radius: 999rpx;
+  font-size: 22rpx;
+  line-height: 30rpx;
+}
+
+.grade-pill--good {
+  background-color: #fff1f0;
+  color: var(--main-color, #ff3c2a);
+}
+
+.grade-pill--neutral {
+  background-color: #fff7e6;
+  color: #d48806;
+}
+
+.grade-pill--bad {
+  background-color: #f5f5f5;
+  color: #666666;
+}
+
+.review-box {
+  margin-top: 18rpx;
+  padding: 18rpx 20rpx;
+  border-radius: 12rpx;
+  background-color: #f8f8f8;
+}
+
+.review-content {
+  font-size: 26rpx;
+  line-height: 40rpx;
+  color: #333333;
+  word-break: break-word;
+}
+
+.goods-imgs-view {
+  margin-top: 16rpx;
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: 12rpx;
+}
+
+.img-view {
+  border-radius: 10rpx;
+  overflow: hidden;
+}
+
+.item-footer {
+  margin-top: 18rpx;
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+}
+
+.action-btn {
+  padding: 10rpx 28rpx;
+  border-radius: 999rpx;
+  font-size: 26rpx;
+  line-height: 34rpx;
+  font-weight: 500;
+}
+
+.action-btn--primary {
+  color: var(--main-color, #ff3c2a);
+  background-color: #ffffff;
+  border: 2rpx solid var(--main-color, #ff3c2a);
+}
+
+.action-btn--outline {
+  color: #555555;
+  background-color: #ffffff;
+  border: 2rpx solid #dddddd;
+}
+
+.status-label {
+  font-size: 24rpx;
+  color: #999999;
 }
 </style>

@@ -42,11 +42,11 @@
 					<verifyCode
 						type="bottom"
 						@confirm="submit"
-						boxActiveColor="#F6682E"
+						:boxActiveColor="lightColor"
 						v-model="code"
 						:is-focus="true"
 						boxNormalColor="#D8D8D8"
-						cursorColor="#F6682E"
+						:cursorColor="lightColor"
 					/>
 
 					<button class="fetch-btn" :disabled="isCodeCountingDown" @tap="fetchCode">
@@ -91,20 +91,20 @@
 			</div>
 			<!-- #endif -->
 
-			<div class="privacy-row" v-show="current != 1">
+			<view class="privacy-row" v-if="current != 1">
 				<u-checkbox
 					class="privacy-check"
 					usedAlone
 					shape="circle"
 					v-model:checked="enablePrivacy"
-					active-color="#F6682E"
+					:active-color="lightColor"
 					:size="17"
 					:icon-size="12"
 				></u-checkbox>
-				<div class="tips">
-					我已阅读并同意<span @click="navigateToPrivacy('USER_AGREEMENT')">《用户协议》</span>与<span @click="navigateToPrivacy('PRIVACY_POLICY')">《隐私协议》</span>
-				</div>
-			</div>
+				<view class="tips">
+					我已阅读并同意<text class="privacy-link" @click="navigateToPrivacy('USER_AGREEMENT')">《用户协议》</text>和<text class="privacy-link" @click="navigateToPrivacy('PRIVACY_POLICY')">《隐私政策》</text>
+				</view>
+			</view>
 			<view v-if="current === 0 && !enableUserPwdBox" class="register-note">未注册的手机号，验证通过后将自动注册。</view>
 
 			<!-- #ifndef MP-WEIXIN -->
@@ -154,6 +154,7 @@ import storage from '@/utils/storage.js'
 import wechatH5Login from './wechatH5Login.vue'
 import { md5 } from '@/utils/md5.js'
 import { secrecyMobile } from '@/utils/filters.js'
+import { safeHideLoading } from '@/utils/loadingGuard.js'
 import { getThemeStyle } from '@/utils/theme'
 
 interface LoginListItem {
@@ -166,6 +167,7 @@ interface LoginListItem {
 
 const store = useStore()
 const themeStyle = computed(() => getThemeStyle(store.state.theme))
+const lightColor = computed(() => store.getters.lightColor || '#ff3c2a')
 const { proxy } = getCurrentInstance()!
 
 const wechatLogin = ref(false)
@@ -341,7 +343,7 @@ watch(flage, async (val) => {
 				verification.value?.getCode()
 			}
 		} finally {
-			uni.hideLoading()
+			safeHideLoading()
 		}
 	} else {
 		verification.value?.hide()
@@ -558,9 +560,8 @@ function getUserInfoMethods(res: any) {
 				storage.setHasLogin(true)
 				storage.setAutoCp(0)
 				uni.showToast({
-					title: '提示',
-					content: '登录成功!',
-					icon: 'none',
+					title: '登录成功',
+					icon: 'success',
 				})
 				whetherNavigate()
 			} else {
@@ -632,7 +633,7 @@ function startCodeCountdown() {
 function passwordLogin() {
 	if (!enablePrivacy.value) {
 		uni.showToast({
-			title: '请同意用户隐私',
+			title: '请先阅读并同意用户协议和隐私政策',
 			duration: 2000,
 			icon: 'none',
 		})
@@ -679,7 +680,7 @@ async function submitUserLogin() {
 function fetchCode() {
 	if (!enablePrivacy.value) {
 		uni.showToast({
-			title: '请同意用户隐私',
+			title: '请先阅读并同意用户协议和隐私政策',
 			duration: 2000,
 			icon: 'none',
 		})
@@ -758,7 +759,7 @@ declare function miniProgramLogin(code: string | undefined): Promise<{ data: any
 		height: 8rpx;
 		margin-top: 46rpx;
 		border-radius: 4rpx;
-		background: #ff6c35;
+		background: var(--main-color, #ff3c2a);
 	}
 
 	.login-form-block,
@@ -813,7 +814,7 @@ declare function miniProgramLogin(code: string | undefined): Promise<{ data: any
 		border: 0;
 		height: 104rpx;
 		border-radius: 20rpx;
-		background: #f6682e;
+		background: var(--main-color, #ff3c2a);
 		color: #fff;
 		font-size: 32rpx;
 		font-weight: 500;
@@ -825,9 +826,9 @@ declare function miniProgramLogin(code: string | undefined): Promise<{ data: any
 		}
 
 		&[disabled] {
-			background: #ffdcc7;
-			color: #8b401e;
-			opacity: 1;
+			background: var(--main-color, #ff3c2a);
+			color: #fff;
+			opacity: 0.45;
 		}
 	}
 
@@ -856,10 +857,10 @@ declare function miniProgramLogin(code: string | undefined): Promise<{ data: any
 		font-size: 24rpx;
 		line-height: 44rpx;
 		color: #64676d;
+	}
 
-		> span {
-			color: #545962;
-		}
+	.privacy-link {
+		color: var(--main-color, #ff3c2a);
 	}
 
 	.register-note {

@@ -1,75 +1,108 @@
 <template>
-  <view :style="themeStyle" class="mp-iphonex-bottom content">
-    <up-form
-      :model="form"
-      ref="uForm"
-      label-position="left"
-      label-width="180rpx"
-    >
-      <view class="after-sales-goods-detail-view">
-        <view class="header">
-          <view>
-            本次售后服务将由
-            <text class="seller-name">{{ sku.storeName }}</text>
-            为您提供
-          </view>
+  <view class="express-page" :style="themeStyle">
+    <!-- 售后商品卡片 -->
+    <view class="card">
+      <view class="service-provider" v-if="sku.storeName">
+        本次售后服务将由
+        <text class="seller-name">{{ sku.storeName }}</text>
+        为您提供
+      </view>
+      <view class="goods-row" @click="gotoGoodsDetail(sku)">
+        <view class="goods-thumb">
+          <u-image
+            border-radius="10rpx"
+            width="132rpx"
+            height="132rpx"
+            mode="aspectFill"
+            :src="displayImage"
+          ></u-image>
         </view>
-        <view>
-          <view class="goods-item-view" @click="gotoGoodsDetail(sku)">
-            <view class="goods-img">
-              <u-image border-radius="6" width="131rpx" height="131rpx" :src="sku.image"></u-image>
-            </view>
-            <view class="goods-info">
-              <view class="goods-title u-line-2">{{ sku.name }}</view>
-              <view class="goods-price">
-                <span>￥{{unitPrice(sku.price) }}</span>
-                <span class="num">购买数量: {{ sku.num }} </span>
-              </view>
-            </view>
+        <view class="goods-meta">
+          <view class="goods-title u-line-2">{{ sku.name || sku.goodsName || '' }}</view>
+          <view class="goods-bottom">
+            <text class="goods-price">¥{{ unitPrice(displayPrice) }}</text>
+            <text class="goods-qty">退货数量 {{ sku.num || 1 }}</text>
           </view>
         </view>
       </view>
+    </view>
 
-      <scroll-view scroll-y>
-        <!-- 上传凭证 -->
-        <view class="opt-view">
-          <view class="img-title" style="font-size: 30rpx">填写物流信息</view>
-          <up-form-item label="返回方式" label-width="180rpx">
-            <div style="width: 100%; text-align: right;">快递至第三方卖家</div>
-          </up-form-item>
-          <up-form-item label="快递公司" label-width="180rpx">
-            <div style="width: 100%; text-align: right;" @click="companySelectShow = true">
-              {{ form.courierCompany || '请选择快递公司' }}
-            </div>
-          </up-form-item>
-          <up-form-item label="快递单号" label-width="180rpx">
-            <u-input input-align="right" v-model="form.logisticsNo" placeholder="请输入快递单号"/>
-          </up-form-item>
-          <up-form-item label="发货时间" label-width="180rpx">
-            <div style="width: 100%; text-align: right;" @click="timeshow = true">{{
-                form.mDeliverTime || '请选择发货时间'
-              }}
-            </div>
-          </up-form-item>
-        </view>
-      </scroll-view>
+    <!-- 物流表单卡片 -->
+    <view class="card">
+      <view class="section-title">填写物流信息</view>
 
-      <view class="submit-view">
-        <u-button ripple :customStyle="{ background: lightColor, color: '#fff' }" shape="circle" @click="onSubmit">
-          提交申请
-        </u-button>
+      <view class="form-row">
+        <text class="form-label">返回方式</text>
+        <text class="form-value">快递至第三方卖家</text>
       </view>
-    </up-form>
-    <u-select mode="single-column" :list="companyList" v-model:show="companySelectShow"
-              @confirm="companySelectConfirm"></u-select>
+
+      <view class="form-row" @click="openCompanyPicker">
+        <text class="form-label">快递公司</text>
+        <view class="form-select">
+          <text :class="form.courierCompany ? 'form-value' : 'form-placeholder'">
+            {{ form.courierCompany || '请选择快递公司' }}
+          </text>
+          <u-icon name="arrow-right" size="26rpx" color="#999999"></u-icon>
+        </view>
+      </view>
+
+      <view class="form-row">
+        <text class="form-label">快递单号</text>
+        <view class="form-input-wrap">
+          <u-input
+            v-model="form.logisticsNo"
+            border="none"
+            input-align="right"
+            placeholder="请输入快递单号"
+          />
+        </view>
+      </view>
+
+      <view class="form-row form-row--last" @click="timeshow = true">
+        <text class="form-label">发货时间</text>
+        <view class="form-select">
+          <text :class="form.mDeliverTime ? 'form-value form-mono' : 'form-placeholder'">
+            {{ form.mDeliverTime || '请选择发货时间' }}
+          </text>
+          <u-icon name="arrow-right" size="26rpx" color="#999999"></u-icon>
+        </view>
+      </view>
+    </view>
+
+    <!-- 底部固定提交栏 -->
+    <view class="submit-bar">
+      <view
+        class="submit-btn"
+        :class="{ 'submit-btn--disabled': isSubmitting }"
+        @click="onSubmit"
+      >
+        {{ isSubmitting ? '提交中...' : '提交物流信息' }}
+      </view>
+    </view>
+
+    <u-picker
+      :show="companySelectShow"
+      :columns="[companyList]"
+      keyName="label"
+      title="选择快递公司"
+      @confirm="companySelectConfirm"
+      @cancel="companySelectShow = false"
+      @close="companySelectShow = false"
+    />
+
     <u-calendar
       :show="timeshow"
+      title="选择发货时间"
       mode="single"
+      :minDate="minDeliverDate"
+      :maxDate="maxDeliverDate"
+      :defaultDate="form.mDeliverTime"
+      :monthNum="4"
+      :color="lightColor"
       :closeOnClickOverlay="true"
       @confirm="onTimeConfirm"
       @close="timeshow = false"
     />
-    <u-toast ref="toastRef"/>
   </view>
 </template>
 
@@ -77,48 +110,88 @@
 import { ref, reactive, computed } from 'vue'
 import { onLoad } from '@dcloudio/uni-app'
 import { useStore } from '@/store'
-import { unitPrice } from '@/utils/filters.js'
+import { unitPrice, parseGoodsImageUrl } from '@/utils/filters.js'
 import { getLogistics } from '@/api/address.js'
 import { fillShipInfo } from '@/api/after-sale.js'
+import { safeHideLoading } from '@/utils/loadingGuard.js'
 import storage from '@/utils/storage'
 import { getThemeStyle } from '@/utils/theme'
 
 const store = useStore()
 const themeStyle = computed(() => getThemeStyle(store.state.theme))
-const lightColor = computed(() => store.getters.lightColor)
+const lightColor = computed(() => store.getters.lightColor || '#ff3c2a')
+
+const maxDeliverDate = formatDateOffset(0)
+const minDeliverDate = formatDateOffset(-90)
 
 const companySelectShow = ref(false)
 const companyList = ref<any[]>([])
 const timeshow = ref(false)
+const isSubmitting = ref(false)
 const form = reactive({
   courierCompany: '',
   logisticsId: '',
   logisticsNo: '',
-  mDeliverTime: '',
+  mDeliverTime: maxDeliverDate,
 })
 const serviceDetail = reactive<{ sn: string }>({ sn: '' })
 const sku = ref<any>({})
-const toastRef = ref<any>(null)
+
+const displayImage = computed(() =>
+  parseGoodsImageUrl(sku.value?.image || sku.value?.goodsImage || sku.value?.thumbnail || '')
+)
+
+const displayPrice = computed(() => {
+  const s = sku.value || {}
+  const candidates = [s.applyRefundPrice, s.flowPrice, s.goodsPrice, s.price]
+  for (const val of candidates) {
+    if (val !== null && val !== undefined && val !== '') {
+      return val
+    }
+  }
+  return 0
+})
 
 onLoad((options) => {
-  sku.value = storage.getAfterSaleData()
-  uni.setNavigationBarTitle({ title: '服务单详情' })
-  serviceDetail.sn = options?.serviceSn || ''
+  sku.value = storage.getAfterSaleData() || {}
+  uni.setNavigationBarTitle({ title: '填写退货物流' })
+  serviceDetail.sn = options?.serviceSn || sku.value?.serviceSn || sku.value?.sn || ''
   fetchLogisticsList()
 })
 
-function hideLoadingIfNeeded() {
-  if (store.state.isShowToast) uni.hideLoading()
+/** 按天数偏移生成 yyyy-MM-dd 日期字符串（用于允许选择今天及过去90天内的发货日期） */
+function formatDateOffset(daysOffset: number): string {
+  const date = new Date()
+  date.setDate(date.getDate() + daysOffset)
+  const y = date.getFullYear()
+  const m = String(date.getMonth() + 1).padStart(2, '0')
+  const d = String(date.getDate()).padStart(2, '0')
+  return `${y}-${m}-${d}`
 }
 
-function companySelectConfirm(e: any[]) {
-  form.logisticsId = e[0].value
-  form.courierCompany = e[0].label
+/** 打开快递公司选择器 */
+function openCompanyPicker() {
+  if (!companyList.value.length) {
+    uni.showToast({ title: '暂无可选快递公司', icon: 'none' })
+    return
+  }
+  companySelectShow.value = true
 }
 
+/** 确认选中的快递公司（兼容 u-picker 回调数据结构） */
+function companySelectConfirm(e: any) {
+  const selected = e?.value?.[0] || e?.[0]
+  if (selected) {
+    form.logisticsId = selected.value
+    form.courierCompany = selected.label
+  }
+  companySelectShow.value = false
+}
+
+/** 拉取可选快递公司列表 */
 function fetchLogisticsList() {
   getLogistics().then((res) => {
-    if (res.data.success) {
+    if (res?.data?.success && Array.isArray(res.data.result)) {
       companyList.value = res.data.result.map((item: any) => ({
         value: item.id,
         label: item.name,
@@ -127,178 +200,236 @@ function fetchLogisticsList() {
   })
 }
 
+/** 确认发货日期 */
 function onTimeConfirm(e: string[] | { date?: string } | string) {
   const first = Array.isArray(e) ? e[0] : e
   form.mDeliverTime = typeof first === 'string' ? first : (first?.date || '')
   timeshow.value = false
 }
 
+/** 校验并提交买家退货物流信息，防止重复提交 */
 function onSubmit() {
-  const submitForm = { ...form }
-  delete submitForm.courierCompany
+  if (isSubmitting.value) return
+  if (!form.logisticsId) {
+    uni.showToast({ title: '请选择快递公司', icon: 'none' })
+    return
+  }
+  const trimmedNo = String(form.logisticsNo || '').trim()
+  if (!trimmedNo) {
+    uni.showToast({ title: '请输入快递单号', icon: 'none' })
+    return
+  }
+  if (!form.mDeliverTime) {
+    uni.showToast({ title: '请选择发货时间', icon: 'none' })
+    return
+  }
 
-  if (form.logisticsId == '') {
-    toastRef.value?.show({ title: '请选择快递公司', type: 'error' })
-    return
-  }
-  if (form.logisticsNo == '') {
-    toastRef.value?.show({ title: '请填写快递单号', type: 'error' })
-    return
-  }
-  if (form.mDeliverTime == '') {
-    toastRef.value?.show({ title: '请选择发货时间', type: 'error' })
-    return
-  }
-
-  uni.showLoading({ title: '加载中', mask: true })
-  fillShipInfo(serviceDetail.sn, submitForm).then((res) => {
-    hideLoadingIfNeeded()
-    if (res.statusCode === 200) {
-      toastRef.value?.show({
-        title: '提交成功',
-        type: 'success',
-        back: true,
-        url: '/pages/order/myOrder?status=5',
-      })
-    }
+  isSubmitting.value = true
+  uni.showLoading({ title: '提交中', mask: true })
+  fillShipInfo(serviceDetail.sn, {
+    logisticsId: form.logisticsId,
+    logisticsNo: trimmedNo,
+    mDeliverTime: form.mDeliverTime,
   })
+    .then((res) => {
+      safeHideLoading()
+      if (res?.data?.success) {
+        uni.showToast({ title: '物流信息提交成功', icon: 'success', duration: 1500 })
+        setTimeout(() => {
+          const pages = getCurrentPages()
+          if (pages.length > 1) {
+            uni.navigateBack()
+          } else {
+            uni.redirectTo({ url: '/pages/order/myOrder?status=5' })
+          }
+        }, 800)
+      } else {
+        isSubmitting.value = false
+        uni.showToast({ title: res?.data?.message || '提交失败，请重试', icon: 'none' })
+      }
+    })
+    .catch((err: any) => {
+      safeHideLoading()
+      isSubmitting.value = false
+      uni.showToast({ title: err?.data?.message || err?.message || '提交失败，请稍后重试', icon: 'none' })
+    })
 }
 
+/** 跳转商品详情页 */
 function gotoGoodsDetail(item: any) {
+  if (!item?.goodsId) return
+  const skuQuery = item.skuId ? `id=${item.skuId}&` : ''
   uni.navigateTo({
-    url: `/pages/product/goods?id=${item.skuId}&goodsId=${item.goodsId}`,
+    url: `/pages/product/goods?${skuQuery}goodsId=${item.goodsId}`,
   })
 }
 </script>
 
 <style lang="scss" scoped>
-page,
-.content {
-  background: $page-color-base;
-  height: 100%;
+page {
+  background: #f6f6f6;
 }
 
-.mp-iphonex-bottom {
+.express-page {
+  min-height: 100vh;
+  background: #f6f6f6;
+  padding: 20rpx 24rpx calc(156rpx + env(safe-area-inset-bottom));
+  box-sizing: border-box;
+}
+
+.card {
+  background-color: #ffffff;
+  border-radius: 16rpx;
+  padding: 24rpx;
+  margin-bottom: 20rpx;
+}
+
+.service-provider {
+  font-size: 22rpx;
+  color: #999999;
+  padding-bottom: 16rpx;
+  margin-bottom: 18rpx;
+  border-bottom: 1rpx solid #f3f3f3;
+}
+
+.seller-name {
+  color: var(--main-color, #ff3c2a);
+  margin: 0 6rpx;
+}
+
+.goods-row {
+  display: flex;
+  align-items: flex-start;
+}
+
+.goods-thumb {
+  width: 132rpx;
+  height: 132rpx;
+  flex-shrink: 0;
+  border-radius: 10rpx;
   overflow: hidden;
+  background-color: #f7f7f7;
 }
 
-.after-sales-goods-detail-view {
-  background-color: #fff;
-  padding: 10rpx 0rpx;
-
-  .header {
-    background-color: #f7f7f7;
-    color: #999999;
-    font-size: 22rpx;
-    display: flex;
-    flex-direction: row;
-    align-items: center;
-    justify-content: center;
-    line-height: 70rpx;
-
-    .header-text {
-      background-color: #999999;
-      padding: 10rpx 30rpx;
-      border-radius: 50rpx;
-    }
-
-    .seller-name {
-      color: $main-color;
-    }
-  }
-
-  .goods-item-view {
-    display: flex;
-    flex-direction: row;
-    padding: 20rpx 30rpx;
-    background-color: #eef1f2;
-
-    .goods-info {
-      padding-left: 30rpx;
-      flex: 1;
-
-      .goods-title {
-        margin-bottom: 10rpx;
-        color: $font-color-dark;
-      }
-
-      .goods-specs {
-        font-size: 24rpx;
-        margin-bottom: 10rpx;
-        color: #666666;
-      }
-
-      .goods-price {
-        display: flex;
-        font-variant-numeric: tabular-nums;
-        flex-direction: row;
-        justify-content: space-between;
-        font-size: 28rpx;
-        margin-bottom: 10rpx;
-        color: $light-color;
-
-        .num {
-          font-size: 24rpx;
-          color: #999999;
-        }
-      }
-    }
-
-    .goods-num {
-      width: 60rpx;
-      color: $main-color;
-    }
-  }
+.goods-meta {
+  flex: 1;
+  min-width: 0;
+  padding-left: 22rpx;
+  min-height: 132rpx;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
 }
 
-.opt-view {
-  background-color: #fff;
-  padding: 40rpx 30rpx 0rpx 30rpx;
-
+.goods-title {
   font-size: 26rpx;
-
-  .how-view {
-    display: flex;
-    flex-direction: row;
-    align-items: center;
-    justify-content: space-between;
-    height: 80rpx;
-    border-bottom: 1px solid $page-color-base;
-  }
-
-  .explain-view {
-    display: flex;
-    flex-direction: row;
-    align-items: center;
-    height: 150rpx;
-  }
-
-  .img-title {
-    height: 80rpx;
-    display: flex;
-    flex-direction: row;
-    align-items: center;
-  }
-
-  .images-view {
-    padding: 20rpx;
-    display: flex;
-    flex-direction: row;
-    align-items: center;
-    flex-wrap: wrap;
-  }
+  line-height: 38rpx;
+  color: #222222;
 }
 
-.submit-view {
-  position: fixed;
-  z-index: 999;
-  bottom: 10px;
-  left: 0px;
-  margin-top: 100rpx;
-  height: 100rpx;
-  width: 750rpx;
+.goods-bottom {
+  display: flex;
   align-items: center;
-  padding: 0rpx 20rpx;
-  color: #fff;
+  justify-content: space-between;
+  margin-top: 12rpx;
+}
+
+.goods-price {
+  font-size: 28rpx;
+  font-weight: 600;
+  color: var(--main-color, #ff3c2a);
+  font-variant-numeric: tabular-nums;
+}
+
+.goods-qty {
+  font-size: 24rpx;
+  color: #999999;
+}
+
+.section-title {
+  font-size: 28rpx;
+  font-weight: 600;
+  color: #222222;
+  padding-bottom: 16rpx;
+  border-bottom: 1rpx solid #f3f3f3;
+}
+
+.form-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 88rpx;
+  padding: 12rpx 0;
+  border-bottom: 1rpx solid #f5f5f5;
+  box-sizing: border-box;
+}
+
+.form-row--last {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.form-label {
+  width: 160rpx;
+  flex-shrink: 0;
+  font-size: 26rpx;
+  color: #333333;
+}
+
+.form-value {
+  font-size: 26rpx;
+  color: #222222;
+}
+
+.form-mono {
+  font-variant-numeric: tabular-nums;
+}
+
+.form-placeholder {
+  font-size: 26rpx;
+  color: #bbbbbb;
+}
+
+.form-select {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8rpx;
+}
+
+.form-input-wrap {
+  flex: 1;
+  min-width: 0;
+}
+
+.submit-bar {
+  position: fixed;
+  z-index: 99;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: #ffffff;
+  border-top: 1rpx solid #f0f0f0;
+  padding: 16rpx 32rpx calc(16rpx + constant(safe-area-inset-bottom));
+  padding: 16rpx 32rpx calc(16rpx + env(safe-area-inset-bottom));
+  box-sizing: border-box;
+}
+
+.submit-btn {
+  width: 100%;
+  height: 84rpx;
+  line-height: 84rpx;
+  text-align: center;
+  border-radius: 999rpx;
+  background-color: var(--main-color, #ff3c2a);
+  color: #ffffff;
+  font-size: 30rpx;
+  font-weight: 600;
+}
+
+.submit-btn--disabled {
+  opacity: 0.6;
 }
 </style>

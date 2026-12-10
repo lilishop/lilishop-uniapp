@@ -6,7 +6,7 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import vm from 'node:vm'
-import { canEvaluateOrder } from '../utils/orderEvaluation.js'
+import { canEvaluateOrder, decodeSafePunctuation } from '../utils/orderEvaluation.js'
 
 // 覆盖核销券、虚拟商品与实物商品，完成状态和商品评价状态必须同时满足。
 for (const orderType of ['E_COUPON', 'VIRTUAL', 'NORMAL']) {
@@ -25,6 +25,8 @@ for (const orderType of ['E_COUPON', 'VIRTUAL', 'NORMAL']) {
   assert.equal(canEvaluateOrder({ orderStatus: 'COMPLETED' }, order.orderItems), true)
 }
 assert.equal(canEvaluateOrder(undefined), false)
+assert.equal(decodeSafePunctuation('我觉得很不错&#xff0c;真棒&#xff01;'), '我觉得很不错，真棒！')
+assert.equal(decodeSafePunctuation('&lt;script&gt;&#xff1c;x&#xff1e;'), '&lt;script&gt;&#xff1c;x&#xff1e;')
 
 const source = readFileSync(new URL('../pages/order/evaluate/myEvaluate.vue', import.meta.url), 'utf8')
 const refresh = source.match(/function refreshEvaluations\(\) \{[\s\S]*?\n\}/)[0]

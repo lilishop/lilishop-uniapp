@@ -39,8 +39,11 @@
 								<view class="description">{{ afterSaleTypeText(order.serviceType) }}</view>
 								<view class="goods-btn flex flex-a-c">
 									<view class="cancel-btn" v-if="order.serviceStatus === 'APPLY'" @click="onCancelAfterSale(order)">取消售后</view>
-									<view class="pay-btn" v-if="order.serviceStatus === 'PASS' && order.serviceType !== 'RETURN_MONEY'" @click="onAfterSaleExpress(order)">提交物流</view>
-									<view class="pay-btn" @click="openOrder(order)">售后详情</view>
+									<template v-if="order.serviceStatus === 'PASS' && order.serviceType !== 'RETURN_MONEY'">
+										<view class="cancel-btn" @click="openOrder(order)">售后详情</view>
+										<view class="pay-btn" @click="onAfterSaleExpress(order)">提交物流</view>
+									</template>
+									<view class="pay-btn" v-else @click="openOrder(order)">售后详情</view>
 								</view>
 							</view>
 						</template>
@@ -741,21 +744,24 @@ function reBuy(order: any) {
 			align-items: center;
 
 			.seller-name {
-				flex: 10;
+				flex: 1;
+				min-width: 0;
 				font-size: 28rpx;
 				font-weight: 600;
 				display: flex;
 				flex-direction: row;
-					text-align: center;
+				align-items: center;
 				.name {
 					margin-left: 15rpx;
 				}
 			}
 
 			.order-sn {
-				flex: 2;
-				width: 120rpx;
-				text-align: center;
+				flex: 0 0 auto;
+				white-space: nowrap;
+				margin-left: 16rpx;
+				padding-right: 12rpx;
+				text-align: right;
 				color: $aider-light-color;
 				font-size: 26rpx;
 			}

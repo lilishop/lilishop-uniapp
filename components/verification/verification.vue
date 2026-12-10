@@ -2,11 +2,11 @@
   <view>
     <view
       v-if="!state.hid"
-      class="flex-row-center"
-      :style="{ top: state.scHight }"
-      style="width: 750rpx; position: fixed; z-index: 100; left: 0; background-color: #ffffff; padding: 40rpx 0"
+      class="v-mask"
+      @click.self="hide"
     >
-      <view class="flex-column-center">
+      <view class="v-dialog flex-column-center">
+        <view class="v-dialog-title">安全验证</view>
         <movable-area
           class="flex"
           style="width: 100%"
@@ -80,7 +80,7 @@
         </view>
         <view class="v-mark">
           <u-icon name="lock-fill" size="14" color="#999999"></u-icon>
-          <text>Lili-FRAMEWORK 安全验证</text>
+          <text>安全验证</text>
         </view>
       </view>
     </view>
@@ -591,6 +591,35 @@ defineExpose({
 
 .margin-right {
   margin-right: 20rpx;
+}
+
+.v-mask {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 999;
+  background-color: rgba(0, 0, 0, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.v-dialog {
+  width: 650rpx;
+  background-color: #ffffff;
+  border-radius: 28rpx;
+  padding: 36rpx 24rpx 28rpx;
+  box-sizing: border-box;
+  box-shadow: 0 16rpx 48rpx rgba(0, 0, 0, 0.16);
+}
+
+.v-dialog-title {
+  font-size: 30rpx;
+  font-weight: 600;
+  color: #222222;
+  margin-bottom: 24rpx;
 }
 
 .main-color {
