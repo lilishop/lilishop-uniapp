@@ -125,7 +125,6 @@ function getAutoCp() {
   const data = new Date();
   const now = data.getDate();
   getAutoCoup().then((res) => {
-    console.log(res);
     if (res.data.success) {
       coupList.value.push(...res.data.result);
       if (coupList.value.length > 0) {

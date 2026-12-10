@@ -219,6 +219,7 @@ import config from '@/config/config'
 import { useStore } from '@/store'
 import { unitPrice, goodsFormatPrice, isLogin, forceLogin, navigateToLogin, parseGoodsImageUrl } from '@/utils/filters.js'
 import { getThemeStyle } from '@/utils/theme'
+import { safeHideLoading } from '@/utils/loadingGuard.js'
 
 const store = useStore()
 
@@ -691,11 +692,7 @@ function getCardData() {
         loadRecommendGoods()
       })
       .finally(() => {
-        try {
-          uni.hideLoading()
-        } catch (e) {
-          // 忽略重复关闭加载框告警
-        }
+        safeHideLoading()
       })
   } else {
      cartDetail.value = ""

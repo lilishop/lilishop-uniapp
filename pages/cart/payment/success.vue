@@ -76,8 +76,8 @@ async function openPromotion(){
 }
 /** 支付方式仅展示服务端确认后的记录。 */
 function paymentTypeFilter(value:string){return ({WECHAT:'微信支付',ALIPAY:'支付宝支付',WALLET:'余额支付'} as Record<string,string>)[value] || '支付已完成'}
-/** 保留现有订单消息订阅，再进入订单或余额查询。 */
-function checkOrder(){const go=()=>{if(orderType.value==='RECHARGE')uni.navigateTo({url:'/pages/mine/deposit/operation'});else uni.navigateTo({url:'/pages/order/myOrder?status=0'})};
+/** 保留现有订单消息订阅，再以 redirectTo 替换支付结果页进入订单或余额查询，避免返回时再次退回支付结果页。 */
+function checkOrder(){const go=()=>{if(orderType.value==='RECHARGE')uni.redirectTo({url:'/pages/mine/deposit/operation'});else uni.redirectTo({url:'/pages/order/myOrder?status=0'})};
   // #ifdef MP-WEIXIN
   if(orderType.value!=='RECHARGE'){subscribePayMessageThen(go,{orderPromotionType:orderPromotionType.value});return}
   // #endif

@@ -12,6 +12,7 @@ import storage from "@/utils/storage.js";
 import jwt from '@/js_sdk/t-jwt/jwt.js';
 import uuid from "@/utils/uuid.modified.js";
 import store from "../store";
+import { safeHideLoading } from "@/utils/loadingGuard.js";
 
 
 let isNavigateTo = false
@@ -22,9 +23,7 @@ function cleanStorage() {
 		icon: "none",
 		duration: 1500,
 	});
-	try {
-		uni.hideLoading();
-	} catch (e) { }
+	safeHideLoading();
 
 	storage.setHasLogin(false);
 	storage.setAccessToken("");
@@ -59,7 +58,6 @@ let http = new Request();
 const createUuid = () => {
 	if (!storage.getUuid()) {
 		storage.setUuid(uuid.v1());
-		console.log("uuid", storage.getUuid());
 	}
 }
 
@@ -144,9 +142,7 @@ http.interceptors.response.use(
 		//   cleanStorage();
 		//   isRefreshing = false;
 		// }
-		try {
-			uni.hideLoading();
-		} catch (e) { }
+		safeHideLoading();
 		let token = storage.getAccessToken();
 		let oldRefreshToken = storage.getRefreshToken();
 		const isUnauthorized =

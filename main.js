@@ -9,8 +9,10 @@ import airBtn from '@/components/m-airbtn/index.vue'
 import mpShare from '@/utils/mpShare.js'
 import * as filterUtils from './utils/filters.js'
 import { getThemeStyle } from '@/utils/theme'
+import { installLoadingGuard } from '@/utils/loadingGuard.js'
 
 export function createApp() {
+  installLoadingGuard()
   const app = createSSRApp(App)
 
   // uview-plus 内部会触发 Vue3 开发态告警（枚举组件实例 keys），不影响运行

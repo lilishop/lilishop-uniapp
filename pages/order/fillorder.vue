@@ -450,6 +450,7 @@ import {
 import { hasECouponInCheckout, hasAppointmentInCheckout } from '@/utils/goodsType.js'
 import { SERVICE_MODE_LABEL, formatDate } from '@/utils/appointmentGoods.js'
 import { bindCheckout } from '@/api/appointment.js'
+import { safeHideLoading } from '@/utils/loadingGuard.js'
 
 const store = useStore()
 const themeStyle = computed(() => getThemeStyle(store.state.theme))
@@ -675,7 +676,7 @@ onShow(async () => {
       pintuanWay()
     }
   } finally {
-    uni.hideLoading()
+    safeHideLoading()
   }
 })
 
@@ -1040,7 +1041,7 @@ async function switchShippingMethod(targetValue: string) {
     await getOrderList()
   } finally {
     shippingSwitching.value = false
-    uni.hideLoading()
+    safeHideLoading()
   }
 }
 

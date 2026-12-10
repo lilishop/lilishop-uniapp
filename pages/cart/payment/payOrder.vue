@@ -1,70 +1,101 @@
 <template>
-  <div :style="themeStyle" class="wrapper">
-    <div class="box">
-      <div class="block block-1">
-        <image class="img" src="@/pages/cart/static/pay.png" mode="aspectFit" />
-        <p class="ptips">收银台</p>
+  <view :style="themeStyle" class="wrapper">
+    <!-- 顶部金额与倒计时头部 -->
+    <view class="cashier-header">
+      <text class="cashier-label">待支付金额</text>
+      <view class="cashier-amount">
+        <text class="cashier-amount__symbol">¥</text>
+        <text class="cashier-amount__int">{{ formattedPrice[0] }}</text>
+        <text class="cashier-amount__dec">.{{ formattedPrice[1] }}</text>
+      </view>
+      <view class="cashier-countdown">
+        <text class="cashier-countdown__label">剩余支付时间</text>
+        <u-count-down
+          v-if="autoCancelTime > 0"
+          :time="autoCancelTime"
+          format="HH:mm:ss"
+          @finish="onPayTimeout"
+        >
+          <template #default="{ hours, minutes, seconds }">
+            <view class="countdown-box">
+              <text class="countdown-num">{{ padTime(hours) }}</text>
+              <text class="countdown-colon">:</text>
+              <text class="countdown-num">{{ padTime(minutes) }}</text>
+              <text class="countdown-colon">:</text>
+              <text class="countdown-num">{{ padTime(seconds) }}</text>
+            </view>
+          </template>
+        </u-count-down>
+        <view v-else class="countdown-box">
+          <text class="countdown-num">00</text>
+          <text class="countdown-colon">:</text>
+          <text class="countdown-num">00</text>
+          <text class="countdown-colon">:</text>
+          <text class="countdown-num">00</text>
+        </view>
+      </view>
+    </view>
 
-        <view class="ptips ptips-countdown">
-          剩余支付时间：
-          <u-count-down
-            v-if="autoCancelTime > 0"
-            :time="autoCancelTime"
-            format="HH:mm:ss"
-            @finish="onPayTimeout"
-          >
-            <template #default="{ hours, minutes, seconds }">
-              <view class="countdown-box">
-                <text class="countdown-num">{{ padTime(hours) }}</text>
-                <text class="countdown-colon">:</text>
-                <text class="countdown-num">{{ padTime(minutes) }}</text>
-                <text class="countdown-colon">:</text>
-                <text class="countdown-num">{{ padTime(seconds) }}</text>
-              </view>
-            </template>
-          </u-count-down>
-          <view v-else class="countdown-box">
-            <text class="countdown-num">00</text>
-            <text class="countdown-colon">:</text>
-            <text class="countdown-num">00</text>
-            <text class="countdown-colon">:</text>
-            <text class="countdown-num">00</text>
-          </view>
-        </view>
-        <view class="ptips ptips-price">
-          支付金额
-          <text class="price-text">¥{{ unitPrice(cashierParams.price) }}</text>
-        </view>
-      </div>
-    </div>
-    <div class="__pay_form__">
-    </div>
-    <div class="block-4" v-if="cashierParams.price > 0">
-      <div class="payItem payItem-title">支付方式</div>
-      <div
+    <view class="__pay_form__"></view>
+
+    <!-- 支付方式单选卡片 -->
+    <view class="method-card" v-if="cashierParams.price > 0">
+      <view class="method-card__title">选择支付方式</view>
+      <view
         class="payItem payItem-method"
+        :class="{ 'payItem-method--disabled': item === 'WALLET' && isWalletInsufficient }"
         v-for="(item, index) in payList"
         :key="index"
-        @click="awaitPay(item)"
+        @click="selectPayMethod(item)"
       >
         <view class="method-left">
-          <template v-if="item == 'ALIPAY'">
+          <template v-if="item === 'ALIPAY'">
             <u-icon class="method_icon" name="zhifubao-circle-fill" color="#008ffa" size="44"></u-icon>
-            <text class="method_name">支付宝</text>
+            <view class="method-info">
+              <text class="method_name">支付宝支付</text>
+            </view>
           </template>
-          <template v-if="item == 'WECHAT'">
+          <template v-if="item === 'WECHAT'">
             <u-icon class="method_icon" name="weixin-circle-fill" color="#00c98b" size="44"></u-icon>
-            <text class="method_name">微信</text>
+            <view class="method-info">
+              <text class="method_name">微信支付</text>
+            </view>
           </template>
-          <template v-if="item == 'WALLET'">
+          <template v-if="item === 'WALLET'">
             <u-icon class="method_icon" name="red-packet-fill" color="#dd6161" size="44"></u-icon>
-            <text class="method_name">余额支付(当前余额：¥{{ unitPrice(walletValue) }})</text>
+            <view class="method-info">
+              <text class="method_name">余额支付</text>
+              <text class="method-sub" :class="{ 'method-sub--warn': isWalletInsufficient }">
+                可用余额 ¥{{ unitPrice(walletValue) }}{{ isWalletInsufficient ? '（余额不足）' : '' }}
+              </text>
+            </view>
           </template>
         </view>
-        <u-icon size="28" color="#b1b1b1" name="arrow-right"></u-icon>
-      </div>
-    </div>
-  </div>
+        <view
+          class="method-radio"
+          :class="{ 'method-radio--checked': selectedPayMethod === item }"
+        >
+          <u-icon
+            v-if="selectedPayMethod === item"
+            name="checkbox-mark"
+            color="#ffffff"
+            size="14"
+          ></u-icon>
+        </view>
+      </view>
+    </view>
+
+    <!-- 底部固定确认支付按钮 -->
+    <view class="pay-footer" v-if="cashierParams.price > 0 && payList.length > 0">
+      <view
+        class="confirm-pay-btn"
+        :class="{ 'confirm-pay-btn--disabled': !canConfirmPay }"
+        @click="handleConfirmPay"
+      >
+        {{ confirmPayText }}
+      </view>
+    </view>
+  </view>
 </template>
 <script setup lang="ts">
 import { ref, getCurrentInstance, onMounted, computed } from 'vue'
@@ -83,6 +114,7 @@ const { proxy } = getCurrentInstance()!
 const routerVal = ref<Record<string, string>>({})
 const cashierParams = ref<Record<string, any>>({ price: 0 })
 const payList = ref<string[]>([])
+const selectedPayMethod = ref('')
 const sn = ref('')
 const orderType = ref('')
 const paymentType = ref('')
@@ -90,6 +122,36 @@ const paymentClient = ref('')
 const walletValue = ref(0)
 const autoCancelTime = ref(0)
 let h5PollTimer: ReturnType<typeof setInterval> | undefined
+
+// 拆分待支付金额的整数与小数部分，用于收银台头部主金额排版
+const formattedPrice = computed(() => {
+  const num = Number(cashierParams.value?.price) || 0
+  return unitPrice(num).split('.')
+})
+
+// 余额是否不足以支付当前订单金额
+const isWalletInsufficient = computed(() => {
+  const price = Number(cashierParams.value?.price) || 0
+  const wallet = Number(walletValue.value) || 0
+  return price > 0 && wallet < price
+})
+
+// 当前是否可点击底部确认支付按钮
+const canConfirmPay = computed(() => {
+  if (!selectedPayMethod.value) return false
+  if (selectedPayMethod.value === 'WALLET' && isWalletInsufficient.value) {
+    return false
+  }
+  return true
+})
+
+// 底部确认支付按钮文案
+const confirmPayText = computed(() => {
+  if (selectedPayMethod.value === 'WALLET' && isWalletInsufficient.value) {
+    return '余额不足，请选择其他支付方式'
+  }
+  return `确认支付 ¥${unitPrice(cashierParams.value?.price || 0)}`
+})
 onUnload(() => { if (h5PollTimer) clearInterval(h5PollTimer) })
 
 onLoad((val) => {
@@ -168,27 +230,42 @@ function cashierData() {
     if (res.data.success) {
       cashierParams.value = res.data.result
 
-      // #ifdef MP-WEIXIN
-      payList.value = res.data.result.support.filter((item: string) => item != 'ALIPAY')
-      // #endif
+      let supportedMethods: string[] = Array.isArray(res.data.result.support)
+        ? [...res.data.result.support]
+        : []
 
+      // 充值订单禁止使用余额支付，避免资金自循环
       if (routerVal.value.recharge_sn) {
-        payList.value = res.data.result.support.filter((item: string) => item != 'WALLET')
-      } else {
-        payList.value = res.data.result.support
+        supportedMethods = supportedMethods.filter((item) => item !== 'WALLET')
       }
+
+      // #ifdef MP-WEIXIN
+      // 微信小程序不支持支付宝支付，需在通用过滤之后叠加过滤避免被覆盖
+      supportedMethods = supportedMethods.filter((item) => item !== 'ALIPAY')
+      // #endif
 
       // #ifdef H5
       const ua = window.navigator.userAgent.toLowerCase()
       if (/micromessenger/i.test(ua)) {
-        payList.value = res.data.result.support.filter((item: string) => item != 'ALIPAY')
+        supportedMethods = supportedMethods.filter((item) => item !== 'ALIPAY')
         if (orderType.value == 'RECHARGE') {
-          payList.value = res.data.result.support.filter((item: string) => item == 'WECHAT')
+          supportedMethods = supportedMethods.filter((item) => item === 'WECHAT')
         }
       }
       // #endif
 
+      payList.value = supportedMethods
       walletValue.value = res.data.result.walletValue
+      // 默认选中首个可用支付方式；若余额不足则优先跳过余额支付
+      const price = Number(res.data.result.price) || 0
+      const wallet = Number(res.data.result.walletValue) || 0
+      const defaultMethod =
+        supportedMethods.find(
+          (item) => !(item === 'WALLET' && price > 0 && wallet < price)
+        ) ||
+        supportedMethods[0] ||
+        ''
+      selectedPayMethod.value = defaultMethod
       const cancelAt = Number(res.data.result.autoCancel)
       autoCancelTime.value = cancelAt > 0 ? Math.max(cancelAt - Date.now(), 0) : 0
     } else if (res.data.code == 32000) {
@@ -197,6 +274,29 @@ function cashierData() {
       }, 500)
     }
   })
+}
+
+/**
+ * 切换选中的支付方式，仅变更单选态不直接扣款
+ * @param payment 支付方式编码（WECHAT / ALIPAY / WALLET）
+ */
+function selectPayMethod(payment: string) {
+  selectedPayMethod.value = payment
+}
+
+/**
+ * 点击底部确认支付按钮时校验选中项及余额并触发支付
+ */
+function handleConfirmPay() {
+  if (!selectedPayMethod.value) {
+    uni.showToast({ title: '请选择支付方式', icon: 'none' })
+    return
+  }
+  if (selectedPayMethod.value === 'WALLET' && isWalletInsufficient.value) {
+    uni.showToast({ title: '账户余额不足，请选择其他支付方式', icon: 'none' })
+    return
+  }
+  awaitPay(selectedPayMethod.value)
 }
 
 function awaitPay(payment: string) {
@@ -362,71 +462,62 @@ function isWeiXin() {
 }
 </script>
 <style scoped lang="scss">
-.method_icon {
-  flex-shrink: 0;
+.wrapper {
+  min-height: 100vh;
+  background: #f5f6f8;
+  padding: 24rpx 24rpx calc(160rpx + env(safe-area-inset-bottom));
+  box-sizing: border-box;
 }
 
-.method-left {
+.cashier-header {
+  background: #ffffff;
+  border-radius: 24rpx;
+  padding: 52rpx 32rpx 44rpx;
   display: flex;
+  flex-direction: column;
   align-items: center;
-  flex: 1;
-  min-width: 0;
+  box-shadow: 0 4rpx 20rpx rgba(0, 0, 0, 0.03);
 }
 
-.method_name {
-  font-size: 28rpx;
-  color: #333;
-  padding-left: 20rpx;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+.cashier-label {
+  font-size: 26rpx;
+  color: #86909c;
 }
 
-.payItem {
-  padding: 0 30rpx;
-  border-top: 1px solid #f5f5f5;
-  color: #333;
+.cashier-amount {
+  margin-top: 16rpx;
+  display: inline-flex;
+  align-items: baseline;
+  color: var(--theme-primary, $main-color);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
 }
 
-.payItem-title {
-  font-size: 28rpx;
-  color: #666666;
-  padding-top: 24rpx;
-  padding-bottom: 16rpx;
-  border-top: none;
+.cashier-amount__symbol {
+  font-size: 36rpx;
+  margin-right: 4rpx;
 }
 
-.payItem-method {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  min-height: 100rpx;
-  padding-top: 24rpx;
-  padding-bottom: 24rpx;
+.cashier-amount__int {
+  font-size: 68rpx;
+  line-height: 1.1;
 }
 
-.ptips {
-  font-size: 32rpx;
-  margin: 20rpx 0;
-  color: #333;
+.cashier-amount__dec {
+  font-size: 36rpx;
+}
+
+.cashier-countdown {
+  margin-top: 28rpx;
   display: flex;
   align-items: center;
   justify-content: center;
-  flex-wrap: wrap;
+  gap: 12rpx;
 }
 
-.ptips-countdown {
-  gap: 8rpx;
-}
-
-.ptips-price {
-  .price-text {
-    font-size: 40rpx;
-    color: $main-color;
-    font-weight: 600;
-    margin-left: 10rpx;
-    font-variant-numeric: tabular-nums;
-  }
+.cashier-countdown__label {
+  font-size: 24rpx;
+  color: #666666;
 }
 
 .countdown-box {
@@ -441,64 +532,135 @@ function isWeiXin() {
   min-width: 44rpx;
   height: 44rpx;
   padding: 0 8rpx;
-  font-size: 28rpx;
+  font-size: 26rpx;
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
-  color: #008ffa;
-  border: 1rpx solid #008ffa;
+  color: var(--theme-primary, $main-color);
+  background: var(--theme-primary-10, rgba(255, 60, 42, 0.1));
   border-radius: 8rpx;
   box-sizing: border-box;
 }
 
 .countdown-colon {
   margin: 0 6rpx;
-  font-size: 28rpx;
-  color: #008ffa;
+  font-size: 26rpx;
+  color: var(--theme-primary, $main-color);
   font-weight: 600;
 }
 
-.img {
-  width: 392rpx !important;
-  height: 296rpx !important;
+.method-card {
+  margin-top: 24rpx;
+  background: #ffffff;
+  border-radius: 24rpx;
+  overflow: hidden;
+  box-shadow: 0 4rpx 20rpx rgba(0, 0, 0, 0.03);
 }
 
-.wrapper {
-  min-height: 100vh;
-  height: auto;
-  background: #f9f9f9;
+.method-card__title {
+  font-size: 26rpx;
+  color: #86909c;
+  padding: 28rpx 32rpx 16rpx;
 }
 
-.block-4 {
-  background: #fff;
-  color: $u-tips-color;
-
-  > p {
-    padding: 8rpx;
-  }
+.method_icon {
+  flex-shrink: 0;
 }
 
-.box {
-  background: #fff;
-  padding: 40rpx 0;
-  //   justify-content: center; //这个是X轴居中
-  //   align-items: center; //这个是 Y轴居中
+.method-left {
+  display: flex;
+  align-items: center;
+  flex: 1;
+  min-width: 0;
 }
 
-.block {
+.method-info {
+  display: flex;
+  flex-direction: column;
+  padding-left: 22rpx;
+  min-width: 0;
+  flex: 1;
+}
+
+.method_name {
+  font-size: 30rpx;
+  font-weight: 500;
+  color: #1f2329;
+  line-height: 1.3;
+}
+
+.method-sub {
+  margin-top: 6rpx;
+  font-size: 24rpx;
+  color: #86909c;
+  line-height: 1.3;
+}
+
+.method-sub--warn {
+  color: var(--theme-primary, $main-color);
+}
+
+.payItem {
+  padding: 0 32rpx;
+  border-top: 1rpx solid #f2f3f5;
+  color: #333333;
+}
+
+.payItem-method {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 112rpx;
+  padding-top: 24rpx;
+  padding-bottom: 24rpx;
+}
+
+.payItem-method--disabled {
+  opacity: 0.72;
+}
+
+.method-radio {
+  width: 40rpx;
+  height: 40rpx;
+  border-radius: 50%;
+  border: 2rpx solid #c9cdd4;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin-left: 20rpx;
+  box-sizing: border-box;
+}
+
+.method-radio--checked {
+  border-color: var(--theme-primary, $main-color);
+  background: var(--theme-primary, $main-color);
+}
+
+.pay-footer {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 20rpx 32rpx calc(20rpx + constant(safe-area-inset-bottom));
+  padding: 20rpx 32rpx calc(20rpx + env(safe-area-inset-bottom));
+  background: #ffffff;
+  box-shadow: 0 -4rpx 16rpx rgba(0, 0, 0, 0.05);
+  z-index: 20;
+}
+
+.confirm-pay-btn {
+  height: 88rpx;
+  line-height: 88rpx;
+  border-radius: 44rpx;
   text-align: center;
-  display: block;
-  width: 100%;
-
-  image {
-    width: 200rpx;
-    height: 200rpx;
-  }
+  font-size: 30rpx;
+  font-weight: 600;
+  color: #ffffff;
+  background: linear-gradient(91deg, $light-color 1%, $aider-light-color 99%);
 }
 
-.block-1 {
-  margin-top: 80rpx;
-}
-
-.btns {
-  margin: 0 20rpx;
+.confirm-pay-btn--disabled {
+  background: #d0d4dc;
+  color: #ffffff;
 }
 </style>

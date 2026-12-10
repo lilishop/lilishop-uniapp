@@ -29,7 +29,7 @@
 								</view>
 								<view class="goods-info">
 									<view class="goods-title u-line-2">{{ order.groupName }}</view>
-									<view class="goods-price">申请退款 ￥{{ unitPrice(order.applyRefundPrice) }}</view>
+									<view class="goods-price">申请退款 ¥{{ unitPrice(order.applyRefundPrice) }}</view>
 								</view>
 								<view class="goods-num">
 									<view>x{{ order.groupNum }}</view>
@@ -62,33 +62,81 @@
 							<view class="order-sn">{{ orderCardStatus(order) }}</view>
 						</view>
 						<view>
-							<view>
-								<view class="goods-item-view" @click="openOrder(order)">
-									<view class="goods-img" v-for="(goods, goodsIndex) in order.orderItems"
-										:key="goodsIndex">
-										<u-image border-radius="6" width="131rpx" height="131rpx" mode="aspectFill"
-											:src="getOrderItemImage(goods, order, goodsIndex)"></u-image>
-										<text v-if="isGiftItem(goods)" class="gift-corner-badge">赠</text>
+							<!-- 单商品订单：图 + 标题/规格/单价 + 数量 -->
+							<view
+								class="goods-item-view"
+								v-if="!order.orderItems || order.orderItems.length <= 1"
+								@click="openOrder(order)"
+							>
+								<view
+									class="goods-img"
+									v-for="(goods, goodsIndex) in order.orderItems"
+									:key="goodsIndex"
+								>
+									<u-image
+										border-radius="8"
+										width="136rpx"
+										height="136rpx"
+										mode="aspectFill"
+										:src="getOrderItemImage(goods, order, goodsIndex)"
+									></u-image>
+									<text v-if="isGiftItem(goods)" class="gift-corner-badge">赠</text>
+								</view>
+								<view class="goods-info">
+									<view class="goods-title u-line-2">
+										<text v-if="isGiftItem(order.orderItems && order.orderItems[0])" class="gift-badge">赠品</text>
+										{{ (order.orderItems && order.orderItems[0] && order.orderItems[0].name) || order.groupName }}
 									</view>
-									<view class="goods-info">
-										<view v-if="order.orderItems.length <= 1" class="goods-title u-line-2">
-											<text v-if="isGiftItem(order.orderItems[0])" class="gift-badge">赠品</text>
-											{{ order.groupName }}</view>
-										<view v-if="order.orderItems.length <= 1" class="goods-price">
-											￥{{unitPrice(order.flowPrice) }}
+									<view
+										class="goods-specs u-line-1"
+										v-if="order.orderItems && order.orderItems[0] && order.orderItems[0].specs"
+									>
+										{{ order.orderItems[0].specs }}
+									</view>
+									<view class="goods-price">
+										¥{{ unitPrice(order.flowPrice) }}
+									</view>
+								</view>
+								<view class="goods-num">
+									<view>x{{ getOrderTotalCount(order) }}</view>
+								</view>
+							</view>
+							<!-- 多商品订单：左侧横向可滚动缩略图 + 右侧固定金额与总件数汇总 -->
+							<view class="goods-multi-view" v-else @click="openOrder(order)">
+								<scroll-view
+									class="goods-multi-scroll"
+									scroll-x
+									:show-scrollbar="false"
+								>
+									<view class="goods-multi-track">
+										<view
+											class="goods-img goods-img--multi"
+											v-for="(goods, goodsIndex) in order.orderItems"
+											:key="goodsIndex"
+										>
+											<u-image
+												border-radius="8"
+												width="136rpx"
+												height="136rpx"
+												mode="aspectFill"
+												:src="getOrderItemImage(goods, order, goodsIndex)"
+											></u-image>
+											<text v-if="isGiftItem(goods)" class="gift-corner-badge">赠</text>
+											<text v-if="Number(goods.num) > 1" class="goods-qty-badge">x{{ goods.num }}</text>
 										</view>
 									</view>
-									<view v-if="order.orderItems.length <= 1" class="goods-num">
-										<view>x{{ order.groupNum }}</view>
-									</view>
+								</scroll-view>
+								<view class="goods-multi-summary">
+									<text class="goods-multi-price">¥{{ unitPrice(order.flowPrice) }}</text>
+									<text class="goods-multi-count">共{{ getOrderTotalCount(order) }}件</text>
 								</view>
 							</view>
 							<view class="btn-view u-flex u-row-between">
 								<view class="description">
 									<!-- 等待付款 -->
-									<div v-if="order.payStatus === 'PAID'">已付金额:</div>
-									<div v-else>应付金额:</div>
-									<div class="price">￥{{unitPrice(order.flowPrice) }}</div>
+									<text v-if="order.payStatus === 'PAID'">已付金额</text>
+									<text v-else>应付金额</text>
+									<text class="price">¥{{ unitPrice(order.flowPrice) }}</text>
 								</view>
 								<view class="goods-btn flex flex-a-c">
 									<!-- 全部 -->
@@ -161,6 +209,7 @@ import {
 // E_COUPON 订单不展示确认收货、退款/售后（FR-B-04）
 import { isECouponOrder, isAppointmentOrder } from '@/utils/goodsType.js'
 import { appointmentOrderStatusText, getAppointmentAllowOperation } from '@/utils/appointmentGoods.js'
+import { safeHideLoading } from '@/utils/loadingGuard.js'
 
 const store = useStore()
 const { proxy } = getCurrentInstance()!
@@ -213,7 +262,7 @@ const cancelAfterSaleShow = ref(false)
 const pendingAfterSaleSn = ref('')
 
 function hideLoadingIfNeeded() {
-	if (store.state.isShowToast) uni.hideLoading()
+	safeHideLoading()
 }
 
 onBackPress((e) => {
@@ -302,6 +351,32 @@ function getOrderItemImage(goods: any, order: any, index: number | string) {
 		image = images[index] || images[0]
 	}
 	return parseGoodsImageUrl(image)
+}
+
+/**
+ * 汇总订单内全部商品件数，优先累加 orderItems[].num，缺失时回退解析逗号分隔的 groupNum
+ * @param order 订单列表项
+ * @returns 订单商品总件数
+ */
+function getOrderTotalCount(order: any): number {
+	if (Array.isArray(order?.orderItems) && order.orderItems.length > 0) {
+		const summed = order.orderItems.reduce(
+			(total: number, item: any) => total + (Number(item?.num) || 0),
+			0
+		)
+		if (summed > 0) {
+			return summed
+		}
+	}
+	if (order?.groupNum != null && String(order.groupNum).trim()) {
+		const summedFromGroup = String(order.groupNum)
+			.split(',')
+			.reduce((total, part) => total + (Number(part) || 0), 0)
+		if (summedFromGroup > 0) {
+			return summedFromGroup
+		}
+	}
+	return 0
 }
 
 const cancelIsPickup = ref(false)
@@ -694,59 +769,135 @@ function reBuy(order: any) {
 
 		.goods-item-view {
 			display: flex;
-			flex-wrap: wrap;
+			flex-wrap: nowrap;
 			flex-direction: row;
-			padding: 10rpx 20rpx;
+			padding: 12rpx 24rpx 16rpx;
 
 			.goods-img {
-				width: 131rpx;
-				height: 131rpx;
-				margin-right: 10rpx;
-				margin-bottom: 10rpx;
+				width: 136rpx;
+				height: 136rpx;
+				flex-shrink: 0;
+				margin-right: 12rpx;
 				position: relative;
+				overflow: hidden;
+				border-radius: 8rpx;
 			}
 
 			.goods-info {
-				padding-left: 30rpx;
+				padding-left: 16rpx;
 				flex: 1;
+				min-width: 0;
 
 				.goods-title {
 					margin-bottom: 10rpx;
 					color: #333333;
+					font-size: 28rpx;
+					line-height: 1.4;
 				}
 
 				.goods-specs {
-					font-size: 24rpx;
+					font-size: 22rpx;
 					margin-bottom: 10rpx;
-					color: #666666;
+					color: #86909c;
 				}
 
 				.goods-price {
 					font-size: 28rpx;
-					margin-bottom: 10rpx;
+					margin-bottom: 6rpx;
 					color: $aider-light-color;
 					font-variant-numeric: tabular-nums;
 				}
 			}
 
 			.goods-num {
-				width: 60rpx;
+				width: 68rpx;
+				flex-shrink: 0;
+				text-align: right;
 				color: $main-color;
+				font-size: 26rpx;
 			}
 		}
 
+		.goods-multi-view {
+			display: flex;
+			align-items: center;
+			justify-content: space-between;
+			padding: 12rpx 24rpx 16rpx;
+		}
+
+		.goods-multi-scroll {
+			flex: 1;
+			min-width: 0;
+			white-space: nowrap;
+		}
+
+		.goods-multi-track {
+			display: inline-flex;
+			align-items: center;
+		}
+
+		.goods-img--multi {
+			width: 136rpx;
+			height: 136rpx;
+			flex-shrink: 0;
+			margin-right: 14rpx;
+			position: relative;
+			overflow: hidden;
+			border-radius: 8rpx;
+		}
+
+		.goods-qty-badge {
+			position: absolute;
+			right: 0;
+			bottom: 0;
+			padding: 2rpx 10rpx;
+			font-size: 20rpx;
+			line-height: 1.3;
+			color: #ffffff;
+			background: rgba(0, 0, 0, 0.52);
+			border-top-left-radius: 8rpx;
+		}
+
+		.goods-multi-summary {
+			flex-shrink: 0;
+			padding-left: 20rpx;
+			display: flex;
+			flex-direction: column;
+			align-items: flex-end;
+			justify-content: center;
+			gap: 8rpx;
+		}
+
+		.goods-multi-price {
+			font-size: 28rpx;
+			font-weight: 600;
+			color: #1f2329;
+			font-variant-numeric: tabular-nums;
+		}
+
+		.goods-multi-count {
+			font-size: 24rpx;
+			color: #86909c;
+		}
+
 		.btn-view {
-			padding: 25rpx 30rpx;
+			padding: 20rpx 24rpx 24rpx;
 			font-size: 26rpx;
+			align-items: center;
+			border-top: 1rpx solid #f5f6f8;
 
 			.description {
 				display: flex;
+				align-items: baseline;
+				gap: 8rpx;
 				color: #666666;
 				font-size: 24rpx;
 				flex: 1;
 
 				.price {
 					color: $main-color;
+					font-size: 28rpx;
+					font-weight: 600;
 					font-variant-numeric: tabular-nums;
 				}
 			}

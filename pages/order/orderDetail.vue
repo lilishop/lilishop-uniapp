@@ -53,21 +53,21 @@
           <view class="verificationCode">{{ deliveryEntryText }}</view>
           <div>点击此处查看</div>
         </view>
-        <view v-else-if="order.orderStatus === 'UNDELIVERED'" class="logistics-List-title">
-          等待商家发货
+        <view v-else-if="order.orderStatus === 'UNDELIVERED'" class="logistics-wait-row">
+          <u-icon name="clock" size="16" color="#909399"></u-icon>
+          <text class="logistics-wait-text">商家正在备货，发货后可在此查看物流进度</text>
         </view>
       </view>
     </view>
     <!-- 地址 -->
     <view class="info-view" v-if="order.deliveryMethod === 'LOGISTICS' && !isNonPhysicalOrder">
       <view class="address-view">
-        <view>
+        <view class="address-content">
           <view class="address-title">
-            <span>{{ order.consigneeName || "未填写昵称" }}</span>
-            <span>{{ order.consigneeMobile ? secrecyMobile(order.consigneeMobile) : '未填写手机号' }}</span>
+            <text class="address-name">{{ order.consigneeName || "未填写收货人" }}</text>
+            <text class="address-mobile">{{ order.consigneeMobile ? secrecyMobile(order.consigneeMobile) : '未填写手机号' }}</text>
           </view>
-          <view class="address">地址：{{ order.consigneeAddressPath }}
-            {{ order.consigneeDetail }}</view>
+          <view class="address">收货地址：{{ formattedConsigneeAddress }}</view>
         </view>
       </view>
     </view>
@@ -75,21 +75,20 @@
     <!-- 提货地址 -->
     <view class="info-view" v-if="order.deliveryMethod === 'SELF_PICK_UP'">
       <view class="address-view">
-        <view>
-          <view class="order-info-view">
-            <view class="title">自提点地址:</view>
-            <view class="value address-line-height">{{ order.storeAddressPath }}</view>
+        <view class="info-card">
+          <view class="detail-row">
+            <text class="detail-label">自提点地址</text>
+            <text class="detail-value">{{ order.storeAddressPath }}</text>
           </view>
-          <view class="order-info-view" @click="handleCallPhone">
-            <view class="title">联系方式:</view>
-            <view class="value contact-phone-value">
+          <view class="detail-row" @click="handleCallPhone">
+            <text class="detail-label">门店电话</text>
+            <view class="detail-value detail-value--inline">
               <text>{{ order.storeAddressMobile }}</text>
               <view class="phone-icon-wrap">
-                <u-icon name="phone-fill" size="28" :color="lightColor || '#2979ff'"></u-icon>
+                <u-icon name="phone-fill" size="16" :color="lightColor || '#ff3c2a'"></u-icon>
               </view>
             </view>
           </view>
-         
         </view>
       </view>
     </view>
@@ -109,7 +108,7 @@
           <view v-for="(sku, skuIndex) in orderGoodsList" :key="skuIndex">
             <view class="goods-item-view">
               <view class="goods-img" @click="gotoGoodsDetail(sku)">
-                <u-image border-radius="6" width="131rpx" height="131rpx" :src="sku.image"></u-image>
+                <u-image border-radius="8" width="136rpx" height="136rpx" :src="sku.image"></u-image>
               </view>
               <view class="goods-body">
                 <view class="goods-info" @click="gotoGoodsDetail(sku)">
@@ -117,14 +116,16 @@
                     <text v-if="isGiftItem(sku)" class="gift-badge">赠品</text>
                     {{ sku.goodsName }}
                   </view>
+                  <view class="goods-specs-wrap" v-if="formatSkuSpecs(sku.specs)">
+                    <text class="goods-specs-tag">{{ formatSkuSpecs(sku.specs) }}</text>
+                  </view>
                   <view class="goods-price" v-if="isGiftItem(sku)">
-                    <text class="gift-original-price">￥{{ unitPrice(sku.goodsPrice) }}</text>
+                    <text class="gift-original-price">¥{{ unitPrice(sku.goodsPrice) }}</text>
                   </view>
                   <view class="goods-price" v-else>
-                    ￥{{unitPrice(sku.goodsPrice) }}
-                    <!-- <span v-if="sku.point">+{{ sku.point }}积分</span> -->
+                    ¥{{ unitPrice(sku.goodsPrice) }}
                     <span style="font-size: 24rpx;margin-left: 14rpx;color: #ff9900;" v-if="order.payStatus === 'PAID' && !isECouponOrder && !isAppointmentOrderFlag && sku.isRefund && sku.isRefund !== 'NO_REFUND'">
-                    {{refundPriceList(sku.isRefund)}} ({{unitPrice(resolveRefundPrice(sku), "￥") }})
+                    {{refundPriceList(sku.isRefund)}} ({{unitPrice(resolveRefundPrice(sku), "¥") }})
                      </span>
                   </view>
                 </view>
@@ -142,99 +143,88 @@
         </view>
       </view>
     </view>
+    <!-- 价格明细 -->
     <view class="info-view">
-      <view>
-        <view class="order-info-view">
-          <view class="title">商品总价：</view>
-          <view class="value">￥{{unitPrice(order.goodsPrice) }}</view>
+      <view class="info-card">
+        <view class="detail-row">
+          <text class="detail-label">商品总价</text>
+          <text class="detail-value detail-value--num">¥{{ unitPrice(order.goodsPrice) }}</text>
         </view>
-        <view class="order-info-view" v-if="order.freightPrice && !isECouponOrder && !isAppointmentOrderFlag">
-          <view class="title">运费：</view>
-          <view class="value">￥{{unitPrice(order.freightPrice) }}</view>
+        <view class="detail-row" v-if="order.deliveryMethod === 'LOGISTICS' && !isECouponOrder && !isAppointmentOrderFlag">
+          <text class="detail-label">运费</text>
+          <text class="detail-value detail-value--num">{{ Number(order.freightPrice) > 0 ? `¥${unitPrice(order.freightPrice)}` : '包邮' }}</text>
         </view>
-        <view class="order-info-view" v-if="order.priceDetailDTO && Number(order.priceDetailDTO.couponPrice) > 0">
-          <view class="title">优惠券：</view>
-          <view class="value main-color">-￥{{unitPrice(order.priceDetailDTO.couponPrice) }}</view>
+        <view class="detail-row" v-if="order.priceDetailDTO && Number(order.priceDetailDTO.couponPrice) > 0">
+          <text class="detail-label">优惠券</text>
+          <text class="detail-value detail-value--num main-color">-¥{{ unitPrice(order.priceDetailDTO.couponPrice) }}</text>
         </view>
-        <view class="order-info-view" v-if="Number(order.discountPrice) > 0">
-          <view class="title">活动优惠：</view>
-          <view class="value main-color">-￥{{unitPrice(order.discountPrice) }}</view>
+        <view class="detail-row" v-if="Number(order.discountPrice) > 0">
+          <text class="detail-label">活动优惠</text>
+          <text class="detail-value detail-value--num main-color">-¥{{ unitPrice(order.discountPrice) }}</text>
         </view>
-        <view class="order-info-view" v-if="order.priceDetailDTO && Number(order.priceDetailDTO.giftCardPrice) > 0">
-          <view class="title">礼品卡抵扣：</view>
-          <view class="value main-color">-￥{{unitPrice(order.priceDetailDTO.giftCardPrice) }}</view>
+        <view class="detail-row" v-if="order.priceDetailDTO && Number(order.priceDetailDTO.giftCardPrice) > 0">
+          <text class="detail-label">礼品卡抵扣</text>
+          <text class="detail-value detail-value--num main-color">-¥{{ unitPrice(order.priceDetailDTO.giftCardPrice) }}</text>
         </view>
-        <!-- <view class="order-info-view" v-if="order.use_point">
-					<view class="title">使用积分：</view>
-					<view class="value">{{ order.use_point }}</view>
-				</view> -->
       </view>
     </view>
-    <!-- 客户服务， 售后，取消订单，查看物流，投诉等 -->
+    <!-- 客户服务（联系客服 / 查看物流 / 拼团信息） -->
     <view class="info-view">
-      <view style="width: 100%">
-        <view class="order-info-view">
-          <view class="title">服务</view>
-        </view>
+      <view class="info-card">
+        <view class="card-section-title">服务</view>
         <view class="customer-list">
-          <view class="customer-service"
-            v-if="showCancelBtn"
-            @click="onCancel(order.sn)">取消订单</view>
           <view class="customer-service" v-if="allowOperation.showLogistics" @click="handleClickDeliver()">查看物流</view>
           <view class="customer-service" v-if="order.orderStatus != 'UNPAID' && order.orderPromotionType == 'PINTUAN'"
             @click="ByUserMessage(order)">查看拼团信息</view>
-            <view class="customer-service"
-            @click="contact(order.storeId)">联系客服</view>
+          <view class="customer-service" @click="contact(order.storeId)">联系客服</view>
         </view>
       </view>
     </view>
+    <!-- 订单与发票信息 -->
     <view class="info-view">
-      <view style="width: 100%">
-        <view class="order-info-view">
-          <view class="title">订单编号：</view>
-          <view class="value order-sn-value">
+      <view class="info-card">
+        <view class="detail-row">
+          <text class="detail-label">订单编号</text>
+          <view class="detail-value detail-value--inline">
             <text class="order-sn-text">{{ order.sn }}</text>
             <view class="copy" @tap.stop="onCopy(order.sn)">
               <view class="copy-icon"></view>
             </view>
           </view>
         </view>
-        <view class="order-info-view">
-          <view class="title">下单时间：</view>
-          <view class="value">{{
-              order.createTime
-          }}</view>
+        <view class="detail-row">
+          <text class="detail-label">下单时间</text>
+          <text class="detail-value detail-value--num">{{ order.createTime }}</text>
         </view>
-        <view class="order-info-view">
-          <view class="title">订单备注：</view>
-          <view class="value">{{
-              order.remark || '暂无备注'
-          }}</view>
+        <view class="detail-row" v-if="deliveryMethodLabel && !isNonPhysicalOrder">
+          <text class="detail-label">配送方式</text>
+          <text class="detail-value">{{ deliveryMethodLabel }}</text>
         </view>
-        <view class="order-info-view">
-          <view class="title">支付状态：</view>
-          <view class="value">
-            {{
-                order.payStatus == "UNPAID"
-                  ? "未付款"
-                  : order.payStatus == "PAID"
-                    ? "已付款"
-                    : ""
-            }}</view>
+        <view class="detail-row">
+          <text class="detail-label">订单备注</text>
+          <text class="detail-value">{{ order.remark || '暂无备注' }}</text>
         </view>
-        <view class="order-info-view">
-          <view class="title">支付方式：</view>
-          <view class="value">{{ orderDetail.paymentMethodValue || '暂无'}}</view>
+        <view class="detail-row">
+          <text class="detail-label">支付状态</text>
+          <text class="detail-value">{{
+            order.payStatus == "UNPAID"
+              ? "未付款"
+              : order.payStatus == "PAID"
+                ? "已付款"
+                : ""
+          }}</text>
         </view>
-      </view>
-    </view>
-
-    <view class="info-view" v-if="order.payStatus == 'PAID'">
-      <view>
-        <view class="invoice-info-view">
-          <view class="invoice-title">发票信息：</view>
-          <view v-if="!order.needReceipt" class="value">无需发票</view>
-          <view v-else class="value" @click="onReceipt(orderDetail.receipt)">查看发票</view>
+        <view class="detail-row">
+          <text class="detail-label">支付方式</text>
+          <text class="detail-value">{{ orderDetail.paymentMethodValue || '暂无' }}</text>
+        </view>
+        <view class="detail-row" v-if="order.payStatus == 'PAID'">
+          <text class="detail-label">发票信息</text>
+          <text v-if="!order.needReceipt" class="detail-value detail-value--muted">无需发票</text>
+          <view v-else class="detail-value detail-value--inline detail-value--link" @click="onReceipt(orderDetail.receipt)">
+            <text>查看发票</text>
+            <u-icon name="arrow-right" size="12" color="#909399"></u-icon>
+          </view>
         </view>
       </view>
     </view>
@@ -243,11 +233,16 @@
     <view class="bottom_view">
       <view class="btn-view">
         <view class="description">
-          <text v-if="order.payStatus === 'PAID'">已付金额：</text>
-          <text v-else>应付金额：</text>
-          <text class="price" v-if="order.priceDetailDTO">￥{{unitPrice(order.priceDetailDTO.flowPrice) }}</text>
+          <text v-if="order.payStatus === 'PAID'">已付金额</text>
+          <text v-else>应付金额</text>
+          <text class="price" v-if="order.priceDetailDTO">¥{{ unitPrice(order.priceDetailDTO.flowPrice) }}</text>
         </view>
         <view class="goods-btn">
+          <view
+            class="cancel-btn"
+            v-if="showCancelBtn"
+            @click="onCancel(order.sn)"
+          >取消订单</view>
           <view
             class="pay-btn"
             v-if="orderDetail.allowOperationVO && orderDetail.allowOperationVO.pay"
@@ -338,6 +333,7 @@ import {
 	parseFormAnswerGroups,
 	formatFormAnswerValue,
 } from '@/utils/appointmentGoods.js'
+import { safeHideLoading } from '@/utils/loadingGuard.js'
 
 const store = useStore()
 const themeStyle = computed(() => getThemeStyle(store.state.theme))
@@ -495,8 +491,54 @@ const deliveryEntryText = computed(() =>
 	)
 )
 
+// 将省市区路径中的英文逗号替换为空格并与详细地址拼接，提升可读性
+const formattedConsigneeAddress = computed(() => {
+	const region = String(order.value?.consigneeAddressPath || '')
+		.split(',')
+		.map((s) => s.trim())
+		.filter(Boolean)
+		.join(' ')
+	const detail = String(order.value?.consigneeDetail || '').trim()
+	return [region, detail].filter(Boolean).join(' ') || '暂无地址信息'
+})
+
+// 配送方式展示文案
+const deliveryMethodLabel = computed(() => {
+	const method = order.value?.deliveryMethod
+	if (method === 'LOGISTICS') return '快递发货'
+	if (method === 'SELF_PICK_UP') return '到店自提'
+	return ''
+})
+
+/**
+ * 将订单商品规格字段解析为简洁展示文案，兼容 JSON 字符串与纯文本并跳过 images 等非文字字段
+ * @param specs 原始规格字符串
+ * @returns 规整后的规格文案
+ */
+function formatSkuSpecs(specs: any): string {
+	if (!specs) return ''
+	const trimmed = String(specs).trim()
+	if (!trimmed) return ''
+	if (!trimmed.startsWith('{')) {
+		return trimmed
+	}
+	try {
+		const parsed = JSON.parse(trimmed)
+		if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+			return ''
+		}
+		return Object.entries(parsed)
+			.filter(([key, val]) => key !== 'images' && val != null && typeof val !== 'object')
+			.map(([, val]) => String(val).trim())
+			.filter(Boolean)
+			.join(' ')
+	} catch {
+		return ''
+	}
+}
+
 function hideLoadingIfNeeded() {
-	if (store.state.isShowToast) uni.hideLoading()
+	safeHideLoading()
 }
 
 onLoad((options) => {
@@ -804,9 +846,9 @@ function reBuy(orderItem: any) {
     display: flex;
     flex-direction: column;
     align-items: flex-end;
-    justify-content: center;
+    justify-content: flex-start;
     align-self: stretch;
-    min-height: 131rpx;
+    min-height: 136rpx;
     margin-left: 12rpx;
   }
 
@@ -819,6 +861,25 @@ function reBuy(orderItem: any) {
     width: auto;
     text-align: right;
   }
+}
+
+.goods-specs-wrap {
+  margin: 8rpx 0;
+}
+
+.goods-specs-tag {
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  padding: 4rpx 14rpx;
+  border-radius: 8rpx;
+  background: #f4f5f7;
+  color: #86909c;
+  font-size: 22rpx;
+  line-height: 1.4;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .after-sale-btn {
@@ -836,22 +897,41 @@ function reBuy(orderItem: any) {
   width: 100%;
 }
 
+.card-section-title {
+  font-size: 26rpx;
+  font-weight: 600;
+  color: #1f2329;
+  margin-bottom: 16rpx;
+}
+
 .customer-service {
-  background: #ededed;
-  // padding: 12rpx 40rpx;
-  width: 48%;
-  margin: 0 1%;
-  height: 55rpx;
-  line-height: 55rpx;
-  margin-bottom: 10rpx;
+  flex: 1;
+  min-width: 44%;
+  background: #f5f6f8;
+  color: #333333;
+  height: 68rpx;
+  line-height: 68rpx;
   text-align: center;
-  font-size: 24rpx;
-  border-radius: 10rpx;
+  font-size: 26rpx;
+  border-radius: 12rpx;
 }
 
 .customer-list {
   display: flex;
   flex-wrap: wrap;
+  gap: 16rpx;
+}
+
+.logistics-wait-row {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+}
+
+.logistics-wait-text {
+  font-size: 26rpx;
+  color: #606266;
+  line-height: 1.4;
 }
 
 .logistics-view {
@@ -937,136 +1017,147 @@ page,
   border-radius: 30rpx;
 }
 
-.address-title {
-  font-size: 26rpx;
-  font-weight: bold;
+.address-content {
+  width: 100%;
+}
 
-  >span {
-    margin-right: 20rpx;
-  }
+.address-title {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16rpx;
+  margin-bottom: 10rpx;
+}
+
+.address-name {
+  font-size: 30rpx;
+  font-weight: 600;
+  color: #1f2329;
+}
+
+.address-mobile {
+  font-size: 28rpx;
+  font-weight: 500;
+  color: #4e5969;
+  font-variant-numeric: tabular-nums;
+}
+
+.info-card {
+  width: 100%;
+  padding: 8rpx 0;
+}
+
+.detail-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 24rpx;
+  padding: 12rpx 0;
+  line-height: 1.5;
+}
+
+.detail-label {
+  font-size: 26rpx;
+  color: #666666;
+  flex-shrink: 0;
+}
+
+.detail-value {
+  font-size: 26rpx;
+  color: #1f2329;
+  text-align: right;
+  flex: 1;
+  min-width: 0;
+  word-break: break-all;
+}
+
+.detail-value--num {
+  font-variant-numeric: tabular-nums;
+}
+
+.detail-value--muted {
+  color: #909399;
+}
+
+.detail-value--link {
+  color: #303133;
+}
+
+.detail-value--inline {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8rpx;
+}
+
+.phone-icon-wrap {
+  margin-left: 4rpx;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.order-sn-text {
+  word-break: break-all;
+  font-variant-numeric: tabular-nums;
+}
+
+.copy {
+  margin-left: 6rpx;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36rpx;
+  height: 36rpx;
+}
+
+.copy-icon {
+  position: relative;
+  width: 26rpx;
+  height: 26rpx;
+}
+
+.copy-icon::before,
+.copy-icon::after {
+  content: '';
+  position: absolute;
+  width: 15rpx;
+  height: 15rpx;
+  border: 2rpx solid #666;
+  border-radius: 4rpx;
+  background: #fff;
+}
+
+.copy-icon::before {
+  left: 0;
+  top: 7rpx;
+}
+
+.copy-icon::after {
+  right: 0;
+  top: 0;
 }
 
 .info-view {
   display: flex;
   margin: 0 0 20rpx 0;
-  border-radius: 30rpx;
+  border-radius: 24rpx;
   flex-direction: row;
-  padding: 15rpx 30rpx;
-  margin-bottom: 20rpx;
+  padding: 16rpx 30rpx;
   background-color: #fff;
 
   .address-view {
     display: flex;
     flex-direction: row;
-    padding: 16rpx 0;
+    width: 100%;
+    padding: 12rpx 0;
 
     .address {
-      color: $font-color-light;
+      color: #606266;
       overflow: hidden;
-      line-height: 1.75;
-      font-size: 22rpx;
-    }
-  }
-
-  .order-info-view {
-    line-height: 60rpx;
-    display: flex;
-    flex-direction: row;
-    width: 100%;
-    margin: 10rpx 0rpx;
-
-    .title {
-      color: #666;
-      width: 140rpx;
+      line-height: 1.6;
       font-size: 24rpx;
-      font-weight: 600;
-      flex:3;
-      min-width: 160rpx;
-    }
-
-    .value {
-      color: #666;
-      font-size: 24rpx;
-      flex:10;
-    }
-
-    .contact-phone-value {
-      display: flex;
-      flex-direction: row;
-      align-items: center;
-
-      .phone-icon-wrap {
-        margin-left: 12rpx;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-      }
-    }
-
-    .order-sn-value {
-      display: flex;
-      flex-direction: row;
-      align-items: center;
-      flex-wrap: wrap;
-    }
-
-    .order-sn-text {
-      word-break: break-all;
-    }
-
-    .copy {
-      margin-left: 16rpx;
-      flex-shrink: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      width: 40rpx;
-      height: 40rpx;
-    }
-
-    .copy-icon {
-      position: relative;
-      width: 28rpx;
-      height: 28rpx;
-    }
-
-    .copy-icon::before,
-    .copy-icon::after {
-      content: '';
-      position: absolute;
-      width: 16rpx;
-      height: 16rpx;
-      border: 2rpx solid #666;
-      border-radius: 4rpx;
-      background: #fff;
-    }
-
-    .copy-icon::before {
-      left: 0;
-      top: 8rpx;
-    }
-
-    .copy-icon::after {
-      right: 0;
-      top: 0;
-    }
-  }
-
-  .invoice-info-view {
-    display: flex;
-    flex-direction: row;
-    justify-content: space-between;
-    width: 100%;
-    margin: 10rpx 0rpx;
-
-    .invoice-title {
-      width: 550rpx;
-      font-size: 28rpx;
-      color: #333333;
-    }
-
-    .value {
-      color: $font-color-light;
     }
   }
 }
@@ -1141,14 +1232,16 @@ page,
 
     .description {
       display: flex;
-      align-items: center;
+      align-items: baseline;
+      gap: 8rpx;
       flex: 1;
       min-width: 0;
       color: #606266;
-      font-size: 26rpx;
+      font-size: 24rpx;
 
       .price {
         color: $main-color;
+        font-size: 32rpx;
         font-weight: 600;
         font-variant-numeric: tabular-nums;
       }
@@ -1158,17 +1251,20 @@ page,
   .goods-btn {
     display: flex;
     align-items: center;
+    gap: 16rpx;
     flex-shrink: 0;
     margin-left: 20rpx;
   }
 
   .pay-btn,
-  .rebuy-btn {
+  .rebuy-btn,
+  .cancel-btn {
     text-align: center;
     font-size: 26rpx;
-    padding: 16rpx 36rpx;
-    border-radius: 8rpx;
+    padding: 14rpx 32rpx;
+    border-radius: 36rpx;
     white-space: nowrap;
+    line-height: 1.3;
   }
 
   .pay-btn {
@@ -1183,10 +1279,9 @@ page,
   }
 
   .cancel-btn {
-    color: #999999;
-    border-color: #999999;
-    margin-left: 15rpx;
-    height: 60rpx;
+    color: #4e5969;
+    border: 1rpx solid #d0d4dc;
+    background-color: #ffffff;
   }
 }
 
