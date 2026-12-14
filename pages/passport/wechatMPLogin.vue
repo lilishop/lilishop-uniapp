@@ -4,7 +4,7 @@
 		<u-modal v-model:show="phoneAuthPopup" :mask-close-able="true" :title="projectName+'商城'"
 			:show-confirm-button="false">
 			<div class="tips">
-				为了更好地用户体验，需要您授权手机号
+				为了完成账号登录及订单配送联系，需要您授权绑定手机号
 			</div>
 			<button class="register" :type="('primary' as any)" open-type="getPhoneNumber" @getphonenumber="getPhoneNumber">
 				去授权
@@ -139,7 +139,7 @@ function completeLogin(accessToken: string, refreshToken: string) {
 async function getUserProfile() {
   if (!checked.value) {
     uni.showToast({
-      title: '请勾选协议',
+      title: '请先阅读并勾选同意《用户协议》和《隐私政策》',
       icon: 'none',
     })
     return
