@@ -1,6 +1,6 @@
 {
   "name": "lilishop-uniapp",
-  "version": "5.1.0",
+  "version": "5.1.1",
   "description": "Lilishop uni-app mobile client (Vue 3)",
   "main": "main.js",
   "scripts": {
