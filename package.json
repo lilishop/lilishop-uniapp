@@ -32,7 +32,7 @@
     "@dcloudio/uni-mp-weixin": "3.0.0-5030420261029002",
     "@tencentcloud/chat": "^3.5.5",
     "hls.js": "^1.6.16",
-    "mqtt": "5.15.1",
+    "mqtt": "5.17.0",
     "sass": "^1.89.2",
     "uview-plus": "3.8.42",
     "vue": "3.4.21",
