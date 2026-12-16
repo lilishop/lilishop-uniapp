@@ -41,7 +41,7 @@
   "devDependencies": {
     "@dcloudio/types": "3.4.31",
     "@dcloudio/uni-cli-shared": "3.0.0-5030420261029002",
-    "@dcloudio/vite-plugin-uni": "3.0.0-5030420261029002",
+    "@dcloudio/vite-plugin-uni": "3.0.0-5030920261208003",
     "patch-package": "^8.0.1",
     "postinstall-postinstall": "^2.1.0",
     "typescript": "~5.8.3",
